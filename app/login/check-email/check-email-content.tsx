@@ -143,7 +143,7 @@ export default function CheckEmailContent({ template }: { template: string }) {
     return (
       <main className="min-h-dvh flex items-center justify-center px-6">
         <div className="w-full max-w-sm text-center">
-          <div className="index-card px-6 py-8">
+          <div className="bg-white px-6 py-8">
             <h1 className="font-display text-lg text-ink mb-3">
               ბმული დადასტურდა
             </h1>
@@ -162,7 +162,7 @@ export default function CheckEmailContent({ template }: { template: string }) {
   return (
     <main className="min-h-dvh flex items-center justify-center px-6">
       <div className="w-full max-w-sm text-center">
-        <div className="index-card px-6 py-6">
+        <div className="bg-white px-6 py-6">
           <h1 className="font-display text-lg text-ink mb-2">
             შესვლის ბმული გამოიგზავნა
           </h1>
