@@ -191,6 +191,9 @@ export async function PATCH(
           activated:
             typeof activated === "boolean" ? activated : existing.activated,
           publishedAt: republish ? now : existing.publishedAt,
+          // Publish-ისას updatedAt = publishedAt ზუსტად, თორემ Prisma შექმნისას
+          // updatedAt-ს რამდენიმე მილიწამით გვიან წერს და ტესტი „draft“-ად ჩანს
+          ...(republish && { updatedAt: now }),
           publishedSnapshot: republish
             ? snapshot
             : existing.publishedSnapshot ?? Prisma.JsonNull,

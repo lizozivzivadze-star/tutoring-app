@@ -63,18 +63,19 @@ export type TestDetail = {
   }[];
 };
 
-export const TYPES: TestTemplate[] = ["type1", "type2", "type3", "national"];
+// "national" ტიპი UI-დან ამოღებულია (ბაზაში რჩება, მაგრამ აღარსად ჩანს)
+export const TYPES: TestTemplate[] = ["type1", "type2", "type3"];
 export const TYPE_LABELS: Record<TestTemplate, string> = {
   type1: "MCQ ტესტი",
-  type2: "ტესტი რუკით",
-  type3: "ღია ტესტი",
+  type2: "რუკის ანალიზი",
+  type3: "წყაროს ანალიზი",
   national: "ეროვნული ტესტი",
 };
 
 
 export const SHORT_TYPE_LABELS: Record<TestTemplate, string> = {
   type1: "MCQ ტესტი",
-  type2: "ტესტი რუკით",
-  type3: "ღია ტესტი",
+  type2: "რუკის ანალიზი",
+  type3: "წყაროს ანალიზი",
   national: "ეროვნული ტესტი",
 };
