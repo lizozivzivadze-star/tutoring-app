@@ -233,7 +233,7 @@ export default function ThemeCard({
       )}
 
       {expanded && (
-      <div className="mt-2 pl-6 flex flex-col gap-1.5">
+      <div /* icon-ი ზოლიდან 11px-ით ქვემოთ გადის: 11 + 8 = 19px, რომ არ გადაფაროს */ className="mt-[19px] pl-6 flex flex-col gap-1.5">
         {TYPES.map((type, typeIndex) => {
           const tests = theme.tests
             .filter((t) => t.type === type)
