@@ -16,19 +16,14 @@ export async function GET(
     where: { id: attemptId },
     include: {
       student: { include: { group: true } },
-      answers: true,
-      sentTest: {
+      // შეკითხვები და პასუხები იმ ვერსიიდან, რომელზეც მოსწავლემ ტესტი გააკეთა
+      // (და არა ტესტის მიმდინარე ვერსიიდან) — რედაქტირების შემდეგ ძველი შედეგი არ იცვლება
+      answers: {
         include: {
-          test: {
-            include: {
-              questions: {
-                orderBy: { order: "asc" },
-                include: { options: { orderBy: { order: "asc" } } },
-              },
-            },
-          },
+          question: { include: { options: { orderBy: { order: "asc" } } } },
         },
       },
+      sentTest: { include: { test: true } },
     },
   });
 
@@ -36,8 +31,8 @@ export async function GET(
     return NextResponse.json({ error: "not found" }, { status: 404 });
   }
 
-  const answerByQuestion = new Map(
-    attempt.answers.map((a) => [a.questionId, a.selectedOptionId])
+  const answered = [...attempt.answers].sort(
+    (a, b) => a.question.order - b.question.order
   );
 
   return NextResponse.json({
@@ -50,8 +45,7 @@ export async function GET(
     studentName: [attempt.student.name, attempt.student.surname]
       .filter(Boolean)
       .join(" "),
-    questions: attempt.sentTest.test.questions.map((q) => {
-      const selectedOptionId = answerByQuestion.get(q.id) ?? null;
+    questions: answered.map(({ question: q, selectedOptionId }) => {
       const correctOption = q.options.find((o) => o.isCorrect);
       const selectedOption = q.options.find((o) => o.id === selectedOptionId);
       return {

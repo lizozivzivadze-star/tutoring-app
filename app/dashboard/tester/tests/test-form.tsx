@@ -189,8 +189,10 @@ export default function TestForm({
     <div className="flex flex-col gap-4">
       {locked && (
         <p className="text-xs text-ink-soft bg-paper border border-paper-line rounded-sm px-3 py-2">
-          ეს ტესტი უკვე გაგზავნილია — კითხვები ჩაკეტილია და აღარ იცვლება.
-          სათაური და გამოქვეყნების სტატუსი კვლავ რედაქტირებადია.
+          ეს ტესტი მოსწავლეებს უკვე გაკეთებული აქვთ. შეკითხვების ან პასუხების
+          შეცვლისას შეიქმნება ტესტის ახალი ვერსია: ძველი შედეგები უცვლელი
+          დარჩება, ხოლო გასაკეთებელი და ხელახლა გასაკეთებელი ტესტები ახალ
+          ვერსიას გახსნის.
         </p>
       )}
 
@@ -248,7 +250,8 @@ export default function TestForm({
         />
       </div>
 
-            {!locked && (
+            {/* ფაილიდან ატვირთვა — გაკეთებულ ტესტზეც (ახალი ვერსია შეიქმნება) */}
+            {true && (
         <div className="border border-paper-line rounded-sm bg-paper p-3 flex flex-col gap-3">
           <p className="text-sm text-ink-soft text-center">
             ტესტის ატვირთვა ფაილიდან (.txt)
@@ -303,31 +306,7 @@ export default function TestForm({
       )}
 
       <div className="flex flex-col gap-3 border-t border-paper-line pt-4">
-        {locked
-          ? questions.map((q, i) => (
-              <div
-                key={q.clientId}
-                className="border border-paper-line rounded-sm p-3 bg-paper"
-              >
-                <p className="text-sm text-ink mb-2">
-                  <span className="text-ink-soft">შ{i + 1}.</span> {q.prompt}
-                </p>
-                <div className="flex flex-col gap-1 pl-5">
-                  {q.options.map((o, oi) => (
-                    <p
-                      key={o.clientId}
-                      className={`text-sm ${
-                        o.isCorrect ? "text-ledger font-medium" : "text-ink-soft"
-                      }`}
-                    >
-                      პ{oi + 1}. {o.text}
-                      {o.isCorrect && <UiIcon name="check" className="ml-1" />}
-                    </p>
-                  ))}
-                </div>
-              </div>
-            ))
-          : questions.map((q, i) => (
+        {questions.map((q, i) => (
               <QuestionEditor
                 key={q.clientId}
                 question={q}
@@ -338,14 +317,12 @@ export default function TestForm({
               />
             ))}
 
-        {!locked && (
-          <button
-            onClick={() => setQuestions((prev) => [...prev, newQuestion()])}
-            className="text-sm text-marker font-medium text-left"
-          >
-            <UiIcon name="plus" /> კითხვის დამატება
-          </button>
-        )}
+        <button
+          onClick={() => setQuestions((prev) => [...prev, newQuestion()])}
+          className="text-sm text-marker font-medium text-left"
+        >
+          <UiIcon name="plus" /> კითხვის დამატება
+        </button>
       </div>
 
       {error && <p className="text-sm text-danger text-center">{error}</p>}

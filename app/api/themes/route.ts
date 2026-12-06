@@ -17,6 +17,7 @@ export async function GET() {
     orderBy: { order: "asc" },
     include: {
       tests: {
+        where: { replacedById: null }, // ძველი ვერსიები არ ჩანს
         orderBy: { order: "asc" },
         select: {
           id: true,

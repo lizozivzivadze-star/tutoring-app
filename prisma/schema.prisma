@@ -201,6 +201,11 @@ model Test {
   updatedAt   DateTime     @updatedAt
   publishedAt DateTime?
     activated   Boolean      @default(false)
+  // ძველი ვერსია: გაკეთებული ტესტის რედაქტირებისას იქმნება ახალი ვერსია და
+  // ძველს აქ ეწერება ახლის id. ძველი ვერსია აღარსად ჩანს (ტესტების ტაბი,
+  // გასაგზავნი სია, სტატისტიკა), მაგრამ ბაზაში რჩება — ძველი შედეგების
+  // შეკითხვები/პასუხები მასზეა მიბმული.
+  replacedById String?
 
   @@index([themeId])
 }

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { getCurrentTesterId } from "@/lib/current-teacher";
 
@@ -14,7 +15,12 @@ async function loadOwned(testId: string, testerId: string) {
       _count: { select: { sentTests: true } },
     },
   });
-  return test && test.theme.testerId === testerId ? test : null;
+  if (!test || test.theme.testerId !== testerId) return null;
+  // შედეგი (გაკეთება) თუ უკვე აქვს, შეკითხვების შეცვლა ახალ ვერსიას ქმნის
+  const attemptCount = await prisma.testAttempt.count({
+    where: { sentTest: { testId } },
+  });
+  return { ...test, hasResults: attemptCount > 0 };
 }
 
 export async function GET(
@@ -33,7 +39,7 @@ export async function GET(
   }
 
   return NextResponse.json({
-    test: { ...test, locked: test._count.sentTests > 0 },
+    test: { ...test, locked: test.hasResults },
   });
 }
 
@@ -55,21 +61,9 @@ export async function PATCH(
   const { themeId, title, instruction, published, questions, republish, activated } =
     await req.json();
 
-  const locked = existing._count.sentTests > 0;
-  if (questions && locked) {
-    // Once a test has been sent to any group, its questions are
-    // frozen: changing them after students may have already taken it
-    // (or are about to) would silently rewrite what their score and
-    // review are being compared against. Title/instruction/publish
-    // state can still change — only the question set is locked.
-    return NextResponse.json(
-      {
-        error:
-          "ეს ტესტი უკვე გაგზავნილია — კითხვების შეცვლა აღარ შეიძლება. თუ ცვლილება გჭირდება, შექმენით ახალი ტესტი.",
-      },
-      { status: 409 }
-    );
-  }
+  // ტესტი უკვე გაკეთებულია (აქვს შედეგები) და შეკითხვები იცვლება →
+  // ახალი ვერსია იქმნება, ძველი უცვლელი რჩება (იხ. ქვემოთ, newVersion)
+  const newVersion = Boolean(questions) && existing.hasResults;
 
   if (themeId && themeId !== existing.themeId) {
     const newTheme = await prisma.theme.findUnique({ where: { id: themeId } });
@@ -115,10 +109,10 @@ export async function PATCH(
   }
 
   const test = await prisma.$transaction(async (tx) => {
-    if (questions) {
-      // Full replace — safe here only because we've already refused
-      // this branch when the test is locked (has been sent), so no
-      // AttemptAnswer rows referencing these questions can exist yet.
+    if (questions && !newVersion) {
+      // სრული ჩანაცვლება — უსაფრთხოა მხოლოდ იმიტომ, რომ ტესტს ჯერ შედეგი
+      // არ აქვს (შედეგიანზე newVersion გზა მუშაობს), ანუ ამ შეკითხვებზე
+      // მიბმული AttemptAnswer ჯერ არ არსებობს.
       await tx.question.deleteMany({ where: { testId } });
     }
 
@@ -161,6 +155,64 @@ export async function PATCH(
         }
       : undefined;
 
+    const questionCreate = questions
+      ? {
+          create: questions.map(
+            (
+              q: { prompt: string; options: { text: string; isCorrect: boolean }[] },
+              qIndex: number
+            ) => ({
+              prompt: q.prompt.trim(),
+              order: qIndex,
+              options: {
+                create: q.options.map(
+                  (o: { text: string; isCorrect: boolean }, oIndex: number) => ({
+                    text: o.text.trim(),
+                    isCorrect: Boolean(o.isCorrect),
+                    order: oIndex,
+                  })
+                ),
+              },
+            })
+          ),
+        }
+      : undefined;
+
+    if (newVersion) {
+      // ახალი ვერსია ძველის ადგილას (იგივე თემა და პოზიცია).
+      const created = await tx.test.create({
+        data: {
+          themeId: themeId ?? existing.themeId,
+          type: existing.type,
+          order: existing.order,
+          title: finalTitle,
+          instruction: finalInstruction,
+          published: published ?? existing.published,
+          activated:
+            typeof activated === "boolean" ? activated : existing.activated,
+          publishedAt: republish ? now : existing.publishedAt,
+          publishedSnapshot: republish
+            ? snapshot
+            : existing.publishedSnapshot ?? Prisma.JsonNull,
+          questions: questionCreate,
+        },
+        include: { questions: { include: { options: true } } },
+      });
+      // ყველა გაგზავნა ახალ ვერსიაზე გადადის: გასაკეთებელიც და ხელახლა
+      // გასაკეთებელიც ახალ ვერსიას ხსნის. ძველი შედეგების შეკითხვები და
+      // პასუხები (AttemptAnswer) ძველ ვერსიაზე რჩება მიბმული და არ იცვლება.
+      await tx.sentTest.updateMany({
+        where: { testId },
+        data: { testId: created.id },
+      });
+      // ძველი ვერსია იმალება
+      await tx.test.update({
+        where: { id: testId },
+        data: { replacedById: created.id, activated: false },
+      });
+      return created;
+    }
+
     const updated = await tx.test.update({
       where: { id: testId },
       data: {
@@ -174,31 +226,7 @@ export async function PATCH(
           updatedAt: now,
           publishedSnapshot: snapshot,
         }),
-        ...(questions && {
-          questions: {
-            create: questions.map(
-              (
-                q: {
-                  prompt: string;
-                  options: { text: string; isCorrect: boolean }[];
-                },
-                qIndex: number
-              ) => ({
-                prompt: q.prompt.trim(),
-                order: qIndex,
-                options: {
-                  create: q.options.map(
-                    (o: { text: string; isCorrect: boolean }, oIndex: number) => ({
-                      text: o.text.trim(),
-                      isCorrect: Boolean(o.isCorrect),
-                      order: oIndex,
-                    })
-                  ),
-                },
-              })
-            ),
-          },
-        }),
+        ...(questionCreate && { questions: questionCreate }),
       },
       include: { questions: { include: { options: true } } },
     });
@@ -206,7 +234,8 @@ export async function PATCH(
     return updated;
   });
 
-  return NextResponse.json({ test });
+  // ახალი ვერსიის შემდეგ შეკითხვები ისევ თავისუფლად იცვლება (შედეგი ჯერ არ აქვს)
+  return NextResponse.json({ test: { ...test, locked: newVersion ? false : existing.hasResults } });
 }
 
 export async function DELETE(

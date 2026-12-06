@@ -25,6 +25,7 @@ export async function computePublicStats() {
   // (ტესტერს აქვს მასწავლებლებთან წვდომა), სატესტო ანგარიშების გარდა.
   const visible = {
     published: true,
+    replacedById: null, // ტესტის ძველი ვერსიები არ ითვლება
     theme: {
       tester: {
         teacherAccess: { some: {} },

@@ -51,6 +51,16 @@ if (!authorized) {
     return NextResponse.json({ attempt: existing });
   }
 
+  // ტესტი განახლდა (ახალი ვერსია), სანამ მოსწავლე აკეთებდა — ძველი
+  // შეკითხვების პასუხებს ახალ ვერსიაზე ვერ შევაფასებთ
+  const currentIds = new Set(sentTest.test.questions.map((q) => q.id));
+  if (answers.some((a) => a.questionId && !currentIds.has(a.questionId))) {
+    return NextResponse.json(
+      { error: "ტესტი განახლდა, სანამ მას აკეთებდით. გთხოვთ, დაიწყოთ თავიდან." },
+      { status: 409 }
+    );
+  }
+
   // Score is computed here from the stored correct options — never
   // taken from the client — so nothing about scoring can be spoofed
   // by editing the request.

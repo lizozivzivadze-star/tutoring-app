@@ -31,7 +31,10 @@ function toApiQuestions(questions: QuestionDraft[]) {
 }
 
 export default function TestDetailPage() {
-  const { testId } = useParams<{ testId: string }>();
+  const { testId: routeTestId } = useParams<{ testId: string }>();
+  // გაკეთებული ტესტის რედაქტირებისას ახალი ვერსია იქმნება ახალი id-ით —
+  // რედაქტირების ეკრანი იგივე რჩება, მხოლოდ id და მისამართი იცვლება
+  const [testId, setTestId] = useState(routeTestId);
   const router = useRouter();
   const [test, setTest] = useState<TestDetail | null>(null);
   const [editing, setEditing] = useState(false);
@@ -91,11 +94,8 @@ export default function TestDetailPage() {
           : options?.deactivate
           ? { activated: false }
           : {}),
-        // Locked tests keep their questions server-side no matter
-        // what — but we still avoid sending a payload that would be
-        // rejected outright, so the rest of the save (title etc.)
-        // doesn't fail alongside it.
-        ...(test?.locked ? {} : { questions: toApiQuestions(values.questions) }),
+        // შედეგიან ტესტზე სერვერი ახალ ვერსიას ქმნის, ძველი შედეგები არ იცვლება
+        questions: toApiQuestions(values.questions),
       }),
     });
 
@@ -104,7 +104,11 @@ export default function TestDetailPage() {
       return data?.error ?? "ვერ განახლდა";
     }
 
-    setTest({ ...data.test, locked: test?.locked ?? false });
+    setTest(data.test);
+    if (data.test.id !== testId) {
+      setTestId(data.test.id);
+      window.history.replaceState(null, "", `/dashboard/tester/tests/${data.test.id}`);
+    }
     if (options?.exitEditing) {
       setEditing(false);
     }
@@ -240,7 +244,7 @@ return (
               </span>
               {test.locked && (
                 <span className="text-xs px-2 py-0.5 rounded-full bg-paper-line/60 text-ink-soft">
-                  გაგზავნილი — ჩაკეტილი
+                  გაკეთებული
                 </span>
               )}
             </div>
