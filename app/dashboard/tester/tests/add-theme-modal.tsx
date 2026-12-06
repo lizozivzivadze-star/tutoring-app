@@ -5,9 +5,9 @@ import Modal from "@/components/modal";
 import ThemeIcon from "@/components/theme-icon";
 
 // ატვირთვამდე სურათს ტელეფონი/ბრაუზერი თვითონ ამზადებს: კვადრატად ჭრის
-// (ცენტრიდან) და მაქს. 400×400 PNG-ად ინახავს. ასე iPhone-ის დიდი ფაილებიც
+// (ცენტრიდან) და მაქს. 200×200 სურათად ინახავს. ასე iPhone-ის დიდი ფაილებიც
 // (Vercel 4.5MB-ზე დიდს არ იღებს) და HEIC ფორმატიც უპრობლემოდ აიტვირთება.
-const MAX_SIDE = 400;
+const MAX_SIDE = 200;
 async function prepareIcon(file: File): Promise<Blob> {
   const url = URL.createObjectURL(file);
   try {
@@ -36,7 +36,9 @@ async function prepareIcon(file: File): Promise<Blob> {
       out
     );
     const blob = await new Promise<Blob | null>((resolve) =>
-      canvas.toBlob(resolve, "image/png")
+      // WebP თუ ბრაუზერს შეუძლია (Android/Chrome), თორემ PNG (ზოგი iPhone);
+      // სერვერი ორივე შემთხვევაში WebP-ად გადააკეთებს
+      canvas.toBlob(resolve, "image/webp", 0.9)
     );
     if (!blob) throw new Error("blob");
     return blob;
@@ -103,7 +105,7 @@ export default function AddThemeModal({
         return;
       }
       const form = new FormData();
-      form.append("file", blob, "icon.png");
+      form.append("file", blob, blob.type === "image/webp" ? "icon.webp" : "icon.png");
       const res = await fetch(`/api/themes/${themeId}/icon`, {
         method: "POST",
         body: form,
