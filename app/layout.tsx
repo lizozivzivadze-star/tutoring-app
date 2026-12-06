@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { getSettings } from "@/lib/settings";
 import InstallProvider from "@/components/install-provider";
@@ -13,6 +13,14 @@ import BottomSpace from "@/components/bottom-space";
 // siteDescription, set from /dashboard/admin), so metadata has to be
 // generated per-request instead of the static export this started as.
 export const dynamic = "force-dynamic";
+
+// "cover": გვერდი iPhone-ის ზედა/ქვედა ზოლების ქვეშაც იხატება, რომ იქ
+// იისფერი ზოლები (.safe-top / .safe-bottom) დავხატოთ — ანდროიდის მსგავსად.
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+};
 export async function generateMetadata(): Promise<Metadata> {
   const settings = await getSettings();
   return {
@@ -36,7 +44,7 @@ export async function generateMetadata(): Promise<Metadata> {
     appleWebApp: {
       capable: true,
       title: "Tvinion",
-      statusBarStyle: "default",
+      statusBarStyle: "black-translucent",
     },
   };
 }
@@ -91,6 +99,8 @@ export default function RootLayout({
     {children}
   </div>
 </InstallProvider>
+<div aria-hidden className="safe-top" />
+<div aria-hidden className="safe-bottom" />
 <PullToRefresh />
 <BottomSpace />
       </body>

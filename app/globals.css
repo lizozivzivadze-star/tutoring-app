@@ -54,6 +54,30 @@ body {
   font-family: var(--font-body);
 }
 
+/* iPhone: საათის/ბატარეის ზოლი და ქვედა home-ზოლი იისფერი, როგორც ანდროიდზე.
+   ანდროიდზე env(...) = 0, ამიტომ იქ ეს არაფერს ცვლის (იქ ზოლებს theme-color ღებავს). */
+html {
+  padding-top: env(safe-area-inset-top);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.safe-top,
+.safe-bottom {
+  position: fixed;
+  left: 0;
+  right: 0;
+  z-index: 100;
+  background: var(--color-marker);
+  pointer-events: none;
+}
+.safe-top {
+  top: 0;
+  height: env(safe-area-inset-top);
+}
+.safe-bottom {
+  bottom: 0;
+  height: env(safe-area-inset-bottom);
+}
+
 /* A single, deliberate texture: a faint ruled line under the header,
    echoing a notebook page. Used once, not scattered everywhere. */
 .ruled-edge {

@@ -91,7 +91,7 @@ export default function HideOnScroll({
   }, []);
 
   return (
-    <div ref={ref} className="sticky top-0 z-20 bg-white will-change-transform">
+    <div ref={ref} className="sticky top-[env(safe-area-inset-top)] z-20 bg-white will-change-transform">
       {children}
     </div>
   );
