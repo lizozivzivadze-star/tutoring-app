@@ -7,6 +7,7 @@ import LogoLink from "@/components/logo-link";
 import LoadingBar from "@/components/loading-bar";
 import SentTestsArchive from "@/components/sent-tests-archive";
 import { MyStats } from "@/components/stats-block";
+import PushOptIn from "@/components/push-opt-in";
 
 type PendingTest = {
   sentTestId: string;
@@ -31,6 +32,12 @@ export default function StudentDashboard() {
       .then((r) => r.json())
       .then((data) => {
         setPending(data.pending ?? []);
+        // აიქონის წითელი წრე = გაუკეთებელი ტესტების რაოდენობა
+        const count = (data.pending ?? []).length;
+        try {
+          if (count > 0) navigator.setAppBadge?.(count)?.catch(() => {});
+          else navigator.clearAppBadge?.()?.catch(() => {});
+        } catch {}
         setName(data.name ?? null);
         setGroup(data.group ?? null);
       });
@@ -44,6 +51,7 @@ export default function StudentDashboard() {
 </header>
 
       <main className="py-8 flex flex-col gap-8 mx-auto w-[90%]">
+        <PushOptIn />
         <div className="-mb-3">
           <MyStats />
         </div>

@@ -1,4 +1,5 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse, after } from "next/server";
+import { notifyNewTest } from "@/lib/push";
 import { prisma } from "@/lib/prisma";
 import { getCurrentTesterId } from "@/lib/current-teacher";
 
@@ -47,6 +48,8 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "duplicate" }, { status: 409 });
     }
     const sentTest = await prisma.sentTest.create({ data: { studentId, testId, ...settings } })
+    // notification მოსწავლის ტელეფონზე — პასუხის გაგზავნის შემდეგ, ფონზე
+    after(() => notifyNewTest([studentId]));
     return NextResponse.json({ sentTest });
   }
 
@@ -82,5 +85,7 @@ export async function POST(req: NextRequest) {
   const result = await prisma.sentTest.createMany({
     data: toSend.map((s) => ({ studentId: s.id, testId, sentAt, ...settings })),
   });
+  // notification მოსწავლეების ტელეფონებზე — პასუხის გაგზავნის შემდეგ, ფონზე
+  after(() => notifyNewTest(toSend.map((s) => s.id)));
   return NextResponse.json({ count: result.count });
 }

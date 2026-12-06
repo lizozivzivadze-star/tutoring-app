@@ -54,9 +54,24 @@ model Student {
   group      Group?   @relation(fields: [groupId], references: [id], onDelete: SetNull)
   attempts   TestAttempt[]
   sentTests  SentTest[]  
+  pushSubscriptions PushSubscription[]
   createdAt  DateTime @default(now())
 
   @@index([groupId])
+}
+
+// მოსწავლის ტელეფონის push-გამოწერა (notification + აიქონის წითელი წრე).
+// ერთ მოსწავლეს შეიძლება რამდენიმე ტელეფონი ჰქონდეს.
+model PushSubscription {
+  id        String   @id @default(cuid())
+  studentId String
+  student   Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  endpoint  String   @unique
+  p256dh    String
+  auth      String
+  createdAt DateTime @default(now())
+
+  @@index([studentId])
 }
 
 // One-time login tokens for the magic-link flow (Images 2–6).
