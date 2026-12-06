@@ -23,8 +23,8 @@ export default function TeacherTabs() {
           <Link
             key={tab.href}
             href={tab.href}
-            className={`flex-auto text-center px-2 pt-[1.125rem] pb-[0.9375rem] text-[17.5px] font-medium whitespace-nowrap rounded-t-lg transition-colors ${
-              active ? "bg-paper text-marker " : "text-ink-soft hover:text-marker"
+            className={`flex-auto text-center px-2 pt-[1.125rem] pb-[0.9375rem] text-[17.5px] whitespace-nowrap relative transition-colors ${
+              active ? "font-bold text-marker after:absolute after:bottom-2 after:left-1/2 after:-translate-x-1/2 after:w-5 after:h-0.5 after:bg-marker" : "font-medium text-ink-soft hover:text-marker"
             }`}
           >
             {tab.label}

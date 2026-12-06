@@ -19,7 +19,7 @@ export default async function TeacherDashboardLayout({
   return (
     <div className="min-h-screen">
       <HideOnScroll>
-        <header data-app-menu className="ruled-edge bg-white px-6 py-6 flex items-center justify-between gap-4">
+        <header data-app-menu className="bg-paper px-6 py-6 flex items-center justify-between gap-4">
           <LogoLink />
           <UserMenu showCancelPending />
         </header>

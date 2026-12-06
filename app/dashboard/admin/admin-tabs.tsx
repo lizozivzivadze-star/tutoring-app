@@ -20,8 +20,8 @@ export default function AdminTabs() {
           <Link
             key={tab.href}
             href={tab.href}
-            className={`px-4 pt-[1.125rem] pb-[0.9375rem] text-[17.5px] font-medium rounded-t-lg transition-colors ${
-              active ? "bg-paper text-marker " : "text-ink-soft hover:text-marker"
+            className={`px-4 pt-[1.125rem] pb-[0.9375rem] text-[17.5px] relative transition-colors ${
+              active ? "font-bold text-marker after:absolute after:bottom-2 after:left-1/2 after:-translate-x-1/2 after:w-5 after:h-0.5 after:bg-marker" : "font-medium text-ink-soft hover:text-marker"
             }`}
           >
             {tab.label}

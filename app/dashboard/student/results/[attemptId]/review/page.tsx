@@ -36,7 +36,7 @@ export default function ReviewPage() {
   if (!data) {
     return (
       <div className="min-h-screen">
-<header className="ruled-edge bg-white px-6 py-4 flex items-center justify-between gap-4">
+<header className="bg-paper px-6 py-4 flex items-center justify-between gap-4">
   <LogoLink />
   <UserMenu />
 </header>
@@ -49,7 +49,7 @@ export default function ReviewPage() {
 
   return (
     <div className="min-h-screen">
-      <header className="ruled-edge bg-white px-6 py-4 flex items-center justify-between gap-4">
+      <header className="bg-paper px-6 py-4 flex items-center justify-between gap-4">
         <LogoLink />
         <UserMenu />
       </header>

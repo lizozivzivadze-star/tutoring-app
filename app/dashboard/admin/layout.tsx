@@ -18,7 +18,7 @@ export default async function AdminDashboardLayout({
   return (
     <div className="min-h-screen">
       <HideOnScroll>
-        <header className="ruled-edge bg-white px-6 py-6 flex items-center justify-between gap-4">
+        <header className="bg-paper px-6 py-6 flex items-center justify-between gap-4">
           <LogoLink />
           <UserMenu />
         </header>
