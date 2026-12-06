@@ -168,7 +168,7 @@ export default function DropdownSelect({
   ) : (
     <li
       key={o.value}
-      className={groupStyle ? (o.indent ? "pl-[22px] pr-2 py-1" : "px-2 py-1") : undefined}
+      className={groupStyle ? `${o.indent ? "pl-[22px] pr-2" : "px-2"} pb-px first:pt-1 last:pb-1` : undefined}
     >
       <button
         type="button"
@@ -179,7 +179,7 @@ export default function DropdownSelect({
 className={
   groupStyle
     ? `w-full flex items-center text-left px-3 font-body text-sm rounded-sm [&>*]:min-w-0 [&>*]:flex-1 ${
-        o.indent ? "h-[46px] bg-[#fffbe9]" : "h-[52px] bg-paper"
+        o.indent ? "h-[44px] bg-[#fffbe9]" : "h-[44px] bg-paper"
       } ${o.value === value ? "text-marker font-medium" : "text-ink"}`
     : `w-full ${centered ? "text-center" : "text-left"} ${o.indent ? "pl-[22px] pr-3" : "px-3"} py-2.5 font-body text-sm hover:bg-paper ${
         o.value === value ? "bg-paper text-marker" : "text-ink"
