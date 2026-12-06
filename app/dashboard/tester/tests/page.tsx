@@ -109,19 +109,6 @@ export default function ThemesAndTestsTab() {
     });
   }
 
-  async function renameTheme(themeId: string, name: string) {
-    const res = await fetch(`/api/themes/${themeId}`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name }),
-    });
-    if (!res.ok) {
-      const data = await res.json().catch(() => null);
-      return data?.error ?? "ვერ განახლდა";
-    }
-    await load();
-  }
-
   async function deleteTheme(themeId: string) {
     const res = await fetch(`/api/themes/${themeId}`, { method: "DELETE" });
     if (!res.ok) {
@@ -178,7 +165,7 @@ export default function ThemesAndTestsTab() {
               themeIndex={i}
               expanded={expandedIds.has(theme.id)}
               onToggleExpand={() => toggleExpand(theme.id)}
-              onRename={(name) => renameTheme(theme.id, name)}
+              onEdited={load}
               onDelete={() => deleteTheme(theme.id)}
               onReorderTests={(ids) => reorderTests(theme.id, ids)}
               deleteConfirmTemplate={deleteConfirmTemplate}

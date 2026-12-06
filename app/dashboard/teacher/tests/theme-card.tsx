@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { ThemeRecord, TYPES, TYPE_LABELS } from "./types";
 import HScrollText from "@/components/h-scroll-text";
+import ThemeIcon from "@/components/theme-icon";
 
 // ტესტერის theme-card-ის ასლი, მხოლოდ სანახავად: არც თემის
 // რედაქტირება/წაშლა, არც ტესტის დამატება. ჩანს მხოლოდ გამოქვეყნებული
@@ -25,7 +26,13 @@ export default function ThemeCard({
       }`}
     >
       <div className="flex items-center gap-2">
-        <button onClick={onToggleExpand} className="flex-1 min-w-0 text-left">
+        {/* icon: დიამეტრი = ბლოკის სრული სიმაღლე (ზედა/ქვედა padding-ის ჩათვლით) */}
+        <ThemeIcon
+          themeId={theme.id}
+          iconUpdatedAt={theme.iconUpdatedAt}
+          className="-my-[11px] h-[50px] w-[50px]"
+        />
+        <button onClick={onToggleExpand} className="flex-1 min-w-0 text-left min-h-7">
           <HScrollText className="font-body text-sm font-medium text-ink">
             {themeIndex + 1}. {theme.name}
           </HScrollText>

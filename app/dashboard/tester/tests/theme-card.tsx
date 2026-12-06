@@ -8,6 +8,8 @@ import { fillTemplate } from "@/lib/template";
 import HScrollText from "@/components/h-scroll-text";
 import UiIcon from "@/components/ui-icon";
 import DragHandleIcon from "@/components/drag-handle-icon";
+import ThemeIcon from "@/components/theme-icon";
+import AddThemeModal from "./add-theme-modal";
 import {
   DndContext,
   closestCenter,
@@ -129,7 +131,7 @@ export default function ThemeCard({
   themeIndex,
   expanded,
   onToggleExpand,
-  onRename,
+  onEdited,
   onDelete,
   onReorderTests,
   deleteConfirmTemplate = DEFAULT_DELETE_CONFIRM,
@@ -140,7 +142,8 @@ export default function ThemeCard({
   themeIndex: number;
   expanded: boolean;
   onToggleExpand: () => void;
-  onRename: (name: string) => Promise<string | void>;
+  // თემის რედაქტირების ფანჯარაში (სახელი + icon) შენახვის შემდეგ — სიის განახლება
+  onEdited?: () => void;
   onDelete: () => Promise<string | void>;
   onReorderTests: (orderedIds: string[]) => void;
   // Admin-edited text (Settings.themeDeleteConfirmText), passed down
@@ -153,9 +156,7 @@ export default function ThemeCard({
   onOpenUsage?: (testId: string) => void;
 }) {
   const [editing, setEditing] = useState(false);
-  const [draftName, setDraftName] = useState(theme.name);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
-  const [renameError, setRenameError] = useState("");
   const [deleteError, setDeleteError] = useState("");
 
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } =
@@ -174,19 +175,6 @@ export default function ThemeCard({
   }
 
 
-  async function saveRename() {
-    if (!draftName.trim() || draftName === theme.name) {
-      setEditing(false);
-      setDraftName(theme.name);
-      return;
-    }
-    const error = await onRename(draftName.trim());
-    if (error) {
-      setRenameError(error);
-      return;
-    }
-    setEditing(false);
-  }
 
   return (
 <div
@@ -202,26 +190,20 @@ export default function ThemeCard({
 >
 
       <div className="flex items-center gap-2">
-        {editing ? (
-          <input
-            autoFocus
-            value={draftName}
-            onChange={(e) => setDraftName(e.target.value)}
-            onBlur={saveRename}
-            onKeyDown={(e) => e.key === "Enter" && saveRename()}
-            className="flex-1 border border-marker rounded-sm px-2 py-1 text-ink
-                       focus:outline-none"
-          />
-        ) : (
-          <button
-            onClick={onToggleExpand}
-            className="flex-1 min-w-0 text-left"
-          >
-            <HScrollText className="font-body text-sm font-medium text-ink">
-              {themeIndex + 1}. {theme.name}
-            </HScrollText>
-          </button>
-        )}
+        {/* icon: დიამეტრი = ბლოკის სრული სიმაღლე (ზედა/ქვედა padding-ის ჩათვლით) */}
+        <ThemeIcon
+          themeId={theme.id}
+          iconUpdatedAt={theme.iconUpdatedAt}
+          className="-my-[11px] h-[50px] w-[50px]"
+        />
+        <button
+          onClick={onToggleExpand}
+          className="flex-1 min-w-0 text-left"
+        >
+          <HScrollText className="font-body text-sm font-medium text-ink">
+            {themeIndex + 1}. {theme.name}
+          </HScrollText>
+        </button>
 
         <button
           onClick={() => setEditing(true)}
@@ -246,9 +228,6 @@ export default function ThemeCard({
         </span>
       </div>
 
-      {renameError && (
-        <p className="mt-1 pl-6 text-xs text-danger">{renameError}</p>
-      )}
       {deleteError && (
         <p className="mt-1 pl-6 text-xs text-danger">{deleteError}</p>
       )}
@@ -309,6 +288,17 @@ export default function ThemeCard({
           );
         })}
       </div>
+      )}
+
+      {editing && (
+        <AddThemeModal
+          theme={theme}
+          onClose={() => setEditing(false)}
+          onCreated={() => {
+            setEditing(false);
+            onEdited?.();
+          }}
+        />
       )}
 
       {confirmingDelete && (

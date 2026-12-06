@@ -1,46 +1,75 @@
 "use client";
 
-import { useState, FormEvent } from "react";
+import { useRef, useState, FormEvent } from "react";
 import Modal from "@/components/modal";
+import ThemeIcon from "@/components/theme-icon";
 
 const inputClass =
   "w-full border border-paper-line rounded-sm px-3 py-2.5 font-body text-ink " +
   "focus:outline-none focus:ring-2 focus:ring-marker/40 focus:border-marker";
 
+// თემის დამატება (theme არ არის) ან არსებული თემის რედაქტირება (theme არის):
+// სახელი + icon. Save ორივეს ინახავს.
 export default function AddThemeModal({
+  theme,
   onClose,
   onCreated,
 }: {
+  theme?: { id: string; name: string; iconUpdatedAt?: string | null };
   onClose: () => void;
   onCreated: () => void;
 }) {
-  const [name, setName] = useState("");
+  const [name, setName] = useState(theme?.name ?? "");
+  const [file, setFile] = useState<File | null>(null);
+  const [preview, setPreview] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  const fileRef = useRef<HTMLInputElement>(null);
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     setSaving(true);
     setError("");
 
-    const res = await fetch("/api/themes", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name }),
-    });
+    let themeId = theme?.id;
 
-    if (!res.ok) {
+    if (!theme || name.trim() !== theme.name) {
+      const res = await fetch(theme ? `/api/themes/${theme.id}` : "/api/themes", {
+        method: theme ? "PATCH" : "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name }),
+      });
       const data = await res.json().catch(() => null);
-      setError(data?.error ?? "ვერ დაემატა");
-      setSaving(false);
-      return;
+      if (!res.ok) {
+        setError(data?.error ?? (theme ? "ვერ განახლდა" : "ვერ დაემატა"));
+        setSaving(false);
+        return;
+      }
+      themeId = data?.theme?.id ?? themeId;
+    }
+
+    if (file && themeId) {
+      const form = new FormData();
+      form.append("file", file);
+      const res = await fetch(`/api/themes/${themeId}/icon`, {
+        method: "POST",
+        body: form,
+      });
+      if (!res.ok) {
+        const data = await res.json().catch(() => null);
+        setError(data?.error ?? "icon ვერ აიტვირთა");
+        setSaving(false);
+        // ახალი თემა უკვე შეიქმნა — სიაში გამოჩნდეს, icon-ს მერე რედაქტირებით დაამატებ
+        if (!theme) onCreated();
+        return;
+      }
     }
 
     onCreated();
   }
 
   return (
-    <Modal title="თემის დამატება" onClose={onClose}>
+    <Modal title={theme ? "თემის რედაქტირება" : "თემის დამატება"} onClose={onClose}>
       <form onSubmit={handleSubmit} className="flex flex-col gap-4">
         <div>
           <label className="block text-sm text-ink-soft mb-2">
@@ -51,9 +80,56 @@ export default function AddThemeModal({
             required
             value={name}
             onChange={(e) => setName(e.target.value)}
+            onFocus={(e) =>
+              e.currentTarget.scrollIntoView({ behavior: "smooth", block: "center" })
+            }
             className={inputClass}
           />
         </div>
+
+        <div>
+          <label className="block text-sm text-ink-soft mb-2">icon</label>
+          <div className="flex items-center gap-3">
+            {preview ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={preview}
+                alt=""
+                className="h-12 w-12 shrink-0 rounded-full border border-paper-line object-cover"
+              />
+            ) : (
+              <ThemeIcon
+                themeId={theme?.id ?? ""}
+                iconUpdatedAt={theme?.iconUpdatedAt}
+                className="h-12 w-12"
+              />
+            )}
+            <input
+              ref={fileRef}
+              type="file"
+              accept="image/*"
+              className="hidden"
+              onChange={(e) => {
+                const f = e.target.files?.[0] ?? null;
+                setFile(f);
+                setPreview(f ? URL.createObjectURL(f) : null);
+                e.target.value = "";
+              }}
+            />
+            <button
+              type="button"
+              onClick={() => fileRef.current?.click()}
+              className="rounded-full border-2 border-marker text-marker font-medium
+                         px-5 py-2 hover:bg-marker hover:text-white transition-colors"
+            >
+              Browse
+            </button>
+            {file && (
+              <span className="min-w-0 truncate text-xs text-ink-soft">{file.name}</span>
+            )}
+          </div>
+        </div>
+
         {error && <p className="text-sm text-danger">{error}</p>}
         <button
           type="submit"

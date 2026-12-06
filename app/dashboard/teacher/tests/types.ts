@@ -18,6 +18,7 @@ export type ThemeRecord = {
   id: string;
   name: string;
   order: number;
+  iconUpdatedAt?: string | null;
   tests: TestSummary[];
 };
 

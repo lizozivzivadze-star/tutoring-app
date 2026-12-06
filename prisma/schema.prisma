@@ -174,8 +174,23 @@ model Theme {
   tester    Tester   @relation(fields: [testerId], references: [id], onDelete: Cascade)
   tests     Test[]
   createdAt DateTime @default(now())
+  // icon-ის ბოლო განახლების დრო (null = icon არ აქვს). სურათის მისამართს
+  // ემატება ?v=..., რომ ტელეფონმა შეცვლილი icon თავიდან ჩამოტვირთოს.
+  iconUpdatedAt DateTime?
+  icon      ThemeIcon?
 
   @@index([testerId])
+}
+
+// თემის icon ცალკე ცხრილშია, რომ თემების სიის ჩატვირთვისას სურათის
+// ბაიტები არ წამოვიდეს (ისინი მხოლოდ /api/themes/[id]/icon-ით იტვირთება).
+model ThemeIcon {
+  themeId    String   @id
+  theme      Theme    @relation(fields: [themeId], references: [id], onDelete: Cascade)
+  webp       Bytes    // აპში ნაჩვენები ვერსია (WebP, მსუბუქი)
+  source     Bytes    // ატვირთული ორიგინალი (jpg/png), სამომავლოდ
+  sourceType String
+  updatedAt  DateTime @updatedAt
 }
 
 enum TestTemplate {
