@@ -59,6 +59,8 @@ export default function RootLayout({
         <link rel="icon" href="/favicon.ico" sizes="any" />
            <link rel="icon" type="image/png" href="/icons/thumbnail.png" />
         <link rel="apple-touch-icon" sizes="180x180" href="/icons/mascot-180.png" />
+        {/* Next 16 მხოლოდ "mobile-web-app-capable"-ს წერს; iPhone-ს splash-ისთვის ეს ძველი თეგი სჭირდება. */}
+        <meta name="apple-mobile-web-app-capable" content="yes" />
         {/* iPhone-ის splash ეკრანი (ტვინიონი თეთრ ფონზე, ანდროიდის მსგავსად).
             iOS ამას თავისით არ აკეთებს — თითო ეკრანის ზომას თავისი სურათი სჭირდება. */}
         <link rel="apple-touch-startup-image" media="(device-width: 320px) and (device-height: 568px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="/splash/iphone-640x1136.png" />
