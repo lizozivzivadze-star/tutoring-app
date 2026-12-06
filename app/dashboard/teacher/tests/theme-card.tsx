@@ -40,7 +40,7 @@ export default function ThemeCard({
       </div>
 
       {expanded && (
-        <div /* icon-ი ზოლიდან 11px-ით ქვემოთ გადის: 11 + 8 = 19px, რომ არ გადაფაროს */ className="mt-[19px] pl-6 flex flex-col gap-1.5">
+        <div /* icon-ი ზოლიდან 11px-ით ქვემოთ გადის: 11 + 4 = 15px, რომ არ გადაფაროს */ className="mt-[15px] pl-6 flex flex-col gap-1.5">
           {TYPES.map((type, typeIndex) => {
             // ნომერი ყველა ტესტში ითვლება (ტესტერის ნომრებს რომ დაემთხვეს),
             // ჩანს კი მხოლოდ გამოქვეყნებული
