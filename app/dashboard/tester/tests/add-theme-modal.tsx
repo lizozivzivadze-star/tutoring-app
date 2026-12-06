@@ -4,6 +4,47 @@ import { useRef, useState, FormEvent } from "react";
 import Modal from "@/components/modal";
 import ThemeIcon from "@/components/theme-icon";
 
+// ატვირთვამდე სურათს ტელეფონი/ბრაუზერი თვითონ ამზადებს: კვადრატად ჭრის
+// (ცენტრიდან) და მაქს. 400×400 PNG-ად ინახავს. ასე iPhone-ის დიდი ფაილებიც
+// (Vercel 4.5MB-ზე დიდს არ იღებს) და HEIC ფორმატიც უპრობლემოდ აიტვირთება.
+const MAX_SIDE = 400;
+async function prepareIcon(file: File): Promise<Blob> {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+      const el = new Image();
+      el.onload = () => resolve(el);
+      el.onerror = () => reject(new Error("load"));
+      el.src = url;
+    });
+    const side = Math.min(img.naturalWidth, img.naturalHeight);
+    const out = Math.min(side, MAX_SIDE);
+    const canvas = document.createElement("canvas");
+    canvas.width = out;
+    canvas.height = out;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) throw new Error("canvas");
+    ctx.drawImage(
+      img,
+      (img.naturalWidth - side) / 2,
+      (img.naturalHeight - side) / 2,
+      side,
+      side,
+      0,
+      0,
+      out,
+      out
+    );
+    const blob = await new Promise<Blob | null>((resolve) =>
+      canvas.toBlob(resolve, "image/png")
+    );
+    if (!blob) throw new Error("blob");
+    return blob;
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
 const inputClass =
   "w-full border border-paper-line rounded-sm px-3 py-2.5 font-body text-ink " +
   "focus:outline-none focus:ring-2 focus:ring-marker/40 focus:border-marker";
@@ -24,6 +65,9 @@ export default function AddThemeModal({
   const [preview, setPreview] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  // ახალი თემა უკვე შეიქმნა, მაგრამ icon ვერ აიტვირთა — ხელახლა Save
+  // მხოლოდ icon-ს ცდის (თემა მეორედ აღარ იქმნება)
+  const [createdId, setCreatedId] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
 
   async function handleSubmit(e: FormEvent) {
@@ -31,9 +75,9 @@ export default function AddThemeModal({
     setSaving(true);
     setError("");
 
-    let themeId = theme?.id;
+    let themeId = theme?.id ?? createdId ?? undefined;
 
-    if (!theme || name.trim() !== theme.name) {
+    if ((!theme && !createdId) || (theme && name.trim() !== theme.name)) {
       const res = await fetch(theme ? `/api/themes/${theme.id}` : "/api/themes", {
         method: theme ? "PATCH" : "POST",
         headers: { "Content-Type": "application/json" },
@@ -46,21 +90,31 @@ export default function AddThemeModal({
         return;
       }
       themeId = data?.theme?.id ?? themeId;
+      if (!theme && themeId) setCreatedId(themeId);
     }
 
     if (file && themeId) {
+      let blob: Blob;
+      try {
+        blob = await prepareIcon(file);
+      } catch {
+        setError("სურათი ვერ წაიკითხა — სცადეთ სხვა ფაილი (jpg ან png)");
+        setSaving(false);
+        return;
+      }
       const form = new FormData();
-      form.append("file", file);
+      form.append("file", blob, "icon.png");
       const res = await fetch(`/api/themes/${themeId}/icon`, {
         method: "POST",
         body: form,
-      });
-      if (!res.ok) {
-        const data = await res.json().catch(() => null);
-        setError(data?.error ?? "icon ვერ აიტვირთა");
+      }).catch(() => null);
+      if (!res || !res.ok) {
+        const data = await res?.json().catch(() => null);
+        setError(
+          `${data?.error ?? "icon ვერ აიტვირთა"}${res ? ` (${res.status})` : ""}` +
+            (!theme ? " — თემა შეინახა, სცადეთ Save ხელახლა" : "")
+        );
         setSaving(false);
-        // ახალი თემა უკვე შეიქმნა — სიაში გამოჩნდეს, icon-ს მერე რედაქტირებით დაამატებ
-        if (!theme) onCreated();
         return;
       }
     }
@@ -69,7 +123,9 @@ export default function AddThemeModal({
   }
 
   return (
-    <Modal title={theme ? "თემის რედაქტირება" : "თემის დამატება"} onClose={onClose}>
+    <Modal title={theme ? "თემის რედაქტირება" : "თემის დამატება"}
+      // თემა უკვე შეიქმნა (icon-ის გარეშე) → დახურვისას სია მაინც განახლდეს
+      onClose={createdId ? onCreated : onClose}>
       <form onSubmit={handleSubmit} className="flex flex-col gap-4">
         <div>
           <label className="block text-sm text-ink-soft mb-2">
