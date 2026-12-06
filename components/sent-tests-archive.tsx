@@ -733,7 +733,7 @@ export default function SentTestsArchive({
       onClickCapture={saveReturn}
       className="w-full flex flex-col gap-2"
       // ქვემოთ საკმარისი ადგილი, რომ გახსნილი არქივი ეკრანის თავამდე ავიდეს
-      style={open && !studentMode ? { minHeight: "calc(100dvh - 10px)" } : undefined}
+      style={open && !studentMode ? { minHeight: "calc(100dvh - 10px - env(safe-area-inset-top))" } : undefined}
     >
       <button
         type="button"

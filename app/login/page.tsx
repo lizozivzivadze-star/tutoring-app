@@ -177,7 +177,7 @@ useEffect(() => {
     <main
       data-no-ptr
       style={
-        { "--app-h": appH ? `${appH}px` : "100dvh" } as CSSProperties
+        { "--app-h": appH ? `calc(${appH}px - env(safe-area-inset-top))` : "calc(100dvh - env(safe-area-inset-top))" } as CSSProperties
       }
       className="
         flex h-[var(--app-h)] flex-col items-center

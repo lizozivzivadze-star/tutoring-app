@@ -54,14 +54,14 @@ body {
   font-family: var(--font-body);
 }
 
-/* iPhone: საათის/ბატარეის ზოლი და ქვედა home-ზოლი იისფერი, როგორც ანდროიდზე.
-   ანდროიდზე env(...) = 0, ამიტომ იქ ეს არაფერს ცვლის (იქ ზოლებს theme-color ღებავს). */
+/* iPhone: საათის/ბატარეის ზოლი იისფერი, როგორც ანდროიდზე (ქვემოთ იისფერი არ გვინდა —
+   iPhone-ს ქვედა ღილაკები არ აქვს).
+   ანდროიდზე env(...) = 0, ამიტომ იქ ეს არაფერს ცვლის (იქ ზოლს theme-color ღებავს).
+   ზოლის სიმაღლე აკლდება ყველა სრულეკრანიან სიმაღლეს (.min-h-dvh, login), რომ სქროლი არ გაჩნდეს. */
 html {
   padding-top: env(safe-area-inset-top);
-  padding-bottom: env(safe-area-inset-bottom);
 }
-.safe-top,
-.safe-bottom {
+.safe-top {
   position: fixed;
   left: 0;
   right: 0;
@@ -72,10 +72,6 @@ html {
 .safe-top {
   top: 0;
   height: env(safe-area-inset-top);
-}
-.safe-bottom {
-  bottom: 0;
-  height: env(safe-area-inset-bottom);
 }
 
 /* A single, deliberate texture: a faint ruled line under the header,
@@ -131,7 +127,7 @@ html {
    როცა გვერდი ეკრანს აჭარბებს. */
 .min-h-dvh,
 .min-h-screen {
-  min-height: 100dvh;
+  min-height: calc(100dvh - env(safe-area-inset-top));
 }
 /* ბრაუზერის საკუთარი გადაწევა/განახლება გამორთულია: ჩვენი გვაქვს */
 html,

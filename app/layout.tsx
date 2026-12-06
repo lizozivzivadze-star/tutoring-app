@@ -15,7 +15,7 @@ import BottomSpace from "@/components/bottom-space";
 export const dynamic = "force-dynamic";
 
 // "cover": გვერდი iPhone-ის ზედა/ქვედა ზოლების ქვეშაც იხატება, რომ იქ
-// იისფერი ზოლები (.safe-top / .safe-bottom) დავხატოთ — ანდროიდის მსგავსად.
+// იისფერი ზოლი (.safe-top) დავხატოთ საათის/ბატარეის ადგილას — ანდროიდის მსგავსად.
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
@@ -100,7 +100,6 @@ export default function RootLayout({
   </div>
 </InstallProvider>
 <div aria-hidden className="safe-top" />
-<div aria-hidden className="safe-bottom" />
 <PullToRefresh />
 <BottomSpace />
       </body>
