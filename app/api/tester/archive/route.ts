@@ -43,6 +43,21 @@ export async function GET() {
     },
   });
 
+  // მცდელობების რაოდენობა = 1 (მიმდინარე) + ჩანაცვლებული (ხელახლა გაკეთებამდე არსებული) შედეგები
+  const retakes = await prisma.testAttempt.groupBy({
+    by: ["sentTestId", "studentId"],
+    where: {
+      superseded: true,
+      sentTest: {
+        OR: [{ group: { testerId } }, { student: { group: { testerId } } }],
+      },
+    },
+    _count: { _all: true },
+  });
+  const retakeCount = new Map(
+    retakes.map((r) => [`${r.sentTestId}:${r.studentId}`, r._count._all])
+  );
+
   const seen = new Set<string>();
   const rows: Record<string, unknown>[] = [];
   for (const a of attempts) {
@@ -66,6 +81,7 @@ export async function GET() {
       durationSeconds: a.durationSeconds,
       score: a.score,
       total: a.totalQuestions,
+      attempts: 1 + (retakeCount.get(key) ?? 0),
     });
   }
 
