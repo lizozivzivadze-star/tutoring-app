@@ -2,15 +2,18 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useSwipeTabs } from "@/components/use-swipe-tabs";
 
 const TABS = [
   { href: "/dashboard/tester", label: "დაიწყე ტესტი" },
   { href: "/dashboard/tester/tests", label: "ტესტები" },
   { href: "/dashboard/tester/groups", label: "ჯგუფები" },
 ];
+const HREFS = TABS.map((t) => t.href);
 
 export default function TesterTabs() {
   const pathname = usePathname();
+  useSwipeTabs(HREFS, pathname);
   const activeHref = [...TABS]
     .sort((a, b) => b.href.length - a.href.length)
     .find((t) => pathname === t.href || pathname.startsWith(t.href + "/"))?.href;

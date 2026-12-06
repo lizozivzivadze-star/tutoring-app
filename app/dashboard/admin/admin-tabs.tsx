@@ -2,15 +2,18 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useSwipeTabs } from "@/components/use-swipe-tabs";
 
 const TABS = [
   { href: "/dashboard/admin/texts", label: "ტექსტები" },
   { href: "/dashboard/admin/site", label: "საიტი" },
   { href: "/dashboard/admin/rules", label: "წესები" },
 ];
+const HREFS = TABS.map((t) => t.href);
 
 export default function AdminTabs() {
   const pathname = usePathname();
+  useSwipeTabs(HREFS, pathname);
 
   return (
     <nav className="bg-white px-6 flex justify-center gap-5">
