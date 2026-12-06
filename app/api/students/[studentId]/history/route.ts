@@ -22,23 +22,35 @@ export async function GET(
     return NextResponse.json({ error: "not found" }, { status: 404 });
   }
 
+  // იგივე ფორმა და რიგი, რაც მოსწავლის საკუთარ არქივს აქვს (/api/student/archive),
+  // რომ მასწავლებელმაც ზუსტად ის ხედი დაინახოს, რასაც მოსწავლე
   const attempts = await prisma.testAttempt.findMany({
     where: { studentId, superseded: false },
-    include: {
-      sentTest: { include: { test: { include: { theme: true } } } },
-    },
-    orderBy: { completedAt: "desc" },
+    include: { sentTest: { include: { test: true } } },
+    orderBy: [{ sentTest: { sentAt: "desc" } }, { completedAt: "desc" }],
   });
 
-  const completed = attempts.map((a) => ({
-    attemptId: a.id,
-    testTitle: a.sentTest.test.title,
-    themeName: a.sentTest.test.theme.name,
-    completedAt: a.completedAt,
-    score: a.score,
-    totalQuestions: a.totalQuestions,
-    durationSeconds: a.durationSeconds,
-  }));
+  const studentName =
+    [student.name, student.surname].filter(Boolean).join(" ") || "—";
+  const rows = attempts.map((a) => {
+    const st = a.sentTest;
+    return {
+      eventKey: st.groupId ? st.id : `${st.testId}|${st.sentAt.toISOString()}`,
+      sentAt: st.sentAt.toISOString(),
+      testId: st.testId,
+      testTitle: st.test.title,
+      groupId: student.group?.id ?? null,
+      groupName: student.group?.name ?? "ჯგუფის გარეშე",
+      groupOrder: student.group?.order ?? 9999,
+      studentId: student.id,
+      studentName,
+      studentOrder: student.order,
+      attemptId: a.id,
+      durationSeconds: a.durationSeconds,
+      score: a.score,
+      total: a.totalQuestions,
+    };
+  });
 
-  return NextResponse.json({ completed });
+  return NextResponse.json({ rows });
 }

@@ -2,7 +2,6 @@
 
 import UiIcon from "@/components/ui-icon";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { revealOnOpen } from "@/lib/reveal-on-open";
 import HScrollText from "@/components/h-scroll-text";
 import ConfirmDialog from "@/components/confirm-dialog";
 import VScrollBox from "@/components/v-scroll-box";
@@ -22,16 +21,12 @@ export default function NewSentTests({
   endpoint: string;
   refreshKey?: number;
 }) {
-  const [open, setOpen] = useState(false);
+  // სია ყოველთვის ღიაა (მთელ ბლოკს შავი ისარი ხსნის/კეცავს)
+  const open = true;
   const [items, setItems] = useState<Item[] | null>(null);
   const [error, setError] = useState("");
   const [toDelete, setToDelete] = useState<Item | null>(null);
     const wrapRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (!open || !wrapRef.current) return;
-    return revealOnOpen(wrapRef.current, "with-next");
-  }, [open]);
 
   const load = useCallback(
     async (silent = false) => {
@@ -94,25 +89,19 @@ export default function NewSentTests({
 
   return (
     <div ref={wrapRef} className="w-full flex flex-col gap-2">
-      <button
-        type="button"
-        onClick={() => setOpen((v) => !v)}
-        aria-expanded={open}
-className="w-full rounded-md border-2 border-marker text-marker font-body
-           font-medium py-2.5 transition-colors hover:bg-paper"
-      >
-        ახლად გაგზავნილი ტესტები
-      </button>
+      <h2 className="w-full text-center text-marker font-body font-medium py-2.5">
+        გაგზავნილი ტესტები
+      </h2>
 
       {open && (
-        <div className="bg-white border border-paper-line rounded-md overflow-hidden">
+        <div>
           {error && (
             <p className="px-3 py-3 text-sm text-danger text-center">{error}</p>
           )}
 
           {items && items.length === 0 && !error && (
             <p className="px-3 py-3 text-sm text-ink-soft text-center">
-              ახლად გაგზავნილი ტესტები არ არის
+              გაგზავნილი ტესტები არ არის
             </p>
           )}
 
@@ -121,15 +110,11 @@ className="w-full rounded-md border-2 border-marker text-marker font-body
               {items.map((item) => (
                 <div
                   key={item.id}
-                  className="flex items-center gap-2 px-2 py-2.5 text-xs text-ink
-                             border-b border-paper-line last:border-b-0"
+                  className="flex items-center gap-2 px-2 py-[11px] text-[14px] text-ink"
                 >
                   <span className="shrink-0 text-ink-soft">{ymd(item.sentAt)}</span>
-                  <span className="text-paper-line">|</span>
                   <HScrollText className="flex-1 min-w-0">{item.title}</HScrollText>
-                  <span className="text-paper-line">|</span>
                   <HScrollText className="flex-1 min-w-0">{item.target}</HScrollText>
-                  <span className="text-paper-line">|</span>
                   <button
                     type="button"
                     onClick={() => setToDelete(item)}

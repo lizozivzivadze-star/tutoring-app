@@ -134,7 +134,7 @@ function StudentRows({ students }: { students: StudentLine[] }) {
       {students.map((s) => (
         <div
           key={s.id}
-          className="ml-6 flex items-center gap-2 px-2 py-0.5 text-xs text-ink-soft"
+          className="ml-6 flex items-center gap-2 px-2 py-[3px] text-[14px] text-ink-soft"
         >
           <HScrollText className="flex-1 min-w-0">{s.name}</HScrollText>
           <span className="text-paper-line">|</span>
@@ -154,8 +154,8 @@ function StudentRows({ students }: { students: StudentLine[] }) {
 
 function TestFrame({ block }: { block: TestBlock }) {
   return (
-    <div className="border border-paper-line rounded-md bg-white p-2 flex flex-col gap-1.5 shadow-sm">
-      <div className="flex items-center gap-2 border border-ink-soft/40 rounded-sm bg-paper px-2 py-1.5 text-xs font-medium text-ink">
+    <div className="py-2 flex flex-col gap-1.5">
+      <div className="flex items-center gap-2 border border-ink-soft/40 rounded-sm bg-paper px-2 py-[7px] text-[14px] font-medium text-ink">
         <span className="shrink-0 text-ink-soft">{ymd(block.sentAt)}</span>
         <span className="text-paper-line">|</span>
         <HScrollText className="flex-1 min-w-0">{block.title}</HScrollText>
@@ -166,7 +166,7 @@ function TestFrame({ block }: { block: TestBlock }) {
         const avg = g.students.reduce((sum, s) => sum + s.score, 0) / g.students.length;
         return (
           <div key={g.id} className="flex flex-col gap-1">
-            <div className="ml-3 flex items-center gap-2 border border-paper-line rounded-sm px-2 py-1 text-xs text-ink">
+            <div className="ml-3 flex items-center gap-2 border border-paper-line rounded-sm px-2 py-[5px] text-[14px] text-ink">
               <HScrollText className="flex-1 min-w-0">{g.name}</HScrollText>
               <span className="text-paper-line">|</span>
               <span className="shrink-0 font-medium">
@@ -186,8 +186,8 @@ function EventFrame({ block }: { block: EventBlock }) {
   const total = block.students[0]?.total ?? 0;
   const avg = block.students.reduce((sum, s) => sum + s.score, 0) / block.students.length;
   return (
-    <div className="border border-paper-line rounded-md bg-white p-2 flex flex-col gap-1.5 shadow-sm">
-      <div className="flex items-center gap-2 border border-ink-soft/40 rounded-sm bg-paper px-2 py-1.5 text-xs font-medium text-ink">
+    <div className="py-2 flex flex-col gap-1.5">
+      <div className="flex items-center gap-2 border border-ink-soft/40 rounded-sm bg-paper px-2 py-[7px] text-[14px] font-medium text-ink">
         <span className="shrink-0 text-ink-soft">{ymd(block.sentAt)}</span>
         <span className="text-paper-line">|</span>
         <HScrollText className="flex-1 min-w-0">{block.title}</HScrollText>
@@ -203,7 +203,7 @@ function EventFrame({ block }: { block: EventBlock }) {
 // „მოსწავლეების მიხედვით": თითო ტესტი ცალკე ჩარჩოში, 3 ხაზად
 function StudentFrame({ row }: { row: Row }) {
   return (
-    <div className="border border-paper-line rounded-md bg-white px-3 py-2 flex flex-col gap-1 shadow-sm text-xs text-ink">
+    <div className="px-3 py-2 flex flex-col gap-1.5 text-[14px] text-ink">
       <span className="text-ink-soft">{ymd(row.sentAt)}</span>
       <HScrollText className="min-w-0 font-medium">{row.testTitle}</HScrollText>
       <div className="flex items-center gap-2">
@@ -226,17 +226,17 @@ const pctOf = (r: Row) => (r.total > 0 ? Math.round((r.score / r.total) * 100) :
 // მობილური: თარიღი, დრო და შედეგი თავიანთი მნიშვნელობის სიგანისაა (max-content),
 // დარჩენილ სივრცეს ჯგუფი, მოსწავლე და ტესტი თანაბრად იყოფს.
 // დესკტოპი (md+): ჯგუფი და მოსწავლე თავიანთი ტექსტის სიგანისაა, ტესტი იღებს დანარჩენს.
-const chronoCols = (studentMode: boolean) =>
+const chronoCols = (studentMode: boolean, retake = studentMode) =>
   studentMode
-    ? "max-content minmax(0,1fr) minmax(0,1fr) max-content max-content max-content"
+    ? `max-content minmax(0,1fr) minmax(0,1fr) max-content max-content${retake ? " max-content" : ""}`
     : "max-content minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) max-content max-content";
 
-const chronoColsDesktop = (studentMode: boolean) =>
+const chronoColsDesktop = (studentMode: boolean, retake = studentMode) =>
   studentMode
-    ? "max-content minmax(0,150fr) minmax(0,366fr) minmax(max-content,42fr) minmax(max-content,42fr) max-content"
+    ? `max-content minmax(0,150fr) minmax(0,366fr) minmax(max-content,42fr) minmax(max-content,42fr)${retake ? " max-content" : ""}`
     : "max-content minmax(0,150fr) minmax(0,150fr) minmax(0,216fr) minmax(max-content,42fr) minmax(max-content,42fr)";
     
-function ChronoHeader({ studentMode }: { studentMode: boolean }) {
+function ChronoHeader({ studentMode, retake = studentMode }: { studentMode: boolean; retake?: boolean }) {
   return (
     <div className="col-span-full grid grid-cols-subgrid items-center gap-x-2 sm:gap-x-6 border border-transparent px-2 font-body text-ink-soft">
       <span className="text-left">🗓️</span>
@@ -249,7 +249,7 @@ function ChronoHeader({ studentMode }: { studentMode: boolean }) {
       <div className="flex justify-end">
         <UiIcon name="results" />
       </div>
-      {studentMode && (
+      {retake && (
         <div className="flex justify-end">
           <UiIcon name="refresh" />
         </div>
@@ -261,14 +261,16 @@ function ChronoHeader({ studentMode }: { studentMode: boolean }) {
 function ChronoRow({
   row,
   studentMode,
+  retake = studentMode,
   onRetake,
 }: {
   row: Row;
   studentMode: boolean;
+  retake?: boolean;
   onRetake?: (row: Row) => void;
 }) {
   return (
-    <div className="col-span-full grid grid-cols-subgrid items-center gap-x-2 sm:gap-x-6 rounded-md border border-paper-line bg-white px-2 py-1.5 font-body text-ink">
+    <div className="col-span-full grid grid-cols-subgrid items-center gap-x-2 sm:gap-x-6 px-2 py-[7px] font-body text-[14px] text-ink">
       <div className="grid md:hidden">
         <span className="invisible col-start-1 row-start-1 whitespace-nowrap pl-2">{ymd(row.sentAt).slice(5)}</span>
         <HScrollText startAtEnd fadePx={8} className="col-start-1 row-start-1 w-0 min-w-full text-ink-soft">{ymd(row.sentAt)}</HScrollText>
@@ -284,7 +286,7 @@ function ChronoRow({
       >
         {row.score}/{row.total}
       </Link>
-      {studentMode && (
+      {retake && (
         <button
           type="button"
           onClick={() => onRetake?.(row)}
@@ -301,7 +303,7 @@ function ChronoRow({
 // „შედეგების მიხედვით": მოსწავლე / ტესტი / თარიღი / შედეგი, 4 ხაზად
 function ResultFrame({ row }: { row: Row }) {
   return (
-    <div className="border border-paper-line rounded-md bg-white px-3 py-2 flex flex-col gap-1 shadow-sm text-xs text-ink">
+    <div className="px-3 py-2 flex flex-col gap-1.5 text-[14px] text-ink">
       <HScrollText className="min-w-0 font-medium">{row.studentName}</HScrollText>
       <HScrollText className="min-w-0">{row.testTitle}</HScrollText>
       <span className="text-ink-soft">{ymd(row.sentAt)}</span>
@@ -438,11 +440,19 @@ function ScrollPicker({
 export default function SentTestsArchive({
   endpoint,
   studentMode = false,
+  historyBase,
 }: {
   endpoint: string;
   studentMode?: boolean;
+  // მასწავლებელი/ტესტერი უყურებს ერთი მოსწავლის შედეგებს: მოსწავლის ხედი,
+  // ხელახლა გაკეთების (🔄) სვეტის გარეშე. შედეგის ბმული = `${historyBase}/${attemptId}`
+  historyBase?: string;
 }) {
-  const [open, setOpen] = useState(false);
+  // „დაიწყე ტესტი" ტაბის არქივი (მასწავლებელი/ტესტერი): ღილაკის მაგივრად სათაური,
+  // ყოველთვის ღიაა და ქრონოლოგიური ხედით იწყება
+  const teacherHome = !studentMode && !historyBase;
+  const layoutStudent = studentMode || !!historyBase;
+  const [open, setOpen] = useState(!studentMode);
   const router = useRouter();
   const [retakeRow, setRetakeRow] = useState<Row | null>(null);
   const [retakeError, setRetakeError] = useState("");
@@ -472,9 +482,8 @@ export default function SentTestsArchive({
     const wrapRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (!open || !wrapRef.current) return;
-    if (restoreScrollRef.current != null) return; // აღდგენისას ავტო-სქროლი არ გვჭირდება
-    return revealOnOpen(wrapRef.current, studentMode ? "auto" : "top");
+    if (!studentMode || !open || !wrapRef.current) return; // მხოლოდ მოსწავლის ღილაკით გახსნისას
+    return revealOnOpen(wrapRef.current, "auto");
   }, [open]);
   const [view, setView] = useState("");
   const [rows, setRows] = useState<Row[] | null>(null);
@@ -500,7 +509,9 @@ export default function SentTestsArchive({
       setRows(
         (data.rows ?? []).map((r: Omit<Row, "href">) => ({
           ...r,
-          href: studentMode
+          href: historyBase
+            ? `${historyBase}/${r.attemptId}`
+            : studentMode
             ? `/dashboard/student/results/${r.attemptId}/review`
             : `${base}/${r.studentId}/history/${r.attemptId}`,
         }))
@@ -557,7 +568,7 @@ export default function SentTestsArchive({
 
   // შედეგის გვერდზე გადასვლისას ვინახავთ არქივის მდგომარეობას
   function saveReturn(e: React.MouseEvent) {
-    if (studentMode) return;
+    if (!teacherHome) return;
     if (!(e.target as HTMLElement).closest("a")) return;
     try {
       sessionStorage.setItem(
@@ -574,8 +585,11 @@ export default function SentTestsArchive({
     } catch {}
   }
 
-  // უკან დაბრუნებისას მდგომარეობას ვაბრუნებთ (ერთჯერადად)
+  // უკან დაბრუნებისას მდგომარეობას ვაბრუნებთ (ერთჯერადად).
+  // თუ აღსადგენი არაფერია, ღია არქივი ქრონოლოგიური ხედით იწყება.
+  const restoredRef = useRef(false);
   useEffect(() => {
+    if (historyBase) return; // მოსწავლის შედეგების გვერდს აღდგენა არ სჭირდება
     try {
       const raw = sessionStorage.getItem(RETURN_KEY);
       if (!raw) return;
@@ -585,6 +599,7 @@ export default function SentTestsArchive({
         window.dispatchEvent(new Event("archive-restored"));
         return;
       }
+      restoredRef.current = true;
       setOpen(true);
       setView(s.view);
       viewRef.current = s.view;
@@ -596,6 +611,11 @@ export default function SentTestsArchive({
         else window.dispatchEvent(new Event("archive-restored"));
       });
     } catch {}
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    if (!studentMode && !restoredRef.current) changeView("chronological");
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -651,7 +671,7 @@ export default function SentTestsArchive({
         if (view === "chronological") {
       return rows.map((r) => ({
         key: `${r.eventKey}:${r.studentId}`,
-        node: <ChronoRow row={r} studentMode={studentMode} onRetake={(r) => (r.canRetake ? setRetakeRow(r) : setLimitOpen(true))} />,
+        node: <ChronoRow row={r} studentMode={layoutStudent} retake={studentMode} onRetake={(r) => (r.canRetake ? setRetakeRow(r) : setLimitOpen(true))} />,
       }));
     }
     if (view === "by-result") {
@@ -678,7 +698,7 @@ export default function SentTestsArchive({
     return buildBlocks(
       view === "by-test" ? rows.filter((r) => r.testId === selectedId) : rows
     ).map((b) => ({ key: b.key, node: <TestFrame block={b} /> }));
-  }, [rows, shown, view, selectedId, studentMode]);
+  }, [rows, shown, view, selectedId, studentMode, layoutStudent]);
 
   const results = shown && (
     <>
@@ -686,6 +706,8 @@ export default function SentTestsArchive({
         <p className="text-sm text-ink-soft text-center">
           {view === "by-result"
             ? "ამ შედეგით ტესტი არავის აქვს ჩატარებული"
+            : historyBase
+            ? "ჯერ არაფერი აქვს გაკეთებული."
             : studentMode
             ? "ჯერ არაფერი გაქვთ გაკეთებული."
             : "ჩატარებული ტესტები ჯერ არ არის"}
@@ -698,12 +720,12 @@ export default function SentTestsArchive({
             className="grid w-full gap-y-[3px] [grid-template-columns:var(--cols)] sm:[grid-template-columns:var(--cols-md)]"
             style={
               {
-                "--cols": chronoCols(studentMode),
-                "--cols-md": chronoColsDesktop(studentMode),
+                "--cols": chronoCols(layoutStudent, studentMode),
+                "--cols-md": chronoColsDesktop(layoutStudent, studentMode),
               } as React.CSSProperties
             }
           >
-            <ChronoHeader studentMode={studentMode} />
+            <ChronoHeader studentMode={layoutStudent} retake={studentMode} />
             {list.slice(0, visible).map((item) => (
               <Fragment key={item.key}>{item.node}</Fragment>
             ))}
@@ -732,25 +754,30 @@ export default function SentTestsArchive({
       ref={wrapRef}
       onClickCapture={saveReturn}
       className="w-full flex flex-col gap-2"
-      // ქვემოთ საკმარისი ადგილი, რომ გახსნილი არქივი ეკრანის თავამდე ავიდეს
-      style={open && !studentMode ? { minHeight: "calc(100dvh - 10px - env(safe-area-inset-top))" } : undefined}
     >
-      <button
-        type="button"
-        onClick={() => {
-          if (!open && !view) changeView("chronological");
-          setOpen((v) => !v);
-        }}
-        aria-expanded={open}
-className="w-full rounded-md border-2 border-marker text-marker font-body
-           font-medium py-2.5 transition-colors hover:bg-paper"
-      >
-        {studentMode ? "გაკეთებული ტესტების არქივი" : "ჩატარებული ტესტების არქივი"}
-      </button>
+      {studentMode && (
+        <button
+          type="button"
+          onClick={() => {
+            if (!open && !view) changeView("chronological");
+            setOpen((v) => !v);
+          }}
+          aria-expanded={open}
+          className="w-full rounded-md border-2 border-marker text-marker font-body
+                     font-medium py-2.5 transition-colors hover:bg-paper"
+        >
+          გაკეთებული ტესტების არქივი
+        </button>
+      )}
+      {teacherHome && (
+        <h2 className="w-full text-center text-marker font-body font-medium py-2.5">
+          ყველა გაკეთებული ტესტი
+        </h2>
+      )}
 
       {open && (
         <div className="flex flex-col gap-3">
-          {!studentMode && (
+          {teacherHome && (
             <DropdownSelect
               value={view}
               onChange={changeView}
