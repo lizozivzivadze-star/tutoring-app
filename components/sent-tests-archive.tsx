@@ -223,7 +223,7 @@ export default function SentTestsArchive({
     const refresh = () => {
       if (document.visibilityState === "visible") loadRows(true);
     };
-    const timer = setInterval(refresh, 100);
+    const timer = setInterval(refresh, 3000); // 3 წამი
     document.addEventListener("visibilitychange", refresh);
     window.addEventListener("focus", refresh);
     return () => {

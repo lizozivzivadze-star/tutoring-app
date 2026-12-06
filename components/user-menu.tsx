@@ -1,9 +1,11 @@
 "use client";
 
+import dynamic from "next/dynamic";
+import { usePreload } from "@/lib/preload";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { signOut } from "next-auth/react";
-import ProfileModal from "@/components/profile-modal";
+const ProfileModal = dynamic(() => import("@/components/profile-modal"));
 import ConfirmDialog from "@/components/confirm-dialog";
 import UiIcon from "@/components/ui-icon";
 import VScrollBox from "@/components/v-scroll-box";
@@ -16,6 +18,7 @@ export default function UserMenu({
   showCancelPending?: boolean;
   cancelEndpoint?: string;
 }) {
+  usePreload(() => import("@/components/profile-modal"));
   const [open, setOpen] = useState(false);
     const menuRef = useRef<HTMLDivElement>(null);
 

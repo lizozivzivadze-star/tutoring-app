@@ -1,10 +1,12 @@
 "use client";
 
+import dynamic from "next/dynamic";
+import { usePreload } from "@/lib/preload";
 import { useEffect, useLayoutEffect, useRef, useState, useCallback } from "react";
 import { GroupRecord, StudentRecord } from "./types";
 import GroupCard from "./group-card";
-import AddGroupModal from "./add-group-modal";
-import StudentFormModal from "./student-form-modal";
+const AddGroupModal = dynamic(() => import("./add-group-modal"));
+const StudentFormModal = dynamic(() => import("./student-form-modal"));
 import ConfirmDialog from "@/components/confirm-dialog";
 import LoadingBar from "@/components/loading-bar";
 import Toast from "@/components/toast";
@@ -29,6 +31,7 @@ const SCROLL_KEY = "teacherGroupsScroll";
 const SCROLL_MAX_AGE = 30 * 60 * 1000; // 30 წუთი
 
 export default function GroupsTab() {
+  usePreload(() => import("./add-group-modal"), () => import("./student-form-modal"));
   const [groups, setGroups] = useState<GroupRecord[] | null>(null);
   const [expandedIds, setExpandedIds] = useState<Set<string>>(() => {
     try {

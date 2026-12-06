@@ -1,9 +1,11 @@
 "use client";
 
+import dynamic from "next/dynamic";
+import { usePreload } from "@/lib/preload";
 import { useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useInstall } from "@/components/install-provider";
-import IosInstallAnimation from "@/components/ios-install-animation";
+const IosInstallAnimation = dynamic(() => import("@/components/ios-install-animation"));
 import UiIcon from "@/components/ui-icon";
 import VScrollBox from "@/components/v-scroll-box";
 import {
@@ -108,6 +110,7 @@ export function useInstallGuide(): {
   openInstall: () => Promise<"accepted" | "dismissed" | undefined>;
   guideModal: ReactNode;
 } {
+  usePreload(() => import("@/components/ios-install-animation"));
   const [guide, setGuide] = useState<Guide | null>(null);
   const [copied, setCopied] = useState(false);
   const { canPrompt, installed, promptInstall } = useInstall();

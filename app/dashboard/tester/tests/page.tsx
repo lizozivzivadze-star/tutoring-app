@@ -1,10 +1,12 @@
 "use client";
 
+import dynamic from "next/dynamic";
+import { usePreload } from "@/lib/preload";
 import { useEffect, useState, useCallback } from "react";
 import { ThemeRecord } from "./types";
 import ThemeCard from "./theme-card";
-import AddThemeModal from "./add-theme-modal";
-import TestUsageDialog from "./test-usage-dialog";
+const AddThemeModal = dynamic(() => import("./add-theme-modal"));
+const TestUsageDialog = dynamic(() => import("./test-usage-dialog"));
 import LoadingBar from "@/components/loading-bar";
 import Link from "next/link";
 import UiIcon from "@/components/ui-icon";
@@ -24,6 +26,7 @@ import {
 
 
 export default function ThemesAndTestsTab() {
+  usePreload(() => import("./add-theme-modal"), () => import("./test-usage-dialog"));
   const [themes, setThemes] = useState<ThemeRecord[] | null>(null);
   const [expandedIds, setExpandedIds] = useState<Set<string>>(new Set());
   const [deleteConfirmTemplate, setDeleteConfirmTemplate] = useState<

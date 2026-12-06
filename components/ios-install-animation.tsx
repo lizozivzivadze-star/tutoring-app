@@ -170,6 +170,7 @@ function StepAdd() {
           <img
             src="/icons/icon-192.png"
             alt=""
+            decoding="async"
             className="w-10 h-10 rounded-lg"
           />
          <span className="text-sm text-ink">Tvinion</span>

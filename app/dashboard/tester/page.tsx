@@ -1,11 +1,13 @@
 "use client";
 
+import dynamic from "next/dynamic";
+import { usePreload } from "@/lib/preload";
 import { useEffect, useRef, useState, FormEvent } from "react";
 import { TYPE_LABELS, TestTemplate } from "./tests/types";
 import DropdownSelect from "@/components/dropdown-select";
 import { QUESTION_TIME_SECONDS } from "@/lib/test-taking";
-import NewSentTests from "@/components/new-sent-tests";
-import SentTestsArchive from "@/components/sent-tests-archive";
+const NewSentTests = dynamic(() => import("@/components/new-sent-tests"));
+const SentTestsArchive = dynamic(() => import("@/components/sent-tests-archive"));
 import CollapsibleSection from "@/components/collapsible-section";
 import UiIcon from "@/components/ui-icon";
 import { MyStats } from "@/components/stats-block";
@@ -26,6 +28,7 @@ type TestOption = {
 type Status = "idle" | "sending" | "sent" | "error";
 
 export default function TesterStartTab() {
+  usePreload(() => import("@/components/new-sent-tests"), () => import("@/components/sent-tests-archive"));
   const [groups, setGroups] = useState<GroupOption[]>([]);
   const [themeOptions, setThemeOptions] = useState<TestOption[]>([]);
   const [testsByTheme, setTestsByTheme] = useState<Record<string, TestOption[]>>({});
