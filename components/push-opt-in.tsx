@@ -65,7 +65,7 @@ export default function PushOptIn() {
   if (state === "hidden") return null;
 
   return (
-    <div className="flex flex-col gap-2 rounded-md border border-[#f7de8f] bg-[#fffbe9] px-3 py-3 text-sm text-ink">
+    <div className="flex flex-col gap-2 rounded-md border border-[#f7de8f] bg-[#fffbe9] px-3 py-3 text-center text-sm text-ink">
       {state === "denied" ? (
         <p>
           შეტყობინებები გამორთულია. ახალი ტესტის შესახებ რომ შეგატყობინოთ,
