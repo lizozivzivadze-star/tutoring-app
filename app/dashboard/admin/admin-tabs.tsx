@@ -8,6 +8,7 @@ const TABS = [
   { href: "/dashboard/admin/texts", label: "ტექსტები" },
   { href: "/dashboard/admin/site", label: "საიტი" },
   { href: "/dashboard/admin/rules", label: "წესები" },
+  { href: "/dashboard/admin/speed", label: "სიჩქარე" },
 ];
 const HREFS = TABS.map((t) => t.href);
 

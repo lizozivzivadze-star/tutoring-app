@@ -5,6 +5,7 @@ import InstallProvider from "@/components/install-provider";
 import InstallBanner from "@/components/install-banner";
 import PullToRefresh from "@/components/pull-to-refresh";
 import BottomSpace from "@/components/bottom-space";
+import SpeedMonitor from "@/components/speed-monitor";
 // ერთადერთი thumbnail-ის ფაილი მთელი საიტისთვის: bookmark-ი, ბრაუზერის
 // ტაბი, ბმულის პრევიუ (Messenger, WhatsApp...). შეცვლა მხოლოდ აქ.
    const THUMBNAIL = "/icons/thumbnail.png";
@@ -102,6 +103,7 @@ export default function RootLayout({
 <div aria-hidden className="safe-top" />
 <PullToRefresh />
 <BottomSpace />
+<SpeedMonitor />
       </body>
     </html>
   );

@@ -316,3 +316,23 @@ model AttemptAnswer {
 
   @@index([attemptId])
 }
+
+// სიჩქარის გაზომვა რეალურ მომხმარებლებზე (ადმინის „სიჩქარე“ გვერდისთვის).
+// პირადი მონაცემი არ ინახება — მხოლოდ დრო, გვერდი და მოწყობილობის ტიპი.
+model SpeedSample {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+  kind      String   // nav = გვერდის გახსნა, route = tab-ის გადართვა, api = მონაცემების ჩატვირთვა
+  page      String   // გვერდი (id-ების გარეშე, მაგ. /dashboard/teacher/tests/:id)
+  name      String?  // api-სთვის: რომელი მისამართი
+  role      String?
+  device    String?  // mobile / desktop
+  os        String?  // ios / android / other
+  firstLoad Boolean  @default(false) // აპის პირველი გახსნა ამ სესიაში
+  ttfb      Int?     // ms — სერვერის პასუხი
+  fcp       Int?     // ms — პირველი შიგთავსის გამოჩენა
+  lcp       Int?     // ms — მთავარი შიგთავსის გამოჩენა
+  duration  Int?     // ms — სრული დრო (route/api)
+
+  @@index([createdAt])
+}
