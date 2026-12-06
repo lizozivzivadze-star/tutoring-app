@@ -20,6 +20,7 @@ import {
 import { SortableContext, verticalListSortingStrategy, arrayMove } from "@dnd-kit/sortable";
 import UiIcon from "@/components/ui-icon";
 import DragHandleIcon from "@/components/drag-handle-icon";
+import SlideIcons from "@/components/slide-icons";
 
 const DEFAULT_DELETE_CONFIRM = "დარწმუნებული ხარ, რომ გინდა „{name}“-ის წაშლა?";
 
@@ -45,6 +46,7 @@ export default function GroupCard({
   onReorderStudents: (orderedIds: string[]) => void;
   deleteConfirmTemplate?: string;
 }) {
+  const [iconsOpen, setIconsOpen] = useState(false);
   const [editing, setEditing] = useState(false);
   const [draftName, setDraftName] = useState(group.name);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
@@ -132,28 +134,34 @@ className="flex-1 min-w-0 border border-marker rounded-sm px-2 py-1 text-ink
           </button>
         )}
 
-        <button
-          onClick={() => setEditing(true)}
-          className="icon-btn text-ink-soft hover:text-marker"
-        >
-          <UiIcon name="edit" />
-        </button>
-        <button
-          onClick={() => setConfirmingDelete(true)}
-          className="icon-btn text-ink-soft hover:text-marker-hover"
-        >
-          <UiIcon name="x" />
-        </button>
+        <SlideIcons open={iconsOpen} className="gap-3">
+          <button
+            onClick={() => setEditing(true)}
+            className="icon-btn text-ink-soft hover:text-marker"
+          >
+            <UiIcon name="edit" />
+          </button>
+          <button
+            onClick={() => setConfirmingDelete(true)}
+            className="icon-btn text-ink-soft hover:text-marker-hover"
+          >
+            <UiIcon name="x" />
+          </button>
 
-                <SendLoginButton
-          endpoint={`/api/tester/groups/${group.id}/send-login`}
-          count={group.students.length}
-          disabled={group.students.length === 0}
-          onMessage={setInviteMsg}
-        />
+                  <SendLoginButton
+            endpoint={`/api/tester/groups/${group.id}/send-login`}
+            count={group.students.length}
+            disabled={group.students.length === 0}
+            onMessage={setInviteMsg}
+          />
+        </SlideIcons>
+
         <span
           {...attributes}
           {...listeners}
+          // მოკლე დაჭერა: პიქტოგრამების გამოსრიალება/შესრიალება;
+          // თითის სრიალი (8px+): გადათრევა
+          onClick={() => setIconsOpen((v) => !v)}
           style={{ touchAction: "none" }}
           className="cursor-grab text-ink-soft/60 pl-0 pr-0.5 select-none inline-flex items-center justify-center h-7"
           title="გადაადგილება"

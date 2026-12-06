@@ -8,6 +8,7 @@ import { CSS } from "@dnd-kit/utilities";
 import Modal from "@/components/modal";
 import UiIcon from "@/components/ui-icon";
 import DragHandleIcon from "@/components/drag-handle-icon";
+import SlideIcons from "@/components/slide-icons";
 import SendLoginButton from "@/components/send-login-button";
 
 function fullName(student: StudentRecord) {
@@ -26,6 +27,7 @@ export default function StudentRow({
   onDelete: () => void;
 }) {
   const [viewing, setViewing] = useState(false);
+  const [iconsOpen, setIconsOpen] = useState(false);
   const {
     attributes,
     listeners,
@@ -57,35 +59,40 @@ export default function StudentRow({
           {fullName(student)}
         </button>
 
-<Link
-  href={`/dashboard/teacher/groups/students/${student.id}/history`}
-  className="icon-btn text-ink-soft hover:text-ledger"
->
-  <UiIcon name="results" />
-</Link>
+        <SlideIcons open={iconsOpen}>
+          <Link
+            href={`/dashboard/teacher/groups/students/${student.id}/history`}
+            className="icon-btn text-ink-soft hover:text-ledger"
+          >
+            <UiIcon name="results" />
+          </Link>
 
 
-<button
-  onClick={onEdit}
-  className="icon-btn text-ink-soft hover:text-marker"
->
-  <UiIcon name="edit" />
-</button>
-<button
-  onClick={onDelete}
-  className="icon-btn text-ink-soft hover:text-marker-hover"
->
-  <UiIcon name="x" />
-</button>
+          <button
+            onClick={onEdit}
+            className="icon-btn text-ink-soft hover:text-marker"
+          >
+            <UiIcon name="edit" />
+          </button>
+          <button
+            onClick={onDelete}
+            className="icon-btn text-ink-soft hover:text-marker-hover"
+          >
+            <UiIcon name="x" />
+          </button>
 
-<SendLoginButton
-  endpoint={`/api/students/${student.id}/send-login`}
-  count={1}
-/>
+          <SendLoginButton
+            endpoint={`/api/students/${student.id}/send-login`}
+            count={1}
+          />
+        </SlideIcons>
 
         <span
           {...attributes}
           {...listeners}
+          // მოკლე დაჭერა: პიქტოგრამების გამოსრიალება/შესრიალება;
+          // თითის სრიალი (8px+): გადათრევა
+          onClick={() => setIconsOpen((v) => !v)}
           style={{ touchAction: "none" }}
           className="cursor-grab text-ink-soft/60 px-0.5 -ml-[2px] select-none shrink-0 inline-flex items-center justify-center h-7"
           title="გადაადგილება"
