@@ -137,6 +137,18 @@ export default function TesterStartTab() {
         setThemeOptions(themeList);
         setTestsByTheme(byTheme);
         setQuestionCounts(counts);
+        // „დაწყება" („გაკეთებული ტესტების" popup-იდან): თემა და ტესტი წინასწარ არჩეულია
+        const params = new URLSearchParams(window.location.search);
+        const preTheme = params.get("theme");
+        const preTest = params.get("test");
+        if (preTheme && preTest) {
+          const opt = byTheme[preTheme]?.find((o) => o.value === preTest && !o.disabled);
+          if (opt) {
+            setThemeId(preTheme);
+            setTestId(preTest);
+          }
+          window.history.replaceState(null, "", window.location.pathname);
+        }
       });
   }, []);
 
@@ -191,7 +203,7 @@ export default function TesterStartTab() {
   }
 
   const active = !!testId;
-  const themeActive = !!selection;
+  const themeActive = !!selection || !!themeId; // თემა popup-იდან შეიძლება წინასწარ იყოს არჩეული
   const testStepActive = !!themeId;
   const totalSeconds = (questionCounts[testId] ?? 0) * QUESTION_TIME_SECONDS;
   const timeLabel = `${Math.floor(totalSeconds / 60)}:${String(

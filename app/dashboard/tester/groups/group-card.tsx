@@ -1,5 +1,7 @@
 "use client";
 
+import dynamic from "next/dynamic";
+const DoneTestsPopup = dynamic(() => import("@/components/done-tests-popup"));
 import { useRef, useState } from "react";
 import { GroupRecord, StudentRecord } from "./types";
 import StudentRow from "./student-row";
@@ -47,6 +49,7 @@ export default function GroupCard({
   deleteConfirmTemplate?: string;
 }) {
   const [iconsOpen, setIconsOpen] = useState(false);
+  const [showDone, setShowDone] = useState(false);
   const [editing, setEditing] = useState(false);
   const [draftName, setDraftName] = useState(group.name);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
@@ -135,10 +138,11 @@ className="flex-1 min-w-0 border border-marker rounded-sm px-2 py-1 text-ink
         )}
 
         <div className="flex items-center shrink-0">
-          {/* გაკეთებული ტესტები — დაჭერით M3 popup გაიხსნება (შემდეგ ნაბიჯზე) */}
+          {/* გაკეთებული ტესტები — დაჭერით იხსნება „გაკეთებული ტესტების" popup */}
           <button
             type="button"
             aria-label="გაკეთებული ტესტები"
+            onClick={() => setShowDone(true)}
             className="icon-btn text-ink-soft hover:text-marker"
           >
             <UiIcon name="tests-done" />
@@ -218,6 +222,16 @@ className="flex-1 min-w-0 border border-marker rounded-sm px-2 py-1 text-ink
   </button>
 </div>
         </div>
+      )}
+      {showDone && (
+        <DoneTestsPopup
+          kind="group"
+          id={group.id}
+          name={group.name}
+          base="/dashboard/tester"
+          sendEndpoint="/api/tester/send-test"
+          onClose={() => setShowDone(false)}
+        />
       )}
       {confirmingDelete && (
   <ConfirmDialog

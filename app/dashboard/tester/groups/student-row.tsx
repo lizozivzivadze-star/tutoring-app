@@ -1,5 +1,7 @@
 "use client";
 
+import dynamic from "next/dynamic";
+const DoneTestsPopup = dynamic(() => import("@/components/done-tests-popup"));
 import { useState } from "react";
 import Link from "next/link";
 import { StudentRecord } from "./types";
@@ -30,6 +32,7 @@ export default function StudentRow({
 
 
   const [iconsOpen, setIconsOpen] = useState(false);
+  const [showDone, setShowDone] = useState(false);
   const {
     attributes,
     listeners,
@@ -62,10 +65,11 @@ export default function StudentRow({
         </button>
 
         <div className="flex items-center shrink-0">
-          {/* გაკეთებული ტესტები — დაჭერით M3 popup გაიხსნება (შემდეგ ნაბიჯზე) */}
+          {/* გაკეთებული ტესტები — დაჭერით იხსნება „გაკეთებული ტესტების" popup */}
           <button
             type="button"
             aria-label="გაკეთებული ტესტები"
+            onClick={() => setShowDone(true)}
             className="icon-btn text-ink-soft hover:text-marker"
           >
             <UiIcon name="tests-done" />
@@ -111,6 +115,16 @@ export default function StudentRow({
           <DragHandleIcon />
         </span>
       </div>
+      {showDone && (
+        <DoneTestsPopup
+          kind="student"
+          id={student.id}
+          name={fullName(student)}
+          base="/dashboard/tester"
+          sendEndpoint="/api/tester/send-test"
+          onClose={() => setShowDone(false)}
+        />
+      )}
 
       {viewing && (
         <Modal title="მოსწავლის მონაცემები" onClose={() => setViewing(false)}>
