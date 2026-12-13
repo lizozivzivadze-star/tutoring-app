@@ -24,11 +24,12 @@ export default function ThemeCard({
       className="bg-white"
     >
       <div className="flex items-center gap-2">
-        {/* icon: მარცხენა კიდეზე, დიამეტრი = ზოლის სიმაღლე */}
+        {/* icon: ეკრანის მარცხენა კიდესთან მიკრული (გვერდის 5%-იანი არე უარყოფითი მარჯინით
+            ქრება: main = 90% სიგანე, ამიტომ 5% ეკრანის = 5.5556% main-ის), დიამეტრი = ზოლის სიმაღლე */}
         <ThemeIcon
           themeId={theme.id}
           iconUpdatedAt={theme.iconUpdatedAt}
-          className="h-[50px] w-[50px]"
+          className="h-[50px] w-[50px] -ml-[5.5556%]"
         />
         <button onClick={onToggleExpand} className="flex-1 min-w-0 text-left min-h-7">
           <HScrollText className="font-body text-sm font-medium text-ink">
