@@ -3,13 +3,22 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useSwipeTabs } from "@/components/use-swipe-tabs";
+import { HomeIcon, SandwichIcon } from "@/components/menu-icons";
 
+// მენიუ: home | ჯგუფები | ტესტები | სენდვიჩი.
+// დაშორებები (justify-around): კიდესა და ხატულას შორის X, ელემენტებს შორის 2X.
 const TABS = [
-  { href: "/dashboard/tester", label: "დაიწყე ტესტი" },
-  { href: "/dashboard/tester/tests", label: "ტესტები" },
-  { href: "/dashboard/tester/groups", label: "ჯგუფები" },
+  { href: "/dashboard/tester", label: "მთავარი", icon: true },
+  { href: "/dashboard/tester/groups", label: "ჯგუფები", icon: false },
+  { href: "/dashboard/tester/tests", label: "ტესტები", icon: false },
 ];
 const HREFS = TABS.map((t) => t.href);
+
+const ITEM = "relative flex items-center pt-[1.125rem] pb-[0.9375rem] text-[17.5px] whitespace-nowrap transition-colors";
+// აქტიური პუნქტის ხაზი (სენდვიჩის ერთი ხაზის ზომა)
+const LINE = "after:absolute after:bottom-2 after:left-1/2 after:-translate-x-1/2 after:w-[25px] after:h-[3px] after:rounded-full after:bg-marker";
+// ხატულების დასაჭერი არე გვერდებზე უხილავად ფართოვდება — დაშორებებს არ ცვლის
+const HIT = "before:absolute before:inset-y-0 before:-inset-x-3";
 
 export default function TesterTabs() {
   const pathname = usePathname();
@@ -19,21 +28,47 @@ export default function TesterTabs() {
     .find((t) => pathname === t.href || pathname.startsWith(t.href + "/"))?.href;
 
   return (
-    <nav className="bg-menu-bg px-[0.35rem] flex justify-center gap-1">
+    <nav className="bg-menu-bg flex justify-around">
       {TABS.map((tab) => {
         const active = tab.href === activeHref;
+        if (tab.icon) {
+          return (
+            <Link
+              key={tab.href}
+              href={tab.href}
+              aria-label={tab.label}
+              className={`${ITEM} ${HIT} ${active ? LINE : ""}`}
+            >
+              <span className="flex items-center h-[1.5em]">
+                <HomeIcon />
+              </span>
+            </Link>
+          );
+        }
         return (
           <Link
             key={tab.href}
             href={tab.href}
-            className={`flex-auto text-center px-2 pt-[1.125rem] pb-[0.9375rem] text-[17.5px] whitespace-nowrap relative transition-colors ${
-              active ? "font-bold text-marker after:absolute after:bottom-2 after:left-1/2 after:-translate-x-1/2 after:w-[25px] after:h-[3px] after:rounded-full after:bg-marker" : "font-medium text-ink-soft hover:text-marker"
+            className={`${ITEM} ${
+              active ? `font-bold text-marker ${LINE}` : "font-medium text-ink-soft hover:text-marker"
             }`}
           >
-            {tab.label}
+            {/* უხილავი bold ასლი სიგანეს იტოვებს, რომ გადართვისას მენიუ არ "ხტუნავდეს" */}
+            <span className="grid">
+              <span aria-hidden="true" className="invisible col-start-1 row-start-1 font-bold">
+                {tab.label}
+              </span>
+              <span className="col-start-1 row-start-1 text-center">{tab.label}</span>
+            </span>
           </Link>
         );
       })}
+      {/* სენდვიჩი — ჯერჯერობით არაფერს ხსნის */}
+      <button type="button" aria-label="მენიუ" className={`${ITEM} ${HIT}`}>
+        <span className="flex items-center h-[1.5em]">
+          <SandwichIcon />
+        </span>
+      </button>
     </nav>
   );
 }
