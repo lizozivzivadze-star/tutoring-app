@@ -38,3 +38,21 @@ export function SandwichIcon() {
     </svg>
   );
 }
+
+// cert (მოსწავლის მენიუ) — 25x25, 1x/2x/3x ვერსიები.
+export function CertIcon() {
+  const base = "/icons/ui/cert";
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={`${base}.png?v=${V}`}
+      srcSet={`${base}.png?v=${V} 1x, ${base}@2x.png?v=${V} 2x, ${base}@3x.png?v=${V} 3x`}
+      alt=""
+      aria-hidden="true"
+      draggable={false}
+      width={25}
+      height={25}
+      className="block w-[25px] h-[25px] max-w-none"
+    />
+  );
+}

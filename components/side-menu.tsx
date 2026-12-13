@@ -16,7 +16,10 @@ import { SandwichIcon } from "@/components/menu-icons";
 // მარცხნივ დარჩენილ 20%-ზე დაჭერა ან პანელის მარჯვნივ გასრიალება ხურავს.
 // პროფილი / გასვლა / წითელი ღილაკი / feedback — იგივე, რაც ძველ user-menu.tsx-ში.
 
-const SWIPE_CLOSE_DX = 60; // px, მარჯვნივ გასრიალება = დახურვა
+// მარჯვნივ გაწევა: პანელი თითს მიჰყვება; იხურება, თუ სიგანის 25%-ზე მეტით გაიწია
+// ან სწრაფად „გაისროლა"
+const CLOSE_RATIO = 0.25;
+const FLICK_SPEED = 0.5; // px/ms
 
 function Dummy() {
   // დროებითი 20x20 აიქონი
@@ -41,7 +44,8 @@ export default function SideMenu({
   const [confirmLogout, setConfirmLogout] = useState(false);
   const [cancelling, setCancelling] = useState(false);
   const [cancelResult, setCancelResult] = useState<{ testTitle: string; groupName: string | null; studentName: string | null }[] | null>(null);
-  const touch = useRef<{ x: number; y: number } | null>(null);
+  const navRef = useRef<HTMLElement>(null);
+  const drag = useRef<{ x: number; y: number; t: number; dx: number; axis: "x" | "y" | null } | null>(null);
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => setMounted(true), []);
@@ -80,6 +84,42 @@ export default function SideMenu({
     window.dispatchEvent(new Event("sent-tests-changed"));
   }
 
+  function onDragStart(e: React.TouchEvent) {
+    if (e.touches.length !== 1) return;
+    const t = e.touches[0];
+    drag.current = { x: t.clientX, y: t.clientY, t: Date.now(), dx: 0, axis: null };
+  }
+
+  function onDragMove(e: React.TouchEvent) {
+    const d = drag.current;
+    const nav = navRef.current;
+    if (!d || !nav) return;
+    const dx = e.touches[0].clientX - d.x;
+    const dy = e.touches[0].clientY - d.y;
+    if (!d.axis) {
+      if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+      d.axis = Math.abs(dx) > Math.abs(dy) ? "x" : "y";
+    }
+    if (d.axis !== "x") return;
+    d.dx = Math.max(0, dx);
+    nav.style.transition = "none";
+    nav.style.transform = `translateX(${d.dx}px)`;
+  }
+
+  function onDragEnd() {
+    const d = drag.current;
+    const nav = navRef.current;
+    drag.current = null;
+    if (!d || d.axis !== "x" || !nav) return;
+    const close =
+      d.dx > nav.offsetWidth * CLOSE_RATIO ||
+      (d.dx > 30 && d.dx / Math.max(1, Date.now() - d.t) > FLICK_SPEED);
+    // ინლაინ სტილის მოხსნა: პანელი რბილად ბრუნდება ადგილზე ან ბოლომდე გადის
+    nav.style.transition = "";
+    nav.style.transform = "";
+    if (close) setOpen(false);
+  }
+
   // პანელის პუნქტი: პანელი იხურება და შესაბამისი ფანჯარა იხსნება
   function pick(action: () => void) {
     setOpen(false);
@@ -107,6 +147,10 @@ export default function SideMenu({
       {mounted &&
         createPortal(
           <div
+            onTouchStart={onDragStart}
+            onTouchMove={onDragMove}
+            onTouchEnd={onDragEnd}
+            onTouchCancel={onDragEnd}
             className={`fixed inset-0 z-[60] overflow-hidden ${open ? "" : "pointer-events-none"}`}
             aria-hidden={!open}
             inert={!open}
@@ -114,23 +158,13 @@ export default function SideMenu({
             {/* მარცხენა 20%: გამუქებული ფონი, დაჭერა ხურავს */}
             <div
               onClick={() => setOpen(false)}
-              className={`absolute inset-0 bg-ink/40 transition-opacity duration-300 ${
+              className={`absolute inset-0 bg-ink/40 touch-none transition-opacity duration-300 ${
                 open ? "opacity-100" : "opacity-0"
               }`}
             />
             <nav
-              onTouchStart={(e) => {
-                touch.current = { x: e.touches[0].clientX, y: e.touches[0].clientY };
-              }}
-              onTouchEnd={(e) => {
-                const s = touch.current;
-                touch.current = null;
-                if (!s) return;
-                const dx = e.changedTouches[0].clientX - s.x;
-                const dy = e.changedTouches[0].clientY - s.y;
-                if (dx > SWIPE_CLOSE_DX && dx > Math.abs(dy) * 1.5) setOpen(false);
-              }}
-              className={`absolute top-0 right-0 bottom-0 w-[80%] bg-white overflow-y-auto overscroll-contain
+              ref={navRef}
+              className={`absolute top-0 right-0 bottom-0 w-[80%] bg-white overflow-y-auto overscroll-contain touch-pan-y
                           transition-transform duration-300 ease-out ${open ? "translate-x-0" : "translate-x-full"}`}
               style={{ paddingTop: "calc(env(safe-area-inset-top) + 1.5rem)" }}
             >

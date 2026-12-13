@@ -3,6 +3,8 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import LoadingBar from "@/components/loading-bar";
+import HideOnScroll from "@/components/hide-on-scroll";
+import StudentTabs from "./student-tabs";
 import SentTestsArchive from "@/components/sent-tests-archive";
 import { MyStats } from "@/components/stats-block";
 import PushOptIn from "@/components/push-opt-in";
@@ -43,6 +45,12 @@ export default function StudentDashboard() {
 
   return (
     <div className="min-h-screen">
+      <HideOnScroll>
+        <div data-app-menu>
+          <StudentTabs />
+        </div>
+      </HideOnScroll>
+
       <main className="py-8 flex flex-col gap-8 mx-auto w-[90%]">
         <PushOptIn />
         <div className="-mb-3">
