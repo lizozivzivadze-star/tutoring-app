@@ -1,7 +1,7 @@
 // მენიუს ხატულები: home (მასკოტი) და სენდვიჩი.
 
 // home.png ფაილების შეცვლისას გაზარდეთ V, რომ ბრაუზერმა ძველი ქეში არ აჩვენოს.
-const V = 2;
+const V = 3;
 
 // მასკოტი 36x36 — 1x/2x/3x ვერსიები, რომ iPhone-ზეც მკვეთრი იყოს.
 export function HomeIcon() {
@@ -39,7 +39,7 @@ export function SandwichIcon() {
   );
 }
 
-// cert (მოსწავლის მენიუ) — 25x25, 1x/2x/3x ვერსიები.
+// cert (მოსწავლის მენიუ) — 36x36 (home-ის ზომა), 1x/2x/3x ვერსიები.
 export function CertIcon() {
   const base = "/icons/ui/cert";
   return (
@@ -50,9 +50,9 @@ export function CertIcon() {
       alt=""
       aria-hidden="true"
       draggable={false}
-      width={25}
-      height={25}
-      className="block w-[25px] h-[25px] max-w-none"
+      width={36}
+      height={36}
+      className="block w-9 h-9 max-w-none"
     />
   );
 }
