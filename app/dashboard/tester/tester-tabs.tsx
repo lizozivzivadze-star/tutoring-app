@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useSwipeTabs } from "@/components/use-swipe-tabs";
-import { HomeIcon, SandwichIcon } from "@/components/menu-icons";
+import { HomeIcon } from "@/components/menu-icons";
+import SideMenu from "@/components/side-menu";
 
 // მენიუ: home | ჯგუფები | ტესტები | სენდვიჩი.
 // დაშორებები (justify-around): კიდესა და ხატულას შორის X, ელემენტებს შორის 2X.
@@ -63,12 +64,8 @@ export default function TesterTabs() {
           </Link>
         );
       })}
-      {/* სენდვიჩი — ჯერჯერობით არაფერს ხსნის */}
-      <button type="button" aria-label="მენიუ" className={`${ITEM} ${HIT}`}>
-        <span className="flex items-center h-[1.5em]">
-          <SandwichIcon />
-        </span>
-      </button>
+      {/* სენდვიჩი — გვერდითი მენიუ (M5) */}
+      <SideMenu buttonClassName={`${ITEM} ${HIT}`} showCancelPending cancelEndpoint="/api/tester/cancel-pending-tests" />
     </nav>
   );
 }
