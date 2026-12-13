@@ -134,7 +134,16 @@ const studentRows = group.students.map((student, i) => (
           </button>
         )}
 
-        <SlideIcons open={iconsOpen} className="gap-3">
+        <div className="flex items-center shrink-0">
+          {/* გაკეთებული ტესტები — დაჭერით M3 popup გაიხსნება (შემდეგ ნაბიჯზე) */}
+          <button
+            type="button"
+            aria-label="გაკეთებული ტესტები"
+            className="icon-btn text-ink-soft hover:text-marker"
+          >
+            <UiIcon name="tests-done" />
+          </button>
+          <SlideIcons open={iconsOpen} className="gap-3 pl-3">
           <button
             onClick={() => setEditing(true)}
             className="icon-btn text-ink-soft hover:text-marker"
@@ -154,6 +163,7 @@ const studentRows = group.students.map((student, i) => (
             onMessage={setInviteMsg}
           />
         </SlideIcons>
+        </div>
 
         <span
           {...attributes}

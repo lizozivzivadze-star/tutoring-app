@@ -59,7 +59,16 @@ export default function StudentRow({
           {fullName(student)}
         </button>
 
-        <SlideIcons open={iconsOpen}>
+        <div className="flex items-center shrink-0">
+          {/* გაკეთებული ტესტები — დაჭერით M3 popup გაიხსნება (შემდეგ ნაბიჯზე) */}
+          <button
+            type="button"
+            aria-label="გაკეთებული ტესტები"
+            className="icon-btn text-ink-soft hover:text-marker"
+          >
+            <UiIcon name="tests-done" />
+          </button>
+          <SlideIcons open={iconsOpen} className="gap-2 pl-2">
           <Link
             href={`/dashboard/teacher/groups/students/${student.id}/history`}
             className="icon-btn text-ink-soft hover:text-ledger"
@@ -86,6 +95,7 @@ export default function StudentRow({
             count={1}
           />
         </SlideIcons>
+        </div>
 
         <span
           {...attributes}

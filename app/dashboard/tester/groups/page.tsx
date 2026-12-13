@@ -252,6 +252,12 @@ export default function GroupsTab() {
     <div onClickCapture={rememberScroll}>
     {toast && <Toast message={toast} onClose={() => setToast("")} />}
     <div className="flex flex-col gap-3">
+      {/* მხოლოდ ამ მასწავლებლის მოსწავლეები და ჯგუფები */}
+      <p className="flex -mt-1.5 mb-2">
+        <span className="font-body font-medium text-ink-soft text-[17.5px]">
+          {groups.reduce((n, g) => n + g.students.length, 0)} მოსწავლე {groups.length} ჯგუფში
+        </span>
+      </p>
       {groups.length === 0 && (
         <p className="text-ink-soft text-sm text-center pb-8">
           ჯერ არცერთი ჯგუფი არ გაქვთ დამატებული.

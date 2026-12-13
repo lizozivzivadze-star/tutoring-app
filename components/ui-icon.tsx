@@ -11,7 +11,8 @@ type IconName =
   | "log-out"
   | "feedback"
   | "question"
-  | "refresh";
+  | "refresh"
+  | "tests-done";
 
 // ყველა ხატულა წინასწარაა დამუშავებული scripts/build-icons.py-ით: შიგთავსი ზუსტად
 // 20x20 ველის ცენტრშია (მთელ პიქსელზე) და სასურველ ზომაზეა. ამიტომ აქ არც
