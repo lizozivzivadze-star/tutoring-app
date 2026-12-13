@@ -51,3 +51,28 @@ export async function resolveTarget(
   }
   return { ok: true, testerId, teacherId, studentIds: group.students.map((s) => s.id) };
 }
+
+// ტესტის ძველი ვერსია -> მიმდინარე ვერსია (replacedById ჯაჭვით)
+export async function currentVersionResolver(testIds: string[]) {
+  const next = new Map<string, string | null>();
+  let unknown = Array.from(new Set(testIds));
+  while (unknown.length > 0) {
+    const rows = await prisma.test.findMany({
+      where: { id: { in: unknown } },
+      select: { id: true, replacedById: true },
+    });
+    rows.forEach((r) => next.set(r.id, r.replacedById));
+    unknown = rows
+      .map((r) => r.replacedById)
+      .filter((id): id is string => !!id && !next.has(id));
+  }
+  return (id: string) => {
+    let cur = id;
+    for (let i = 0; i < 50; i++) {
+      const n = next.get(cur);
+      if (!n) break;
+      cur = n;
+    }
+    return cur;
+  };
+}
