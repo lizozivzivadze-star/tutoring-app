@@ -3,11 +3,12 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useSwipeTabs } from "@/components/use-swipe-tabs";
-import { HomeIcon, CertIcon, SandwichIcon } from "@/components/menu-icons";
+import { HomeIcon, CertIcon } from "@/components/menu-icons";
+import SideMenu from "@/components/side-menu";
 
 // მოსწავლის მენიუ: home | ტესტები | cert | სენდვიჩი.
 // დაშორებები (justify-around): კიდესა და ხატულას შორის X, ელემენტებს შორის 2X.
-// home, ტესტები და cert (საპროგნოზო ქულა) მუშაობს, swipe-ითაც; სენდვიჩი ჯერ არაფერს აკეთებს (B4 მერე).
+// home, ტესტები და cert (საპროგნოზო ქულა) — swipe-ითაც; სენდვიჩი — გვერდითი მენიუ (B4).
 const HOME = "/dashboard/student";
 const TESTS = "/dashboard/student/tests";
 const SCORE = "/dashboard/student/score";
@@ -63,11 +64,8 @@ export default function StudentTabs({ pendingCount = 0 }: { pendingCount?: numbe
         </span>
       </Link>
 
-      <span className={ITEM}>
-        <span className="flex items-center h-[1.5em]">
-          <SandwichIcon />
-        </span>
-      </span>
+      {/* სენდვიჩი — გვერდითი მენიუ (B4) */}
+      <SideMenu variant="student" buttonClassName={`${ITEM} ${HIT}`} />
     </nav>
   );
 }

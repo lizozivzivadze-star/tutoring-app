@@ -15,6 +15,7 @@ import { SandwichIcon } from "@/components/menu-icons";
 // სენდვიჩის მენიუ (M5): პანელი მარჯვნიდან გამოდის, ეკრანის 80%-ზე, მენიუსაც ფარავს.
 // მარცხნივ დარჩენილ 20%-ზე დაჭერა ან პანელის მარჯვნივ გასრიალება ხურავს.
 // პროფილი / გასვლა / წითელი ღილაკი / feedback — იგივე, რაც ძველ user-menu.tsx-ში.
+// variant: "staff" — მასწავლებელი/ტესტერი (M5), "student" — მოსწავლე (B4).
 
 // მარჯვნივ გაწევა: პანელი თითს მიჰყვება; იხურება, თუ სიგანის 25%-ზე მეტით გაიწია
 // ან სწრაფად „გაისროლა"
@@ -27,14 +28,17 @@ function Dummy() {
 }
 
 export default function SideMenu({
+  variant = "staff",
   buttonClassName = "",
   showCancelPending = false,
   cancelEndpoint = "/api/teacher/cancel-pending-tests",
 }: {
+  variant?: "staff" | "student";
   buttonClassName?: string;
   showCancelPending?: boolean;
   cancelEndpoint?: string;
 }) {
+  const student = variant === "student";
   usePreload(() => import("@/components/profile-modal"));
   const [open, setOpen] = useState(false);
   const [fullName, setFullName] = useState("");
@@ -195,7 +199,7 @@ export default function SideMenu({
                   )}
                   <button type="button" onClick={() => pick(() => setShowFeedback(true))} className={row}>
                     <UiIcon name="question" />
-                    იდეა გაქვთ? გაგვიზიარეთ
+                    {student ? "მოგვწერეთ" : "იდეა გაქვთ? გაგვიზიარეთ"}
                   </button>
                 </section>
 
@@ -206,8 +210,16 @@ export default function SideMenu({
                     <span className="flex-1">ისტორია</span>
                     <UiIcon name="check" />
                   </div>
+                  {student && (
+                    // ჯერჯერობით მხოლოდ ტექსტი — ფუნქციონალი მერე
+                    <div className="flex items-center gap-3 py-2.5 text-base text-ink-soft">
+                      <UiIcon name="plus" />
+                      დაამატე საგანი
+                    </div>
+                  )}
                 </section>
 
+                {!student && (
                 <section>
                   <h3 className={heading}>ინფორმაცია</h3>
                   <div className="flex items-center gap-3 py-2.5 text-base text-ink">
@@ -219,6 +231,7 @@ export default function SideMenu({
                     Tvinion-ის შესახებ
                   </div>
                 </section>
+                )}
               </div>
             </nav>
           </div>,
