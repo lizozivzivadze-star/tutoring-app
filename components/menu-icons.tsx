@@ -1,9 +1,9 @@
 // მენიუს ხატულები: home (მასკოტი) და სენდვიჩი.
 
 // home.png ფაილების შეცვლისას გაზარდეთ V, რომ ბრაუზერმა ძველი ქეში არ აჩვენოს.
-const V = 1;
+const V = 2;
 
-// მასკოტი 20x20 — 1x/2x/3x ვერსიები, რომ iPhone-ზეც მკვეთრი იყოს.
+// მასკოტი 36x36 — 1x/2x/3x ვერსიები, რომ iPhone-ზეც მკვეთრი იყოს.
 export function HomeIcon() {
   const base = "/icons/ui/home";
   return (
@@ -14,9 +14,9 @@ export function HomeIcon() {
       alt=""
       aria-hidden="true"
       draggable={false}
-      width={20}
-      height={20}
-      className="block w-5 h-5 max-w-none"
+      width={36}
+      height={36}
+      className="block w-9 h-9 max-w-none"
     />
   );
 }
