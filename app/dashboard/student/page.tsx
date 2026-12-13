@@ -2,8 +2,6 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import UserMenu from "@/components/user-menu";
-import LogoLink from "@/components/logo-link";
 import LoadingBar from "@/components/loading-bar";
 import SentTestsArchive from "@/components/sent-tests-archive";
 import { MyStats } from "@/components/stats-block";
@@ -45,11 +43,6 @@ export default function StudentDashboard() {
 
   return (
     <div className="min-h-screen">
-      <header data-app-menu className="bg-paper px-6 py-6 flex items-center justify-between gap-4">
-  <LogoLink />
-  <UserMenu />
-</header>
-
       <main className="py-8 flex flex-col gap-8 mx-auto w-[90%]">
         <PushOptIn />
         <div className="-mb-3">

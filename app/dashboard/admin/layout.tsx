@@ -1,7 +1,5 @@
 import AdminTabs from "./admin-tabs";
-import UserMenu from "@/components/user-menu";
 import HideOnScroll from "@/components/hide-on-scroll";
-import LogoLink from "@/components/logo-link";
 import { prisma } from "@/lib/prisma";
 import { getCurrentAdminId } from "@/lib/current-admin";
 
@@ -18,11 +16,6 @@ export default async function AdminDashboardLayout({
   return (
     <div className="min-h-screen">
       <HideOnScroll>
-        <header className="bg-paper px-6 py-6 flex items-center justify-between gap-4">
-          <LogoLink />
-          <UserMenu />
-        </header>
-
         <AdminTabs />
       </HideOnScroll>
 

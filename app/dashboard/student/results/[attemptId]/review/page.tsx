@@ -3,8 +3,6 @@
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
-import UserMenu from "@/components/user-menu";
-import LogoLink from "@/components/logo-link";
 import LoadingBar from "@/components/loading-bar";
 import { formatDateTime, formatDuration } from "@/lib/format-time";
 
@@ -36,10 +34,6 @@ export default function ReviewPage() {
   if (!data) {
     return (
       <div className="min-h-screen">
-<header className="bg-paper px-6 py-4 flex items-center justify-between gap-4">
-  <LogoLink />
-  <UserMenu />
-</header>
         <main className="min-h-screen flex items-center justify-center">
           <LoadingBar />
         </main>
@@ -49,10 +43,6 @@ export default function ReviewPage() {
 
   return (
     <div className="min-h-screen">
-      <header className="bg-paper px-6 py-4 flex items-center justify-between gap-4">
-        <LogoLink />
-        <UserMenu />
-      </header>
       <main className="py-8">
       <div className="w-[90%] mx-auto">
         <Link

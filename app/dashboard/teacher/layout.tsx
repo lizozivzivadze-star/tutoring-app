@@ -1,7 +1,5 @@
 import TeacherTabs from "./teacher-tabs";
-import UserMenu from "@/components/user-menu";
 import HideOnScroll from "@/components/hide-on-scroll";
-import LogoLink from "@/components/logo-link";
 import { prisma } from "@/lib/prisma";
 import { getCurrentTeacherId } from "@/lib/current-teacher";
 import DashboardMain from "./dashboard-main";
@@ -19,12 +17,9 @@ export default async function TeacherDashboardLayout({
   return (
     <div className="min-h-screen">
       <HideOnScroll>
-        <header data-app-menu className="bg-paper px-6 py-6 flex items-center justify-between gap-4">
-          <LogoLink />
-          <UserMenu showCancelPending />
-        </header>
-
-        <TeacherTabs />
+        <div data-app-menu>
+          <TeacherTabs />
+        </div>
       </HideOnScroll>
 
 <DashboardMain>{children}</DashboardMain>
