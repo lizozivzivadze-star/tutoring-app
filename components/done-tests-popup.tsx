@@ -198,7 +198,7 @@ export default function DoneTestsPopup({
       >
         <div className="shrink-0 px-4 pt-4 pb-3">
           <div className="flex items-center justify-between gap-2">
-            <h2 className="font-display text-lg text-ink">გაკეთებული ტესტები</h2>
+            <h2 className="font-display text-lg font-bold text-ink">გაკეთებული ტესტები</h2>
             <button
               type="button"
               onClick={onClose}
