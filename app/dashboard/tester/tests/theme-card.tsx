@@ -32,11 +32,13 @@ const DEFAULT_DELETE_CONFIRM =
 // ერთი ტესტის ხაზი: ბმული + 6-წერტილიანი სახელური მარჯვნივ
 function SortableTestRow({
   test,
+  themeId,
   label,
   usageCount,
   onOpenUsage,
 }: {
   test: TestSummary;
+  themeId: string;
   label: string;
   // რამდენჯერ გაკეთდა ტესტი (undefined = ჯერ იტვირთება)
   usageCount?: number;
@@ -113,6 +115,16 @@ function SortableTestRow({
           {usageCount}
         </button>
       )}
+      {test.published && test.activated ? (
+          <Link
+            href={`/dashboard/tester?theme=${encodeURIComponent(themeId)}&test=${encodeURIComponent(test.id)}`}
+            className="shrink-0 text-marker font-medium hover:text-marker-hover whitespace-nowrap"
+          >
+            დაწყება →
+          </Link>
+      ) : (
+          <span className="shrink-0 text-ink-soft pr-2">—</span>
+      )}
       <span
         {...attributes}
         {...listeners}
@@ -184,17 +196,15 @@ export default function ThemeCard({
     transition,
     opacity: isDragging ? 0.5 : 1,
   }}
-  className={`border rounded-md bg-white px-4 py-3 ${
-    expanded ? "border-marker" : "border-paper-line"
-  }`}
+  className="bg-white"
 >
 
       <div className="flex items-center gap-2">
-        {/* icon: დიამეტრი = ბლოკის სრული სიმაღლე (ზედა/ქვედა padding-ის ჩათვლით) */}
+        {/* icon: მარცხენა კიდეზე, დიამეტრი = ზოლის სიმაღლე */}
         <ThemeIcon
           themeId={theme.id}
           iconUpdatedAt={theme.iconUpdatedAt}
-          className="-my-[11px] h-[50px] w-[50px]"
+          className="h-[50px] w-[50px]"
         />
         <button
           onClick={onToggleExpand}
@@ -233,7 +243,7 @@ export default function ThemeCard({
       )}
 
       {expanded && (
-      <div /* icon-ი ზოლიდან 11px-ით ქვემოთ გადის: 11 + 4 = 15px, რომ არ გადაფაროს */ className="mt-[15px] pl-6 flex flex-col gap-1.5">
+      <div className="mt-2 pl-6 flex flex-col gap-1.5">
         {TYPES.map((type, typeIndex) => {
           const tests = theme.tests
             .filter((t) => t.type === type)
@@ -274,6 +284,7 @@ export default function ThemeCard({
                     {tests.map((test, testIndex) => (
                       <SortableTestRow
                         key={test.id}
+                        themeId={theme.id}
                         test={test}
                         label={`${test.title} [${themeIndex + 1}.${typeIndex + 1}.${testIndex + 1}]`}
                         usageCount={usageCounts ? usageCounts[test.id] ?? 0 : undefined}

@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { getCurrentTeacherId, getCurrentTesterId } from "@/lib/current-teacher";
+import { resolveTarget } from "@/lib/done-tests";
 
 // „გაკეთებული ტესტები" popup (ჯგუფების ტაბი, tests-done აიქონი).
 // ?studentId=... ან ?groupId=...  — მასწავლებელი ან ტესტერი.
@@ -9,41 +9,9 @@ import { getCurrentTeacherId, getCurrentTesterId } from "@/lib/current-teacher";
 //   ჯგუფი:    რამდენმა გააკეთა ჯგუფიდან, ბოლო შედეგების საშუალო
 // ტესტის ძველი ვერსიების (replacedById) მცდელობები ახალ ვერსიას ეთვლება.
 export async function GET(req: NextRequest) {
-  const testerId = await getCurrentTesterId();
-  const teacherId = testerId ? null : await getCurrentTeacherId();
-  if (!testerId && !teacherId) {
-    return NextResponse.json({ error: "not authenticated" }, { status: 401 });
-  }
-
-  const studentId = req.nextUrl.searchParams.get("studentId");
-  const groupId = req.nextUrl.searchParams.get("groupId");
-  if ((!studentId && !groupId) || (studentId && groupId)) {
-    return NextResponse.json({ error: "invalid request" }, { status: 400 });
-  }
-
-  const owns = (g: { teacherId: string | null; testerId: string | null } | null) =>
-    !!g && (testerId ? g.testerId === testerId : g.teacherId === teacherId);
-
-  let studentIds: string[];
-  if (studentId) {
-    const student = await prisma.student.findUnique({
-      where: { id: studentId },
-      select: { group: { select: { teacherId: true, testerId: true } } },
-    });
-    if (!student || !owns(student.group)) {
-      return NextResponse.json({ error: "მოსწავლე ვერ მოიძებნა" }, { status: 404 });
-    }
-    studentIds = [studentId];
-  } else {
-    const group = await prisma.group.findUnique({
-      where: { id: groupId! },
-      select: { teacherId: true, testerId: true, students: { select: { id: true } } },
-    });
-    if (!group || !owns(group)) {
-      return NextResponse.json({ error: "ჯგუფი ვერ მოიძებნა" }, { status: 404 });
-    }
-    studentIds = group.students.map((s) => s.id);
-  }
+  const target = await resolveTarget(req.nextUrl.searchParams);
+  if (!target.ok) return target.response;
+  const { testerId, teacherId, studentIds } = target;
 
   const [themes, attempts, lastSent] = await Promise.all([
     prisma.theme.findMany({

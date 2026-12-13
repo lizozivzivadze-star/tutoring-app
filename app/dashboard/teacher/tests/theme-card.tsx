@@ -21,16 +21,14 @@ export default function ThemeCard({
 }) {
   return (
     <div
-      className={`border rounded-md bg-white px-4 py-3 ${
-        expanded ? "border-marker" : "border-paper-line"
-      }`}
+      className="bg-white"
     >
       <div className="flex items-center gap-2">
-        {/* icon: დიამეტრი = ბლოკის სრული სიმაღლე (ზედა/ქვედა padding-ის ჩათვლით) */}
+        {/* icon: მარცხენა კიდეზე, დიამეტრი = ზოლის სიმაღლე */}
         <ThemeIcon
           themeId={theme.id}
           iconUpdatedAt={theme.iconUpdatedAt}
-          className="-my-[11px] h-[50px] w-[50px]"
+          className="h-[50px] w-[50px]"
         />
         <button onClick={onToggleExpand} className="flex-1 min-w-0 text-left min-h-7">
           <HScrollText className="font-body text-sm font-medium text-ink">
@@ -40,7 +38,7 @@ export default function ThemeCard({
       </div>
 
       {expanded && (
-        <div /* icon-ი ზოლიდან 11px-ით ქვემოთ გადის: 11 + 4 = 15px, რომ არ გადაფაროს */ className="mt-[15px] pl-6 flex flex-col gap-1.5">
+        <div className="mt-2 pl-6 flex flex-col gap-1.5">
           {TYPES.map((type, typeIndex) => {
             // ნომერი ყველა ტესტში ითვლება (ტესტერის ნომრებს რომ დაემთხვეს),
             // ჩანს კი მხოლოდ გამოქვეყნებული
@@ -52,21 +50,21 @@ export default function ThemeCard({
 
             return (
               <div key={type} className="text-sm">
-                <div className="flex items-center bg-paper/50 -ml-0.5 pl-0.5 mr-6 min-h-7">
+                <div className="flex items-center bg-paper/50 -ml-0.5 pl-0.5 min-h-7">
                   <span className="text-ink-soft">{TYPE_LABELS[type]}:</span>
                 </div>
                 {tests.length > 0 && (
-                  <div className="flex flex-col items-start gap-1 mt-1 pl-3">
+                  <div className="flex flex-col gap-1 mt-1 pl-3">
                     {tests.map(({ test, testIndex }) => (
+                      <div key={test.id} className="flex items-center gap-2 min-h-7">
                       <Link
-                        key={test.id}
                         href={`/dashboard/teacher/tests/${test.id}`}
                         // ჩაკეტილი ტესტი არ იხსნება
                         onClick={(e) => {
                           if (!test.activated) e.preventDefault();
                         }}
                         aria-disabled={!test.activated}
-                        className={`block w-full min-w-0 ${
+                        className={`block flex-1 min-w-0 ${
                           test.activated
                             ? "text-ink hover:text-marker"
                             : "text-ink-soft/50 hover:text-ink-soft"
@@ -101,6 +99,17 @@ export default function ThemeCard({
                           {test.title} [{themeIndex + 1}.{typeIndex + 1}.{testIndex + 1}]
                         </HScrollText>
                       </Link>
+                        {test.activated ? (
+                          <Link
+                            href={`/dashboard/teacher?theme=${encodeURIComponent(theme.id)}&test=${encodeURIComponent(test.id)}`}
+                            className="shrink-0 text-marker font-medium hover:text-marker-hover whitespace-nowrap"
+                          >
+                            დაწყება →
+                          </Link>
+                        ) : (
+                          <span className="shrink-0 text-ink-soft pr-2">—</span>
+                        )}
+                      </div>
                     ))}
                   </div>
                 )}

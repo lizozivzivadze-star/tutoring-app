@@ -35,17 +35,18 @@ export default function TeacherTestsTab() {
     return <LoadingBar />;
   }
 
+  // სათაურის ხაზი: ამ საგანში (გამოქვეყნებული ტესტები და მათი შეკითხვები)
+  const publishedTests = themes.flatMap((t) => t.tests).filter((t) => t.published);
+  const questionCount = publishedTests.reduce((n, t) => n + (t.publishedQuestionCount ?? 0), 0);
+  const counter = `${questionCount} შეკითხვა ${themes.length} თემის ${publishedTests.length} ტესტში`;
+
 
   return (
     <div>
       <div className="flex flex-col gap-2.5">
-        <div className="border-b border-paper-line pb-[5px] -mb-[5px]">
-          <div className="flex items-center justify-between gap-2">
-            <h2 className="font-body text-[17.5px] font-medium text-ink">
-              თემები & ტესტები
-            </h2>
-          </div>
-        </div>
+        <p className="flex -mt-1.5 mb-2">
+          <span className="font-body font-medium text-ink-soft text-[17.5px]">{counter}</span>
+        </p>
 
         {themes.length === 0 && (
           <p className="text-ink-soft text-sm text-center py-8">

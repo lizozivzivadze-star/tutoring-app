@@ -10,6 +10,7 @@ const NewSentTests = dynamic(() => import("@/components/new-sent-tests"));
 const SentTestsArchive = dynamic(() => import("@/components/sent-tests-archive"));
 import CollapsibleSection from "@/components/collapsible-section";
 import UiIcon from "@/components/ui-icon";
+import ConfirmDialog from "@/components/confirm-dialog";
 import { MyStats } from "@/components/stats-block";
 
 type GroupOption = {
@@ -42,6 +43,8 @@ export default function StartTab() {
   const [error, setError] = useState("");
   const [sentCount, setSentCount] = useState(0);
   const lastSentKey = useRef("");
+  // სამიზნეს ტესტი უკვე გაკეთებული აქვს: გაფრთხილების ტექსტი (null = არ ჩანს)
+  const [confirmDone, setConfirmDone] = useState<string | null>(null);
   const [notice, setNotice] = useState<{
     type: "sent" | "duplicate";
     id: number;
@@ -166,10 +169,31 @@ export default function StartTab() {
       return;
     }
     lastSentKey.current = key; // იბლოკება მაშინვე, პასუხის ლოდინის გარეშე
-        setNotice(null);
+    setNotice(null);
     setStatus("sending");
     setError("");
 
+    // სამიზნეს ეს ტესტი უკვე გაკეთებული აქვს? — გაფრთხილება, გაგზავნა მაინც შეიძლება
+    const [checkKind, checkId] = selection.split(":");
+    const check = await fetch(
+      `/api/done-tests/check?testId=${encodeURIComponent(testId)}&${checkKind}Id=${encodeURIComponent(checkId)}`
+    )
+      .then((r) => (r.ok ? r.json() : null))
+      .catch(() => null);
+    if (check && check.done > 0) {
+      setStatus("idle");
+      setConfirmDone(
+        checkKind === "student"
+          ? "ამ მოსწავლეს ეს ტესტი უკვე გაკეთებული აქვს."
+          : `ჯგუფიდან ${check.done}/${check.groupSize}-ს ეს ტესტი უკვე გაკეთებული აქვს.`
+      );
+      return;
+    }
+    await doSend();
+  }
+
+  async function doSend() {
+    setStatus("sending");
     const [kind, id] = selection.split(":");
     const extra = { timerEnabled: timerOn, allowBack: backOn };
     const body =
@@ -327,6 +351,21 @@ className="mb-5 rounded-full bg-gold text-ink font-body font-medium
             : "ტესტი უკვე გაგზავნილია."}
         </p>
       )}
+      {confirmDone && (
+        <ConfirmDialog
+          message={`${confirmDone} მაინც გაიგზავნოს?`}
+          confirmLabel="მაინც გაგზავნა"
+          onConfirm={() => {
+            setConfirmDone(null);
+            doSend();
+          }}
+          onCancel={() => {
+            setConfirmDone(null);
+            lastSentKey.current = "";
+          }}
+        />
+      )}
+
 
       <CollapsibleSection openKey="archiveReturn">
         <NewSentTests endpoint="/api/teacher/sent-tests" refreshKey={sentCount} />
