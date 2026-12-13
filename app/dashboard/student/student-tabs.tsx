@@ -7,10 +7,11 @@ import { HomeIcon, CertIcon, SandwichIcon } from "@/components/menu-icons";
 
 // მოსწავლის მენიუ: home | ტესტები | cert | სენდვიჩი.
 // დაშორებები (justify-around): კიდესა და ხატულას შორის X, ელემენტებს შორის 2X.
-// home და ტესტები მუშაობს (swipe-ითაც); cert და სენდვიჩი ჯერ არაფერს აკეთებს (B3 / B4 მერე).
+// home, ტესტები და cert (საპროგნოზო ქულა) მუშაობს, swipe-ითაც; სენდვიჩი ჯერ არაფერს აკეთებს (B4 მერე).
 const HOME = "/dashboard/student";
 const TESTS = "/dashboard/student/tests";
-const HREFS = [HOME, TESTS];
+const SCORE = "/dashboard/student/score";
+const HREFS = [HOME, TESTS, SCORE];
 const ITEM = "relative flex items-center pt-[1.125rem] pb-[0.9375rem] text-[17.5px] whitespace-nowrap transition-colors";
 // აქტიური პუნქტის ხაზი (სენდვიჩის ერთი ხაზის ზომა)
 const LINE = "after:absolute after:bottom-2 after:left-1/2 after:-translate-x-1/2 after:w-[25px] after:h-[3px] after:rounded-full after:bg-marker";
@@ -21,10 +22,11 @@ export default function StudentTabs({ pendingCount = 0 }: { pendingCount?: numbe
   const pathname = usePathname();
   useSwipeTabs(HREFS, pathname);
   const testsActive = pathname === TESTS || pathname.startsWith(TESTS + "/");
+  const scoreActive = pathname === SCORE;
 
   return (
     <nav className="bg-menu-bg flex justify-around">
-      <Link href={HOME} aria-label="მთავარი" className={`${ITEM} ${HIT} ${testsActive ? "" : LINE}`}>
+      <Link href={HOME} aria-label="მთავარი" className={`${ITEM} ${HIT} ${testsActive || scoreActive ? "" : LINE}`}>
         <span className="relative flex items-center h-[1.5em]">
           <HomeIcon />
           {/* წითელი წრე: გაუკეთებელი (მასწავლებლისგან მიღებული) ტესტების რაოდენობა */}
@@ -55,11 +57,11 @@ export default function StudentTabs({ pendingCount = 0 }: { pendingCount?: numbe
         </span>
       </Link>
 
-      <span className={ITEM}>
+      <Link href={SCORE} aria-label="საპროგნოზო ქულა" className={`${ITEM} ${HIT} ${scoreActive ? LINE : ""}`}>
         <span className="flex items-center h-[1.5em]">
           <CertIcon />
         </span>
-      </span>
+      </Link>
 
       <span className={ITEM}>
         <span className="flex items-center h-[1.5em]">
