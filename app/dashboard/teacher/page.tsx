@@ -353,8 +353,8 @@ className="mb-5 rounded-full bg-gold text-ink font-body font-medium
       )}
       {confirmDone && (
         <ConfirmDialog
-          message={`${confirmDone} მაინც გაიგზავნოს?`}
-          confirmLabel="მაინც გაგზავნა"
+          message={confirmDone}
+          confirmLabel="გაგზავნა"
           onConfirm={() => {
             setConfirmDone(null);
             doSend();

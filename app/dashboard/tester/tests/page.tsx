@@ -137,11 +137,11 @@ export default function ThemesAndTestsTab() {
   return (
     <div>
     <div className="flex flex-col gap-2.5">
-      <div className="flex items-center justify-between gap-2 -mt-1.5 mb-2">
-        <span className="font-body font-medium text-ink-soft text-[17.5px] min-w-0">{counter}</span>
+      <div className="flex flex-col gap-1 -mt-1.5 mb-2">
+        <span className="font-body font-medium text-ink-soft text-[17.5px]">{counter}</span>
           <Link
             href="/dashboard/tester/tests/new"
-            className="shrink-0 text-base text-marker font-medium hover:text-marker-hover"
+            className="self-end text-base text-marker font-medium hover:text-marker-hover"
           >
             <UiIcon name="plus" /> ტესტი
           </Link>

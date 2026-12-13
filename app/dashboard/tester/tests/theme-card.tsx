@@ -115,16 +115,22 @@ function SortableTestRow({
           {usageCount}
         </button>
       )}
-      {test.published && test.activated ? (
+      {/* დაწყება / ტირე ერთი სიგანის ველში — ნომრები და ტირე ყველა ზოლში ერთ ხაზზე დგას */}
+      <span className="grid shrink-0">
+        <span aria-hidden="true" className="invisible col-start-1 row-start-1 font-medium whitespace-nowrap">
+          დაწყება →
+        </span>
+        {test.published && test.activated ? (
           <Link
             href={`/dashboard/tester?theme=${encodeURIComponent(themeId)}&test=${encodeURIComponent(test.id)}`}
-            className="shrink-0 text-marker font-medium hover:text-marker-hover whitespace-nowrap"
+            className="col-start-1 row-start-1 text-marker font-medium hover:text-marker-hover whitespace-nowrap"
           >
             დაწყება →
           </Link>
-      ) : (
-          <span className="shrink-0 text-ink-soft pr-2">—</span>
-      )}
+        ) : (
+          <span className="col-start-1 row-start-1 text-center text-ink-soft">—</span>
+        )}
+      </span>
       <span
         {...attributes}
         {...listeners}
