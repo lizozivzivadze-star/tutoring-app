@@ -8,24 +8,21 @@ import StudentTabs from "./student-tabs";
 import SentTestsArchive from "@/components/sent-tests-archive";
 import { MyStats } from "@/components/stats-block";
 import PushOptIn from "@/components/push-opt-in";
+import ThemeIcon from "@/components/theme-icon";
+import HScrollText from "@/components/h-scroll-text";
+import CollapsibleSection from "@/components/collapsible-section";
 
 type PendingTest = {
   sentTestId: string;
   title: string;
   themeName: string;
+  themeId: string;
+  themeIconUpdatedAt: string | null;
   typeLabel: string;
-};
-
-type GroupInfo = {
-  name: string;
-  teacherName: string | null;
 };
 
 export default function StudentDashboard() {
   const [pending, setPending] = useState<PendingTest[] | null>(null);
-  const [name, setName] = useState<string | null>(null);
-    const [group, setGroup] = useState<GroupInfo | null>(null);
-  const [newOpen, setNewOpen] = useState(true);
 
   useEffect(() => {
     fetch("/api/student/dashboard")
@@ -38,8 +35,6 @@ export default function StudentDashboard() {
           if (count > 0) navigator.setAppBadge?.(count)?.catch(() => {});
           else navigator.clearAppBadge?.()?.catch(() => {});
         } catch {}
-        setName(data.name ?? null);
-        setGroup(data.group ?? null);
       });
   }, []);
 
@@ -47,7 +42,7 @@ export default function StudentDashboard() {
     <div className="min-h-screen">
       <HideOnScroll>
         <div data-app-menu>
-          <StudentTabs />
+          <StudentTabs pendingCount={pending?.length ?? 0} />
         </div>
       </HideOnScroll>
 
@@ -56,62 +51,41 @@ export default function StudentDashboard() {
         <div className="-mb-3">
           <MyStats />
         </div>
-              {group && (
-          <section className="text-sm text-ink flex flex-col gap-1 px-1">
-            <p>
-              <span className="text-ink-soft">საგანი: </span>ისტორია
-            </p>
-            {group.teacherName && (
-              <p>
-                <span className="text-ink-soft">მასწავლებელი: </span>
-                {group.teacherName}
-              </p>
-            )}
-            <p>
-              <span className="text-ink-soft">ჯგუფი: </span>
-              {group.name}
-            </p>
-          </section>
-        )}
-                <div className="w-full flex flex-col gap-2">
-          <button
-            type="button"
-            onClick={() => setNewOpen((v) => !v)}
-            aria-expanded={newOpen}
-            className="w-full rounded-md border-2 border-marker text-marker font-body
-                       font-medium py-2.5 transition-colors hover:bg-paper"
-          >
-            ახალი ტესტები
-          </button>
 
-          {newOpen && (
-            <div className="bg-white border border-paper-line rounded-md overflow-hidden">
-              {pending === null && <LoadingBar className="py-3" />}
+        {/* ახალი ტესტი: მწვანე სათაური, ქვემოთ მასწავლებლის გამოგზავნილი ტესტები */}
+        <section className="flex flex-col gap-3">
+          <h2 className="self-start px-4 py-2 rounded-md bg-ledger-soft text-ink font-body font-medium">
+            ახალი ტესტი
+          </h2>
 
-              {pending?.length === 0 && (
-                <p className="px-3 py-3 text-sm text-ink-soft text-center">
-                  ახალი ტესტი არ არის.
-                </p>
-              )}
+          {pending === null && <LoadingBar className="py-3" />}
 
-              {pending?.map((t) => (
-                <Link
-                  key={t.sentTestId}
-                  href={`/dashboard/student/take/${t.sentTestId}`}
-                  className="flex items-start gap-2 px-3 py-3 text-sm text-ink hover:text-marker
-                             border-b border-paper-line last:border-b-0"
-                >
-                  <span className="mt-[7px] w-1.5 h-1.5 rounded-full bg-marker shrink-0" />
-                  <span>
-                    {t.title}{" "}
-                    <span className="text-ink-soft text-xs">[{t.typeLabel}]</span>
-                  </span>
-                </Link>
-              ))}
-            </div>
+          {pending?.length === 0 && (
+            <p className="text-sm text-ink-soft">ახალი ტესტი არ არის.</p>
           )}
-        </div>
-                <SentTestsArchive endpoint="/api/student/archive" studentMode />
+
+          {pending?.map((t) => (
+            <Link
+              key={t.sentTestId}
+              href={`/dashboard/student/take/${t.sentTestId}`}
+              className="flex items-center gap-3 min-w-0 text-ink hover:text-marker"
+            >
+              <ThemeIcon
+                themeId={t.themeId}
+                iconUpdatedAt={t.themeIconUpdatedAt}
+                className="h-[50px] w-[50px]"
+              />
+              <span className="flex-1 min-w-0">
+                <HScrollText className="font-body font-medium">{t.title}</HScrollText>
+              </span>
+            </Link>
+          ))}
+        </section>
+
+        {/* გაკეთებული ტესტები: ხაზი + სამკუთხედი, თავიდან ღია */}
+        <CollapsibleSection defaultOpen>
+          <SentTestsArchive endpoint="/api/student/archive" studentMode />
+        </CollapsibleSection>
       </main>
     </div>
   );

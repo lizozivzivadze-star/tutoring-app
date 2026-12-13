@@ -1,7 +1,6 @@
 "use client";
 
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
-import { revealOnOpen } from "@/lib/reveal-on-open";
 import HScrollText from "@/components/h-scroll-text";
 import Link from "next/link";
 import { formatMinSec } from "@/lib/format-time";
@@ -142,7 +141,8 @@ export default function SentTestsArchive({
   // ყოველთვის ღიაა და ქრონოლოგიური ხედით იწყება
   const teacherHome = !studentMode && !historyBase;
   const layoutStudent = studentMode || !!historyBase;
-  const [open, setOpen] = useState(!studentMode);
+  // ყოველთვის ღიაა (მოსწავლესთანაც — იხურება გარე სამკუთხედით, CollapsibleSection)
+  const [open, setOpen] = useState(true);
   const router = useRouter();
   const [retakeRow, setRetakeRow] = useState<Row | null>(null);
   const [retakeError, setRetakeError] = useState("");
@@ -171,10 +171,6 @@ export default function SentTestsArchive({
   }
     const wrapRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    if (!studentMode || !open || !wrapRef.current) return; // მხოლოდ მოსწავლის ღილაკით გახსნისას
-    return revealOnOpen(wrapRef.current, "auto");
-  }, [open]);
   const [view, setView] = useState("");
   const [rows, setRows] = useState<Row[] | null>(null);
   const [shown, setShown] = useState(false);
@@ -300,7 +296,7 @@ export default function SentTestsArchive({
   }, []);
 
   useEffect(() => {
-    if (!studentMode && !restoredRef.current) changeView("chronological");
+    if (!restoredRef.current) changeView("chronological");
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -368,21 +364,7 @@ export default function SentTestsArchive({
       onClickCapture={saveReturn}
       className="w-full flex flex-col gap-2"
     >
-      {studentMode && (
-        <button
-          type="button"
-          onClick={() => {
-            if (!open && !view) changeView("chronological");
-            setOpen((v) => !v);
-          }}
-          aria-expanded={open}
-          className="w-full rounded-md border-2 border-marker text-marker font-body
-                     font-medium py-2.5 transition-colors hover:bg-paper"
-        >
-          გაკეთებული ტესტების არქივი
-        </button>
-      )}
-      {teacherHome && (
+      {(teacherHome || studentMode) && (
         <h2 className="w-full text-center text-marker font-body font-medium py-2.5">
           ყველა გაკეთებული ტესტი
         </h2>

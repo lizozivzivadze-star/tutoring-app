@@ -13,12 +13,22 @@ const LINE = "after:absolute after:bottom-2 after:left-1/2 after:-translate-x-1/
 // ხატულების დასაჭერი არე გვერდებზე უხილავად ფართოვდება — დაშორებებს არ ცვლის
 const HIT = "before:absolute before:inset-y-0 before:-inset-x-3";
 
-export default function StudentTabs() {
+export default function StudentTabs({ pendingCount = 0 }: { pendingCount?: number }) {
   return (
     <nav className="bg-menu-bg flex justify-around">
       <Link href="/dashboard/student" aria-label="მთავარი" className={`${ITEM} ${HIT} ${LINE}`}>
-        <span className="flex items-center h-[1.5em]">
+        <span className="relative flex items-center h-[1.5em]">
           <HomeIcon />
+          {/* წითელი წრე: გაუკეთებელი (მასწავლებლისგან მიღებული) ტესტების რაოდენობა */}
+          {pendingCount > 0 && (
+            <span
+              aria-label={`ახალი ტესტი: ${pendingCount}`}
+              className="absolute -top-2 -right-2.5 min-w-[18px] h-[18px] px-1 rounded-full bg-red-600
+                         text-white text-[11px] leading-[18px] font-bold text-center"
+            >
+              {pendingCount}
+            </span>
+          )}
         </span>
       </Link>
 

@@ -7,11 +7,14 @@ import LoadingBar from "@/components/loading-bar";
 export default function CollapsibleSection({
   children,
   openKey,
+  defaultOpen = false,
 }: {
   children: React.ReactNode;
   openKey?: string;
+  // მოსწავლის მთავარ გვერდზე თავიდანვე ღიაა
+  defaultOpen?: boolean;
 }) {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(defaultOpen);
   const [restoring, setRestoring] = useState(false);
 
   // არქივიდან დაბრუნებისას: ბლოკს ვხსნით და გამოჩენამდე ეკრანს loading bar-ით ვფარავთ

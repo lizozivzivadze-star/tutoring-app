@@ -45,6 +45,8 @@ export async function GET() {
       sentTestId: s.id,
       title: s.test.title,
       themeName: s.test.theme.name,
+      themeId: s.test.theme.id,
+      themeIconUpdatedAt: s.test.theme.iconUpdatedAt,
       typeLabel: SHORT_TYPE_LABELS[s.test.type as TestTemplate],
     }));
 
