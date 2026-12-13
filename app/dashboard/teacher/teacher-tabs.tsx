@@ -19,7 +19,7 @@ export default function TeacherTabs() {
     .find((t) => pathname === t.href || pathname.startsWith(t.href + "/"))?.href;
 
   return (
-    <nav className="bg-white px-[0.35rem] flex justify-center gap-1">
+    <nav className="bg-menu-bg px-[0.35rem] flex justify-center gap-1">
       {TABS.map((tab) => {
         const active = tab.href === activeHref;
         return (
@@ -27,7 +27,7 @@ export default function TeacherTabs() {
             key={tab.href}
             href={tab.href}
             className={`flex-auto text-center px-2 pt-[1.125rem] pb-[0.9375rem] text-[17.5px] whitespace-nowrap relative transition-colors ${
-              active ? "font-bold text-marker after:absolute after:bottom-2 after:left-1/2 after:-translate-x-1/2 after:w-5 after:h-0.5 after:bg-marker" : "font-medium text-ink-soft hover:text-marker"
+              active ? "font-bold text-marker after:absolute after:bottom-2 after:left-1/2 after:-translate-x-1/2 after:w-[25px] after:h-[3px] after:rounded-full after:bg-marker" : "font-medium text-ink-soft hover:text-marker"
             }`}
           >
             {tab.label}

@@ -8,6 +8,8 @@
   --color-paper: #f7f6fd;        /* გვერდის ფონი */
   --color-paper-line: #e2dff3;   /* ჩვეულებრივი ხაზები/საზღვრები */
   --color-paper-edge: #cbc7e6;   /* ცხრილის ხაზები */
+  --color-menu-bg: #ffffff;      /* მენიუს (ტაბების ზოლის) ფონი */
+  --color-page-bg: #ffffff;      /* გვერდების ფონი */
 
   /* ტექსტი */
   --color-ink: #1e1b3a;          /* ძირითადი ტექსტი */
@@ -49,7 +51,7 @@
 }
 
 body {
-  background-color: #ffffff;
+  background-color: var(--color-page-bg);
   color: var(--color-ink);
   font-family: var(--font-body);
 }
