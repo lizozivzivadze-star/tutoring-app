@@ -142,14 +142,14 @@ export default function DoneTestsPopup({
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
-      className="fixed inset-0 z-50 bg-ink/40 flex items-center justify-center"
+      className="fixed inset-0 z-50 bg-ink/40 backdrop-blur-sm flex items-center justify-center"
       style={{ paddingTop: "env(safe-area-inset-top)" }}
     >
       <div
-        className="bg-white border border-paper-line rounded-md flex flex-col w-[98vw]"
-        style={{ height: "calc((100dvh - env(safe-area-inset-top)) * 0.98)" }}
+        className="bg-white border border-paper-line rounded-md flex flex-col w-[95vw]"
+        style={{ height: "calc((100dvh - env(safe-area-inset-top)) * 0.95)" }}
       >
-        <div className="shrink-0 px-4 pt-4 pb-3">
+        <div className="shrink-0 px-4 pt-4 pb-6">
           <div className="flex items-center justify-between gap-2">
             <h2 className="font-display text-lg font-bold text-ink">გაკეთებული ტესტები</h2>
             <button
@@ -165,7 +165,7 @@ export default function DoneTestsPopup({
             type="button"
             onClick={goToLast}
             disabled={!lastTheme}
-            className="mt-1 text-sm font-medium text-marker hover:text-marker-hover disabled:text-ink-soft/50"
+            className="mt-2 text-sm font-medium text-marker hover:text-marker-hover disabled:text-ink-soft/50"
           >
             სად გავჩერდით?
           </button>
