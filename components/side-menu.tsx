@@ -49,16 +49,46 @@ export default function SideMenu({
   const [cancelling, setCancelling] = useState(false);
   const [cancelResult, setCancelResult] = useState<{ testTitle: string; groupName: string | null; studentName: string | null }[] | null>(null);
   const navRef = useRef<HTMLElement>(null);
+  const backdropRef = useRef<HTMLDivElement>(null);
   const drag = useRef<{ x: number; y: number; t: number; dx: number; axis: "x" | "y" | null } | null>(null);
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => setMounted(true), []);
 
-  // ბოლო tab-იდან მარცხნივ swipe-ით გახსნა (use-swipe-tabs.ts)
+  // ბოლო tab-იდან მარცხნივ swipe-ით გახსნა (use-swipe-tabs.ts): პანელი თითს მიჰყვება,
+  // თითის აღებისას ან ბოლომდე იხსნება, ან უკან ბრუნდება
   useEffect(() => {
-    const openMenu = () => setOpen(true);
-    window.addEventListener("open-side-menu", openMenu);
-    return () => window.removeEventListener("open-side-menu", openMenu);
+    function onDrag(e: Event) {
+      const nav = navRef.current;
+      const bg = backdropRef.current;
+      if (!nav || !bg) return;
+      const w = nav.offsetWidth || window.innerWidth * 0.8;
+      const dx = Math.max(-w, Math.min(0, (e as CustomEvent<number>).detail));
+      nav.style.transition = "none";
+      nav.style.transform = `translateX(${w + dx}px)`;
+      bg.style.transition = "none";
+      bg.style.opacity = String(-dx / w);
+    }
+    function onDragEnd(e: Event) {
+      const nav = navRef.current;
+      const bg = backdropRef.current;
+      // ინლაინ სტილის მოხსნა: პანელი რბილად ბოლომდე გამოდის ან უკან ბრუნდება
+      if (nav) {
+        nav.style.transition = "";
+        nav.style.transform = "";
+      }
+      if (bg) {
+        bg.style.transition = "";
+        bg.style.opacity = "";
+      }
+      if ((e as CustomEvent<boolean>).detail) setOpen(true);
+    }
+    window.addEventListener("side-menu-drag", onDrag);
+    window.addEventListener("side-menu-drag-end", onDragEnd);
+    return () => {
+      window.removeEventListener("side-menu-drag", onDrag);
+      window.removeEventListener("side-menu-drag-end", onDragEnd);
+    };
   }, []);
 
   // მომხმარებლის სახელი და გვარი (პირველი ბლოკის სათაური) — ყოველ გახსნაზე ახლდება
@@ -168,6 +198,7 @@ export default function SideMenu({
           >
             {/* მარცხენა 20%: გამუქებული ფონი, დაჭერა ხურავს */}
             <div
+              ref={backdropRef}
               onClick={() => setOpen(false)}
               className={`absolute inset-0 bg-ink/40 touch-none transition-opacity duration-300 ${
                 open ? "opacity-100" : "opacity-0"
