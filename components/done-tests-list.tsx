@@ -8,6 +8,7 @@ import { TYPES, TYPE_LABELS, TestTemplate } from "@/app/dashboard/teacher/tests/
 // „გაკეთებული ტესტების" თემების სია — საერთოა მასწავლებლის/ტესტერის popup-ისა (M3)
 // და მოსწავლის „ტესტები" გვერდისთვის (B2). ზოლის მარჯვენა ნაწილი:
 //   გაკეთებული: ✅ | მცდელობები | ბოლო შედეგი | 🔄
+//   გაუკეთებელი, უკვე გაგზავნილი (მხოლოდ მასწავლებლის/ტესტერის popup-ში): „გაგზავნილია"
 //   გაუკეთებელი, დაწყება შეიძლება: „დაწყება →"     დანარჩენი: „—"
 
 export type DTTest = {
@@ -50,6 +51,7 @@ export default function DoneTestsList({
   attemptsLabel,
   attemptsWidth = "w-6",
   canStart,
+  isSent,
   onStart,
   onRedo,
   redoDisabled,
@@ -64,6 +66,7 @@ export default function DoneTestsList({
   attemptsLabel: (stat: DTStat) => string;
   attemptsWidth?: string;
   canStart: (test: DTTest) => boolean;
+  isSent?: (test: DTTest) => boolean; // გაგზავნილია, მაგრამ ჯერ არ გაუკეთებია
   onStart: (theme: DTTheme, test: DTTest) => void;
   onRedo: (test: DTTest) => void;
   redoDisabled?: (test: DTTest) => boolean;
@@ -179,6 +182,8 @@ export default function DoneTestsList({
                                       <UiIcon name="refresh" />
                                     </button>
                                   </span>
+                                ) : isSent?.(test) ? (
+                                  <span className="shrink-0 text-ink-soft whitespace-nowrap">გაგზავნილია</span>
                                 ) : canStart(test) ? (
                                   <button
                                     type="button"

@@ -19,6 +19,7 @@ type Data = {
   stats: Record<string, DTStat>;
   groupSize: number;
   lastTestId: string | null;
+  sentIds?: string[]; // გაგზავნილი, ჯერ გაუკეთებელი ტესტები
 };
 
 export default function DoneTestsPopup({
@@ -186,6 +187,7 @@ export default function DoneTestsPopup({
               themes={data.themes}
               stats={data.stats}
               isVisible={(t) => t.published}
+              isSent={(t) => !!data.sentIds?.includes(t.id)}
               attemptsLabel={(st) => (kind === "group" ? `${st.done}/${data.groupSize}` : String(st.attempts))}
               attemptsWidth={kind === "group" ? "w-11" : "w-6"}
               canStart={(t) => t.activated}

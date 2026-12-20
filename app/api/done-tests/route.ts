@@ -7,13 +7,14 @@ import { resolveTarget } from "@/lib/done-tests";
 // აბრუნებს თემებს (როგორც „ტესტები" ტაბში) და თითო ტესტის სტატისტიკას:
 //   მოსწავლე: გაკეთებულია თუ არა, მცდელობების რაოდენობა, ბოლო შედეგი
 //   ჯგუფი:    რამდენმა გააკეთა ჯგუფიდან, ბოლო შედეგების საშუალო
+// sentIds: გაგზავნილი, ჯერ გაუკეთებელი ტესტები (როგორც „გაგზავნილი ტესტების" სიაში) — „გაგზავნილია".
 // ტესტის ძველი ვერსიების (replacedById) მცდელობები ახალ ვერსიას ეთვლება.
 export async function GET(req: NextRequest) {
   const target = await resolveTarget(req.nextUrl.searchParams);
   if (!target.ok) return target.response;
   const { testerId, teacherId, studentIds } = target;
 
-  const [themes, attempts, lastSent] = await Promise.all([
+  const [themes, attempts, lastSent, pending] = await Promise.all([
     prisma.theme.findMany({
       where: testerId
         ? { testerId }
@@ -52,12 +53,26 @@ export async function GET(req: NextRequest) {
       orderBy: { sentAt: "desc" },
       select: { testId: true },
     }),
+    prisma.sentTest.findMany({
+      where: {
+        attempts: { none: {} },
+        OR: [
+          { studentId: { in: studentIds } },
+          { group: { students: { some: { id: { in: studentIds } } } } },
+        ],
+      },
+      select: { testId: true },
+    }),
   ]);
 
   // ძველი ვერსია -> მიმდინარე ვერსია (replacedById ჯაჭვით)
   const next = new Map<string, string | null>();
   let unknown = Array.from(
-    new Set([...attempts.map((a) => a.sentTest.testId), ...(lastSent ? [lastSent.testId] : [])])
+    new Set([
+      ...attempts.map((a) => a.sentTest.testId),
+      ...(lastSent ? [lastSent.testId] : []),
+      ...pending.map((p) => p.testId),
+    ])
   );
   while (unknown.length > 0) {
     const rows = await prisma.test.findMany({
@@ -117,5 +132,6 @@ export async function GET(req: NextRequest) {
     stats,
     groupSize: studentIds.length,
     lastTestId: lastSent ? current(lastSent.testId) : null,
+    sentIds: Array.from(new Set(pending.map((p) => current(p.testId)))),
   });
 }
