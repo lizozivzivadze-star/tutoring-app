@@ -56,7 +56,12 @@ export function useSwipeTabs(hrefs: string[], pathname: string) {
       if (dt > MAX_MS || Math.abs(dx) < MIN_DX || Math.abs(dx) < Math.abs(dy) * 1.5) return;
 
       const next = dx < 0 ? index + 1 : index - 1;
-      if (next < 0 || next >= hrefs.length) return;
+      if (next < 0) return;
+      // ბოლო tab-იდან მარცხნივ swipe → სენდვიჩის მენიუ იხსნება (side-menu.tsx უსმენს)
+      if (next >= hrefs.length) {
+        window.dispatchEvent(new Event("open-side-menu"));
+        return;
+      }
       router.push(hrefs[next]);
     }
 

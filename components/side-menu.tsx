@@ -54,6 +54,13 @@ export default function SideMenu({
 
   useEffect(() => setMounted(true), []);
 
+  // ბოლო tab-იდან მარცხნივ swipe-ით გახსნა (use-swipe-tabs.ts)
+  useEffect(() => {
+    const openMenu = () => setOpen(true);
+    window.addEventListener("open-side-menu", openMenu);
+    return () => window.removeEventListener("open-side-menu", openMenu);
+  }, []);
+
   // მომხმარებლის სახელი და გვარი (პირველი ბლოკის სათაური) — ყოველ გახსნაზე ახლდება
   useEffect(() => {
     if (!open) return;
