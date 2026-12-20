@@ -69,7 +69,11 @@ export default function TesterStartTab() {
   useEffect(() => {
     // „დაწყება" („გაკეთებული ტესტების" popup-იდან): ჯგუფი/მოსწავლე, საიდანაც მოვიდა, წინასწარ არჩეულია.
     // მისამართს ქვემოთ (თემების ჩატვირთვის მერე) ვასუფთავებთ, ამიტომ აქვე ვიმახსოვრებთ.
-    const preTarget = new URLSearchParams(window.location.search).get("target");
+    const preParams = new URLSearchParams(window.location.search);
+    const preTarget = preParams.get("target");
+    // ნებისმიერი „დაწყება" სუფთა არჩევანით იწყება: ეკრანი მეხსიერებაშია და წინა ჯგუფი/მოსწავლე
+    // არ უნდა დარჩეს („ტესტების" ტაბიდან მოსვლისას მასწავლებელი თავად ირჩევს)
+    if (preParams.get("test")) setSelection("");
 
     fetch("/api/tester/groups")
       .then((r) => r.json())
