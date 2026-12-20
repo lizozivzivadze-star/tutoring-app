@@ -206,12 +206,11 @@ export default function ThemeCard({
 >
 
       <div className="flex items-center gap-2">
-        {/* icon: ეკრანის მარცხენა კიდესთან მიკრული (გვერდის 5%-იანი არე უარყოფითი მარჯინით
-            ქრება: main = 90% სიგანე, ამიტომ 5% ეკრანის = 5.5556% main-ის), დიამეტრი = ზოლის სიმაღლე */}
+        {/* icon: მარცხნივ იგივე თავისუფალი არე, რაც მარჯვნივ (გვერდის კიდე), დიამეტრი = ზოლის სიმაღლე */}
         <ThemeIcon
           themeId={theme.id}
           iconUpdatedAt={theme.iconUpdatedAt}
-          className="h-[50px] w-[50px] -ml-[5.5556%]"
+          className="h-[50px] w-[50px]"
         />
         <button
           onClick={onToggleExpand}
