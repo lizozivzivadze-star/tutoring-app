@@ -45,6 +45,9 @@ export default function TesterStartTab() {
   const lastSentKey = useRef("");
   // სამიზნეს ტესტი უკვე გაკეთებული აქვს: გაფრთხილების ტექსტი (null = არ ჩანს)
   const [confirmDone, setConfirmDone] = useState<string | null>(null);
+  // „უკან" (მისალმების გასწვრივ): ჩანს მხოლოდ მაშინ, როცა აქ „დაწყება"-თი მოვედით —
+  // „ტესტების" ტაბიდან ან „გაკეთებული ტესტების" popup-იდან; აბრუნებს იქ, საიდანაც მოვედით
+  const [backVisible, setBackVisible] = useState(false);
   const [notice, setNotice] = useState<{
     type: "sent" | "duplicate";
     id: number;
@@ -73,7 +76,9 @@ export default function TesterStartTab() {
     const preTarget = preParams.get("target");
     // ნებისმიერი „დაწყება" სუფთა არჩევანით იწყება: ეკრანი მეხსიერებაშია და წინა ჯგუფი/მოსწავლე
     // არ უნდა დარჩეს („ტესტების" ტაბიდან მოსვლისას მასწავლებელი თავად ირჩევს)
-    if (preParams.get("test")) setSelection("");
+    const viaStart = !!preParams.get("test");
+    if (viaStart) setSelection("");
+    setBackVisible(viaStart);
 
     fetch("/api/tester/groups")
       .then((r) => r.json())
@@ -255,7 +260,23 @@ export default function TesterStartTab() {
 
   return (
     <div className="flex flex-col gap-5">
-    <MyStats />
+    <MyStats
+      right={
+        backVisible ? (
+          <button
+            type="button"
+            onClick={() => {
+              setBackVisible(false);
+              window.history.back();
+            }}
+            className="-my-1 rounded-full bg-gold text-ink font-body font-medium text-sm px-4 py-1
+                       hover:bg-gold-hover transition-colors"
+          >
+            ← უკან
+          </button>
+        ) : undefined
+      }
+    />
     <form onSubmit={handleSend} noValidate className="flex flex-col gap-5">
       <div className="flex flex-col gap-5">
         <DropdownSelect

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import UiIcon from "@/components/ui-icon";
@@ -46,6 +46,13 @@ export default function DoneTestsPopup({
   const [toast, setToast] = useState("");
   const [notice, setNotice] = useState("");
   const flashTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  // სიის სქროლი: „დაწყება"-დან „უკან" დაბრუნებისას popup იქვე გრძელდება, სადაც დატოვე
+  // (ეკრანი მეხსიერებაშია, მაგრამ დამალვისას ბრაუზერი შიდა სქროლს ნულზე აბრუნებს)
+  const listRef = useRef<HTMLDivElement>(null);
+  const listScroll = useRef(0);
+  useLayoutEffect(() => {
+    if (listRef.current && listScroll.current) listRef.current.scrollTop = listScroll.current;
+  }, []);
 
   const load = useCallback(async () => {
     const res = await fetch(`/api/done-tests?${kind}Id=${encodeURIComponent(id)}`);
@@ -176,7 +183,13 @@ export default function DoneTestsPopup({
           {notice && <p className="mt-1 text-sm text-danger">{notice}</p>}
         </div>
 
-        <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-4 pb-4">
+        <div
+          ref={listRef}
+          onScroll={(e) => {
+            listScroll.current = e.currentTarget.scrollTop;
+          }}
+          className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-4 pb-4"
+        >
           {error ? (
             <p className="text-sm text-danger text-center py-8">{error}</p>
           ) : !data ? (

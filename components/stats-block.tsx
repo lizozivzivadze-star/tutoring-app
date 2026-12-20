@@ -37,7 +37,8 @@ const CACHE_KEY = "myStats:";
 
 // მისალმება + სტატისტიკის ბლოკი („დაიწყე ტესტი" ტაბი და მოსწავლის გვერდი).
 // ბლოკი ყოველთვის ეგრევე ჩანს (ჯერ უცნობი რიცხვის ნაცვლად „…"), რომ გვერდი არ ახტეს.
-export function MyStats() {
+// right: მისალმების ხაზის მარჯვენა კიდეში (მაგ. „უკან" ღილაკი)
+export function MyStats({ right }: { right?: React.ReactNode } = {}) {
   const isStudent = usePathname().startsWith("/dashboard/student");
   const key = CACHE_KEY + (isStudent ? "student" : "staff");
   const [data, setData] = useState<StaffStats | StudentStats | null>(null);
@@ -60,8 +61,9 @@ export function MyStats() {
 
   return (
     <div className="flex flex-col gap-2">
-      <p className="flex -mt-1.5">
+      <p className={`flex -mt-1.5${right ? " items-center gap-3" : ""}`}>
         <Greeting name={data?.name} />
+        {right && <span className="ml-auto shrink-0">{right}</span>}
       </p>
     </div>
   );
