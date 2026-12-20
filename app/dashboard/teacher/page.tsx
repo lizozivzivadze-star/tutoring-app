@@ -67,30 +67,41 @@ export default function StartTab() {
   }
 
   useEffect(() => {
+    // „დაწყება" („გაკეთებული ტესტების" popup-იდან): ჯგუფი/მოსწავლე, საიდანაც მოვიდა, წინასწარ არჩეულია.
+    // მისამართს ქვემოთ (თემების ჩატვირთვის მერე) ვასუფთავებთ, ამიტომ აქვე ვიმახსოვრებთ.
+    const preTarget = new URLSearchParams(window.location.search).get("target");
+
     fetch("/api/groups")
       .then((r) => r.json())
-      .then((data) =>
-        setGroups(
-          (data.groups ?? []).map(
-            (g: {
+      .then((data) => {
+        const list: GroupOption[] = (data.groups ?? []).map(
+          (g: {
+            id: string;
+            name: string;
+            students?: {
               id: string;
-              name: string;
-              students?: {
-                id: string;
-                name: string | null;
-                surname: string | null;
-              }[];
-            }) => ({
-              id: g.id,
-              name: g.name,
-              students: (g.students ?? []).map((s) => ({
-                id: s.id,
-                label: [s.name, s.surname].filter(Boolean).join(" ") || "—",
-              })),
-            })
-          )
-        )
-      );
+              name: string | null;
+              surname: string | null;
+            }[];
+          }) => ({
+            id: g.id,
+            name: g.name,
+            students: (g.students ?? []).map((s) => ({
+              id: s.id,
+              label: [s.name, s.surname].filter(Boolean).join(" ") || "—",
+            })),
+          })
+        );
+        setGroups(list);
+        if (preTarget) {
+          const [kind, targetId] = preTarget.split(":");
+          const exists =
+            kind === "group"
+              ? list.some((g) => g.id === targetId)
+              : kind === "student" && list.some((g) => g.students.some((s) => s.id === targetId));
+          if (exists) setSelection(preTarget);
+        }
+      });
 
     fetch("/api/themes")
       .then((r) => r.json())

@@ -104,9 +104,12 @@ export default function DoneTestsPopup({
     flashTimer.current = setTimeout(() => setFlashId(null), 1800);
   }
 
-  // „დაწყება": dashboard-ზე, სადაც თემა და ტესტი უკვე არჩეულია
+  // „დაწყება": dashboard-ზე, სადაც თემა, ტესტი და ეს ჯგუფი/მოსწავლე უკვე არჩეულია
   function start(themeId: string, testId: string) {
-    router.push(`${base}?theme=${encodeURIComponent(themeId)}&test=${encodeURIComponent(testId)}`);
+    router.push(
+      `${base}?theme=${encodeURIComponent(themeId)}&test=${encodeURIComponent(testId)}` +
+        `&target=${encodeURIComponent(`${kind}:${id}`)}`
+    );
   }
 
   async function doResend(test: Test) {
