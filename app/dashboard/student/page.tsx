@@ -3,8 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import LoadingBar from "@/components/loading-bar";
-import HideOnScroll from "@/components/hide-on-scroll";
-import StudentTabs from "./student-tabs";
+import { setStudentPendingCount } from "./student-tabs";
 import SentTestsArchive from "@/components/sent-tests-archive";
 import { MyStats } from "@/components/stats-block";
 import PushOptIn from "@/components/push-opt-in";
@@ -31,6 +30,7 @@ export default function StudentDashboard() {
         setPending(data.pending ?? []);
         // აიქონის წითელი წრე = გაუკეთებელი ტესტების რაოდენობა
         const count = (data.pending ?? []).length;
+        setStudentPendingCount(count);
         try {
           if (count > 0) navigator.setAppBadge?.(count)?.catch(() => {});
           else navigator.clearAppBadge?.()?.catch(() => {});
@@ -39,13 +39,6 @@ export default function StudentDashboard() {
   }, []);
 
   return (
-    <div className="min-h-screen">
-      <HideOnScroll>
-        <div data-app-menu>
-          <StudentTabs pendingCount={pending?.length ?? 0} />
-        </div>
-      </HideOnScroll>
-
       <main className="py-8 flex flex-col gap-8 mx-auto w-[90%]">
         <PushOptIn />
         <div className="-mb-3">
@@ -87,6 +80,5 @@ export default function StudentDashboard() {
           <SentTestsArchive endpoint="/api/student/archive" studentMode />
         </CollapsibleSection>
       </main>
-    </div>
   );
 }

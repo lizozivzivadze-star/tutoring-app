@@ -1,10 +1,12 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { useSwipeTabs } from "@/components/use-swipe-tabs";
 import { HomeIcon, CertIcon } from "@/components/menu-icons";
 import SideMenu from "@/components/side-menu";
+import { switchTab } from "@/components/tab-pager";
 
 // მოსწავლის მენიუ: home | ტესტები | cert | სენდვიჩი.
 // დაშორებები (justify-around): კიდესა და ხატულას შორის X, ელემენტებს შორის 2X.
@@ -19,15 +21,30 @@ const LINE = "after:absolute after:bottom-2 after:left-1/2 after:-translate-x-1/
 // ხატულების დასაჭერი არე გვერდებზე უხილავად ფართოვდება — დაშორებებს არ ცვლის
 const HIT = "before:absolute before:inset-y-0 before:-inset-x-3";
 
-export default function StudentTabs({ pendingCount = 0 }: { pendingCount?: number }) {
+// home-ის წითელი წრე: გაუკეთებელი ტესტების რაოდენობა. მენიუ ყველა ტაბისთვის ერთია,
+// რიცხვს კი ის გვერდები აწვდიან, რომლებიც ამ მონაცემს ტვირთავენ (home, ტესტები).
+let lastPending = 0;
+export function setStudentPendingCount(n: number) {
+  lastPending = n;
+  window.dispatchEvent(new CustomEvent("student-pending-count", { detail: n }));
+}
+
+export default function StudentTabs() {
   const pathname = usePathname();
+  const [pendingCount, setPendingCount] = useState(lastPending);
+  useEffect(() => {
+    const onCount = (e: Event) => setPendingCount((e as CustomEvent<number>).detail);
+    window.addEventListener("student-pending-count", onCount);
+    setPendingCount(lastPending);
+    return () => window.removeEventListener("student-pending-count", onCount);
+  }, []);
   useSwipeTabs(HREFS, pathname);
   const testsActive = pathname === TESTS || pathname.startsWith(TESTS + "/");
   const scoreActive = pathname === SCORE;
 
   return (
     <nav className="bg-menu-bg flex justify-around">
-      <Link href={HOME} aria-label="მთავარი" className={`${ITEM} ${HIT} ${testsActive || scoreActive ? "" : LINE}`}>
+      <Link href={HOME} onClick={(e) => switchTab(HOME) && e.preventDefault()} aria-label="მთავარი" className={`${ITEM} ${HIT} ${testsActive || scoreActive ? "" : LINE}`}>
         <span className="relative flex items-center h-[1.5em]">
           <HomeIcon />
           {/* წითელი წრე: გაუკეთებელი (მასწავლებლისგან მიღებული) ტესტების რაოდენობა */}
@@ -45,6 +62,7 @@ export default function StudentTabs({ pendingCount = 0 }: { pendingCount?: numbe
 
       <Link
         href={TESTS}
+        onClick={(e) => switchTab(TESTS) && e.preventDefault()}
         className={`${ITEM} ${
           testsActive ? `font-bold text-marker ${LINE}` : "font-medium text-ink-soft hover:text-marker"
         }`}
@@ -58,7 +76,7 @@ export default function StudentTabs({ pendingCount = 0 }: { pendingCount?: numbe
         </span>
       </Link>
 
-      <Link href={SCORE} aria-label="საპროგნოზო ქულა" className={`${ITEM} ${HIT} ${scoreActive ? LINE : ""}`}>
+      <Link href={SCORE} onClick={(e) => switchTab(SCORE) && e.preventDefault()} aria-label="საპროგნოზო ქულა" className={`${ITEM} ${HIT} ${scoreActive ? LINE : ""}`}>
         <span className="flex items-center h-[1.5em]">
           <CertIcon />
         </span>

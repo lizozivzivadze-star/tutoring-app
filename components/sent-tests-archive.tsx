@@ -296,7 +296,10 @@ export default function SentTestsArchive({
   }, []);
 
   useEffect(() => {
-    if (!restoredRef.current) changeView("chronological");
+    if (restoredRef.current) return;
+    // ტაბის ეკრანზე დაბრუნებისას (tab-pager) უკვე ჩატვირთული სია ჩუმად ახლდება
+    if (rows) loadRows(true);
+    else changeView("chronological");
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

@@ -4,10 +4,9 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import LoadingBar from "@/components/loading-bar";
-import HideOnScroll from "@/components/hide-on-scroll";
 import ConfirmDialog from "@/components/confirm-dialog";
 import DoneTestsList, { DTStat, DTTest, DTTheme, scrollToTest } from "@/components/done-tests-list";
-import StudentTabs from "../student-tabs";
+import { setStudentPendingCount } from "../student-tabs";
 
 // მოსწავლის „ტესტები" გვერდი (B2): მასწავლებლის მიერ გამოგზავნილი ტესტები თემების მიხედვით —
 // რა აქვს გაკეთებული (რა შედეგით) და რა არა. „გაკეთებული ტესტების" popup-ის (M3) გვერდისეული ვარიანტი.
@@ -41,6 +40,7 @@ export default function StudentTestsPage() {
       return;
     }
     setData(d);
+    setStudentPendingCount(d.pendingCount ?? 0);
   }, []);
 
   useEffect(() => {
@@ -118,13 +118,7 @@ export default function StudentTestsPage() {
   const questionCount = shownTests.reduce((n, t) => n + (t.publishedQuestionCount ?? 0), 0);
 
   return (
-    <div className="min-h-screen">
-      <HideOnScroll>
-        <div data-app-menu>
-          <StudentTabs pendingCount={data?.pendingCount ?? 0} />
-        </div>
-      </HideOnScroll>
-
+    <>
       <main className="py-8 mx-auto w-[90%]">
         {error ? (
           <p className="text-sm text-danger text-center py-8">{error}</p>
@@ -204,6 +198,6 @@ export default function StudentTestsPage() {
           onConfirm={confirmRetake}
         />
       )}
-    </div>
+    </>
   );
 }

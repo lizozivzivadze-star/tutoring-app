@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
+import { switchTab } from "@/components/tab-pager";
 
 // tab-ებს შორის გადასვლა swipe-ით (ტელეფონზე).
 // swipe left (თითი მარცხნივ) → შემდეგი tab, swipe right → წინა tab.
@@ -62,7 +63,8 @@ export function useSwipeTabs(hrefs: string[], pathname: string) {
         window.dispatchEvent(new Event("open-side-menu"));
         return;
       }
-      router.push(hrefs[next]);
+      // ეკრანის გადაწევა სერვერის გარეშე (tab-pager.tsx); სადაც ის არ არის (ადმინი) — ჩვეულებრივად
+      if (!switchTab(hrefs[next])) router.push(hrefs[next]);
     }
 
     function onCancel() {

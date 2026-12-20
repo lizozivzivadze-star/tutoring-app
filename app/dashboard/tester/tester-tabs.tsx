@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useSwipeTabs } from "@/components/use-swipe-tabs";
 import { HomeIcon } from "@/components/menu-icons";
 import SideMenu from "@/components/side-menu";
+import { switchTab } from "@/components/tab-pager";
 
 // მენიუ: home | ჯგუფები | ტესტები | სენდვიჩი.
 // დაშორებები (justify-around): კიდესა და ხატულას შორის X, ელემენტებს შორის 2X.
@@ -37,6 +38,7 @@ export default function TesterTabs() {
             <Link
               key={tab.href}
               href={tab.href}
+              onClick={(e) => switchTab(tab.href) && e.preventDefault()}
               aria-label={tab.label}
               className={`${ITEM} ${HIT} ${active ? LINE : ""}`}
             >
@@ -50,6 +52,7 @@ export default function TesterTabs() {
           <Link
             key={tab.href}
             href={tab.href}
+            onClick={(e) => switchTab(tab.href) && e.preventDefault()}
             className={`${ITEM} ${
               active ? `font-bold text-marker ${LINE}` : "font-medium text-ink-soft hover:text-marker"
             }`}
