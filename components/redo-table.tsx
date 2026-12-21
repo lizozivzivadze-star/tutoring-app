@@ -72,13 +72,13 @@ export default function RedoTable({ endpoint }: { endpoint: string }) {
         ) : (
           <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_max-content_max-content] items-center gap-x-4 gap-y-2 text-sm text-ink">
             <span className="text-ink-soft">👥</span>
-            <span className="text-ink-soft">🎓</span>
+            <span className="text-ink-soft text-center">🎓</span>
             <span className="text-ink-soft text-right">გამეორება</span>
             <span className="text-ink-soft text-right">გამოსწორება</span>
             {rows.map((r) => (
               <div key={r.studentId} className="contents">
                 <HScrollText className="min-w-0">{r.groupName}</HScrollText>
-                <HScrollText className="min-w-0">{r.studentName}</HScrollText>
+                <HScrollText className="min-w-0 text-center">{r.studentName}</HScrollText>
                 {cell(r, "random")}
                 {cell(r, "crash")}
               </div>
