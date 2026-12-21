@@ -9,8 +9,8 @@ import ConfirmDialog from "@/components/confirm-dialog";
 import DoneTestsList, { DTStat, DTTest, DTTheme, scrollToTest } from "@/components/done-tests-list";
 import { setStudentPendingCount } from "../student-tabs";
 
-// მოსწავლის „ტესტები" გვერდი (B2): მასწავლებლის მიერ გამოგზავნილი ტესტები თემების მიხედვით —
-// რა აქვს გაკეთებული (რა შედეგით) და რა არა. „გაკეთებული ტესტების" popup-ის (M3) გვერდისეული ვარიანტი.
+// მოსწავლის „ტესტები" გვერდი (B2): ტესტების იგივე სია, რაც მასწავლებელს აქვს (დახურულების გარეშე) —
+// რა აქვს გაკეთებული (რა შედეგით) და რა არა. „დაწყება →" ტესტს პირდაპირ იწყებს (ინსტრუქციის გვერდი).
 
 type Theme = DTTheme & { tests: (DTTest & { publishedQuestionCount: number })[] };
 type Info = { pendingSentTestId: string | null; redoSentTestId: string | null; canRetake: boolean };
@@ -58,7 +58,38 @@ export default function StudentTestsPage() {
     return () => clearTimeout(flashTimer.current);
   }, [load]);
 
-  const visible = (t: DTTest) => !!data?.info[t.id];
+  // ჩანს ყველა ღია ტესტი; დახურული — მხოლოდ თუ უკვე გამოგზავნილი/გაკეთებული აქვს
+  const visible = (t: DTTest) => t.published && (t.activated || !!data?.info[t.id]);
+
+  // „დაწყება →": გამოგზავნილი გაუკეთებელი თუ არის — ის, თუ არა — მოსწავლე თვითონ იწყებს
+  const [starting, setStarting] = useState(false);
+  async function startTest(test: DTTest) {
+    const pending = data?.info[test.id]?.pendingSentTestId;
+    if (pending) {
+      router.push(`/dashboard/student/take/${pending}`);
+      return;
+    }
+    if (starting) return;
+    setStarting(true);
+    setRetakeError("");
+    try {
+      const res = await fetch("/api/student/self-start", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ testId: test.id }),
+      });
+      const d = await res.json().catch(() => null);
+      if (!res.ok || !d?.sentTestId) {
+        setRetakeError(d?.error ?? "ტესტი ვერ დაიწყო.");
+        return;
+      }
+      router.push(`/dashboard/student/take/${d.sentTestId}`);
+    } catch {
+      setRetakeError("ტესტი ვერ დაიწყო.");
+    } finally {
+      setStarting(false);
+    }
+  }
 
   function toggle(themeId: string) {
     setExpanded((prev) => {
@@ -122,9 +153,9 @@ export default function StudentTestsPage() {
     }
   }
 
-  // სათაურის ხაზი: მხოლოდ გამოგზავნილი ტესტები
-  const shownTests = data ? data.themes.flatMap((t) => t.tests).filter((t) => !!data.info[t.id]) : [];
-  const shownThemes = data ? data.themes.filter((t) => t.tests.some((x) => !!data.info[x.id])) : [];
+  // სათაურის ხაზი: სიაში ნაჩვენები ტესტები
+  const shownTests = data ? data.themes.flatMap((t) => t.tests).filter(visible) : [];
+  const shownThemes = data ? data.themes.filter((t) => t.tests.some(visible)) : [];
   const questionCount = shownTests.reduce((n, t) => n + (t.publishedQuestionCount ?? 0), 0);
 
   return (
@@ -168,7 +199,7 @@ export default function StudentTestsPage() {
 
             {shownTests.length === 0 ? (
               <p className="text-ink-soft text-sm text-center py-8">
-                მასწავლებელს ჯერ ტესტი არ გამოუგზავნია.
+                ტესტები ჯერ არ არის.
               </p>
             ) : (
               <DoneTestsList
@@ -177,11 +208,10 @@ export default function StudentTestsPage() {
                 isVisible={visible}
                 hideEmptyThemes
                 attemptsLabel={(st) => String(st.attempts)}
-                canStart={(t) => t.activated && !!data.info[t.id]?.pendingSentTestId}
-                onStart={(_theme, t) => {
-                  const id = data.info[t.id]?.pendingSentTestId;
-                  if (id) router.push(`/dashboard/student/take/${id}`);
-                }}
+                canStart={(t) =>
+                  t.type === "type1" ? t.activated || !!data.info[t.id]?.pendingSentTestId : !!data.info[t.id]?.pendingSentTestId
+                }
+                onStart={(_theme, t) => startTest(t)}
                 onRedo={redo}
                 canStartFlash={(t) => t.activated}
                 onStartFlash={(_theme, t) => router.push(`/dashboard/student/flashcards/${t.id}`)}
