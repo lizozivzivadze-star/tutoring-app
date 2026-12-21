@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import LoadingBar from "@/components/loading-bar";
 import { setStudentPendingCount } from "./student-tabs";
@@ -10,6 +10,7 @@ import PushOptIn from "@/components/push-opt-in";
 import ThemeIcon from "@/components/theme-icon";
 import HScrollText from "@/components/h-scroll-text";
 import CollapsibleSection from "@/components/collapsible-section";
+import ResumeTests from "@/components/resume-tests";
 
 type PendingTest = {
   sentTestId: string;
@@ -23,7 +24,7 @@ type PendingTest = {
 export default function StudentDashboard() {
   const [pending, setPending] = useState<PendingTest[] | null>(null);
 
-  useEffect(() => {
+  const loadPending = useCallback(() => {
     fetch("/api/student/dashboard")
       .then((r) => r.json())
       .then((data) => {
@@ -35,11 +36,18 @@ export default function StudentDashboard() {
           if (count > 0) navigator.setAppBadge?.(count)?.catch(() => {});
           else navigator.clearAppBadge?.()?.catch(() => {});
         } catch {}
-      });
+      })
+      .catch(() => {});
   }, []);
+
+  useEffect(() => {
+    loadPending();
+  }, [loadPending]);
 
   return (
       <main className="py-8 flex flex-col gap-8 mx-auto w-[90%]">
+        {/* შეწყვეტილი ტესტის გაგრძელება (ტესტი ტელეფონში ინახება) */}
+        <ResumeTests pendingIds={pending?.map((t) => t.sentTestId) ?? null} onDone={loadPending} />
         <PushOptIn />
         <div className="-mb-3">
           <MyStats />

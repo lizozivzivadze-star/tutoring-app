@@ -5,6 +5,7 @@ import { useParams, useRouter } from "next/navigation";
 import { QUESTION_TIME_SECONDS } from "@/lib/test-taking";
 import LoadingBar from "@/components/loading-bar";
 import { formatDuration } from "@/lib/format-time";
+import { loadProgress, saveProgress, clearProgress, uploadResult, type Progress } from "@/lib/test-progress";
 
 type Option = { id: string; text: string };
 type Question = { id: string; prompt: string; options: Option[] };
@@ -19,7 +20,7 @@ type TestData = {
 
 type Answer = { questionId: string; selectedOptionId: string | null };
 
-type Stage = "loading" | "instructions" | "question" | "submitting" | "error" | "already-done";
+type Stage = "loading" | "instructions" | "question" | "submitting" | "offline" | "error" | "already-done";
 
 function getTimeColor(secondsLeft: number, totalSeconds: number) {
   const ratio = Math.max(0, Math.min(1, secondsLeft / totalSeconds));
@@ -51,49 +52,130 @@ export default function TakeTestPage() {
   selected: string | null;
 }>({ test: null, questionIndex: 0, selected: null });
 
-  useEffect(() => {
-    fetch(`/api/student/sent-tests/${sentTestId}`)
-      .then(async (r) => {
-        if (r.status === 409) {
-          const data = await r.json();
-          router.replace(`/dashboard/student/results/${data.attemptId}`);
-          return null;
-        }
-        if (!r.ok) {
-          setErrorMessage("ტესტი ვერ მოიძებნა.");
-          setStage("error");
-          return null;
-        }
-        return r.json();
-      })
-      .then((data) => {
-        if (!data) return;
-        setTest(data);
-        setStage("instructions");
-      });
-  }, [sentTestId, router]);
+  // შედეგის ატვირთვა. ინტერნეტი თუ არ არის — შედეგი ტელეფონშია შენახული და მერე გაიგზავნება
+  const finishUpload = useCallback(
+    async (answers: Answer[], durationSeconds: number | null, quiet = false) => {
+      if (!quiet) setStage("submitting");
+      const r = await uploadResult(sentTestId, answers, durationSeconds);
+      if (r.ok) {
+        clearProgress(sentTestId);
+        router.push(`/dashboard/student/results/${r.attemptId}`);
+        return;
+      }
+      if (r.network) {
+        setStage("offline");
+        return;
+      }
+      clearProgress(sentTestId);
+      setErrorMessage(r.error ?? "ვერ გაიგზავნა.");
+      setStage("error");
+    },
+    [sentTestId, router]
+  );
 
   const submit = useCallback(
     async (finalAnswers: Answer[]) => {
       setStage("submitting");
+      const answers = finalAnswers.filter(Boolean);
       const durationSeconds = startedAtRef.current
         ? Math.round((Date.now() - startedAtRef.current) / 1000)
         : null;
-      const res = await fetch("/api/student/attempts", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ sentTestId, answers: finalAnswers, durationSeconds }),
-      });
-      const data = await res.json().catch(() => null);
-      if (!res.ok) {
-        setErrorMessage(data?.error ?? "ვერ გაიგზავნა.");
+      // ჯერ ტელეფონში ვინახავთ, რომ ინტერნეტის გარეშეც არ დაიკარგოს
+      const t = liveRef.current.test ?? loadProgress(sentTestId)?.test;
+      if (t) {
+        saveProgress({
+          v: 1,
+          sentTestId,
+          test: t,
+          answers,
+          questionIndex: 0,
+          selected: null,
+          elapsedMs: 0,
+          finished: { answers, durationSeconds },
+        });
+      }
+      await finishUpload(answers, durationSeconds);
+    },
+    [sentTestId, finishUpload]
+  );
+
+  // შეწყვეტილი ტესტის გაგრძელება. წამზომიან ტესტზე — შემდეგი შეკითხვიდან
+  // (შეწყვეტილ შეკითხვაზე მონიშნული რჩება), რომ შეწყვეტით დრო არ „მოიგოს".
+  function resume(saved: Progress) {
+    const t = saved.test;
+    const answers: (Answer | null)[] = [...saved.answers];
+    let index = saved.questionIndex;
+    let sel = saved.selected;
+    if (t.timerEnabled) {
+      answers[index] = { questionId: t.questions[index].id, selectedOptionId: sel };
+      index += 1;
+      sel = answers[index]?.selectedOptionId ?? null;
+    }
+    answersRef.current = answers as Answer[];
+    startedAtRef.current = Date.now() - saved.elapsedMs;
+    liveRef.current = { test: t, questionIndex: index, selected: sel };
+    setTest(t);
+    if (index >= t.questions.length) {
+      submit(answersRef.current);
+      return;
+    }
+    setQuestionIndex(index);
+    setSelected(sel);
+    setSecondsLeft(QUESTION_TIME_SECONDS);
+    setStage("question");
+  }
+
+  useEffect(() => {
+    const saved = loadProgress(sentTestId);
+    let cancelled = false;
+    (async () => {
+      let res: Response | null = null;
+      try {
+        res = await fetch(`/api/student/sent-tests/${sentTestId}`);
+      } catch {
+        res = null; // ინტერნეტი არ არის
+      }
+      if (cancelled) return;
+      if (res?.status === 409) {
+        const data = await res.json().catch(() => null);
+        clearProgress(sentTestId);
+        if (data?.attemptId) router.replace(`/dashboard/student/results/${data.attemptId}`);
+        return;
+      }
+      // დასრულებული, ჯერ აუტვირთავი შედეგი
+      if (saved?.finished) {
+        setTest(saved.test);
+        finishUpload(saved.finished.answers, saved.finished.durationSeconds);
+        return;
+      }
+      if (!res || !res.ok) {
+        if (saved) {
+          resume(saved);
+          return;
+        }
+        setErrorMessage(res ? "ტესტი ვერ მოიძებნა." : "ინტერნეტი არ არის. სცადეთ თავიდან.");
         setStage("error");
         return;
       }
-      router.push(`/dashboard/student/results/${data.attempt.id}`);
-    },
-    [sentTestId, router]
-  );
+      const data: TestData = await res.json();
+      if (cancelled) return;
+      const same =
+        saved &&
+        saved.test.questions.length === data.questions.length &&
+        saved.test.questions.every((q, i) => q.id === data.questions[i].id);
+      if (saved && same) {
+        resume(saved);
+        return;
+      }
+      if (saved) clearProgress(sentTestId); // ტესტი შეიცვალა — თავიდან
+      setTest(data);
+      setStage("instructions");
+    })();
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sentTestId, router]);
 
   const confirmAndAdvance = useCallback(() => {
     if (!test) return;
@@ -153,6 +235,55 @@ export default function TakeTestPage() {
 useEffect(() => {
   liveRef.current = { test, questionIndex, selected };
 }, [test, questionIndex, selected]);
+
+  // პროგრესი ტელეფონში: ყოველ მონიშვნაზე, ყოველ გადასვლაზე, 5 წამში ერთხელ და აპის დამალვისას
+  const persist = useCallback(() => {
+    const { test: t, questionIndex: index, selected: sel } = liveRef.current;
+    if (!t || !startedAtRef.current) return;
+    saveProgress({
+      v: 1,
+      sentTestId,
+      test: t,
+      answers: answersRef.current.map((a) => a ?? null),
+      questionIndex: index,
+      selected: sel,
+      elapsedMs: Date.now() - startedAtRef.current,
+    });
+  }, [sentTestId]);
+
+  useEffect(() => {
+    if (stage === "question") persist();
+  }, [stage, questionIndex, selected, persist]);
+
+  useEffect(() => {
+    if (stage !== "question") return;
+    const id = setInterval(persist, 5000);
+    const onHide = () => {
+      if (document.visibilityState === "hidden") persist();
+    };
+    document.addEventListener("visibilitychange", onHide);
+    window.addEventListener("pagehide", persist);
+    return () => {
+      clearInterval(id);
+      document.removeEventListener("visibilitychange", onHide);
+      window.removeEventListener("pagehide", persist);
+    };
+  }, [stage, persist]);
+
+  // ინტერნეტის გარეშე დასრულებული ტესტი: აღდგენისთანავე იგზავნება
+  useEffect(() => {
+    if (stage !== "offline") return;
+    const retry = () => {
+      const p = loadProgress(sentTestId);
+      if (p?.finished) finishUpload(p.finished.answers, p.finished.durationSeconds, true);
+    };
+    window.addEventListener("online", retry);
+    const id = setInterval(retry, 10000);
+    return () => {
+      window.removeEventListener("online", retry);
+      clearInterval(id);
+    };
+  }, [stage, sentTestId, finishUpload]);
 
 // ტელეფონის "უკან" ღილაკი ტესტის დროს: ტესტი მაშინვე სრულდება
 // უკვე მონიშნული პასუხებით, ხელახლა დაწყება აღარ შეიძლება.
@@ -236,6 +367,16 @@ useEffect(() => {
             დაწყება
           </button>
         </div>
+      </main>
+    );
+  }
+
+  if (stage === "offline") {
+    return (
+      <main className="min-h-screen flex items-center justify-center px-6">
+        <p className="text-sm text-ink-soft text-center">
+          ინტერნეტი არ არის. პასუხები შენახულია და შედეგი გაიგზავნება, როგორც კი ინტერნეტი აღდგება.
+        </p>
       </main>
     );
   }
