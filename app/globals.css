@@ -223,3 +223,25 @@ body {
 .drill-cheer {
   animation: drill-cheer 500ms ease-out;
 }
+
+/* FlashCards — BOOM: ბუშტი „აფეთქდება", ტექსტი ცოტა ხანს ცახცახებს */
+@keyframes boom-pop {
+  0% { transform: scale(0) rotate(-12deg); opacity: 0; }
+  55% { transform: scale(1.25) rotate(4deg); opacity: 1; }
+  75% { transform: scale(0.92) rotate(-2deg); }
+  100% { transform: scale(1) rotate(0); opacity: 1; }
+}
+@keyframes boom-shake {
+  0%, 100% { transform: translate(0, 0) rotate(0); }
+  20% { transform: translate(-2px, 1px) rotate(-3deg); }
+  40% { transform: translate(2px, -1px) rotate(3deg); }
+  60% { transform: translate(-1px, -1px) rotate(-2deg); }
+  80% { transform: translate(1px, 1px) rotate(2deg); }
+}
+.boom-pop {
+  animation: boom-pop 700ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+.boom-text {
+  text-shadow: 3px 3px 0 #f5c542;
+  animation: boom-shake 400ms ease-in-out 700ms 3;
+}

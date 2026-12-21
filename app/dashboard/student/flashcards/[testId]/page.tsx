@@ -178,10 +178,25 @@ export default function FlashCardsPage() {
 
   if (stage === "done") {
     return (
-      <main className="min-h-screen flex justify-center pt-12 pb-28">
+      <main className="min-h-dvh flex justify-center pt-[12dvh]">
         <div className="w-[90%] flex flex-col items-center gap-6 text-center">
-          <p className="drill-cheer font-display text-4xl font-bold text-marker">BOOM</p>
+          {/* BOOM — კომიქსის „აფეთქების" ბუშტი (სკეჩი FC2) */}
+          <div className="boom-pop relative w-72 max-w-full aspect-[300/220]">
+            <svg viewBox="0 0 300 220" className="absolute inset-0 w-full h-full text-marker" aria-hidden="true">
+              <path
+                d="M70,110 C55,70 95,40 140,35 C170,20 200,25 215,45 C245,50 250,80 245,105 C270,125 265,160 240,175 C225,205 180,215 140,200 C110,215 75,205 60,180 L12,166 L64,150 C55,138 60,120 70,110 Z"
+                fill="#fff4cc"
+                stroke="currentColor"
+                strokeWidth="4"
+                strokeLinejoin="round"
+              />
+            </svg>
+            <p className="boom-text absolute inset-0 flex items-center justify-center pl-8 pt-2 font-display text-6xl font-extrabold tracking-wider text-marker">
+              BOOM
+            </p>
+          </div>
           <p className="text-ink">თქვენ წარმატებით დახურეთ რაუნდი</p>
+          <div className="w-full border-t border-paper-line" />
           <Link href="/dashboard/student" className="text-sm text-marker font-medium">
             დაბრუნება dashboard-ზე
           </Link>
