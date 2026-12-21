@@ -38,7 +38,7 @@ export default function RedoTable({ endpoint }: { endpoint: string }) {
   }
 
   const cell = (r: Row, kind: "random" | "crash") => (
-    <span className="flex items-center justify-end gap-1.5 tabular-nums">
+    <span className={`flex items-center gap-1.5 tabular-nums ${kind === "random" ? "justify-center" : "justify-end"}`}>
       {sent === `${r.studentId}:${kind}` ? <span className="text-ledger">✓</span> : r[kind]}
       <button
         type="button"
@@ -70,10 +70,10 @@ export default function RedoTable({ endpoint }: { endpoint: string }) {
         ) : rows.length === 0 ? (
           <p className="text-sm text-ink-soft">მოსწავლე ჯერ არ არის.</p>
         ) : (
-          <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_max-content_max-content] items-center gap-x-4 gap-y-2 text-sm text-ink">
+          <div className="grid grid-cols-[repeat(4,auto)] justify-around items-center gap-x-4 gap-y-2 text-sm text-ink">
             <span className="text-ink-soft">👥</span>
             <span className="text-ink-soft text-center">🎓</span>
-            <span className="text-ink-soft text-right">გამეორება</span>
+            <span className="text-ink-soft text-center">გამეორება</span>
             <span className="text-ink-soft text-right">გამოსწორება</span>
             {rows.map((r) => (
               <div key={r.studentId} className="contents">
