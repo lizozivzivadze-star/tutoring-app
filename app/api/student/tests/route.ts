@@ -53,6 +53,7 @@ export async function GET() {
       : Promise.resolve([]),
     prisma.sentTest.findMany({
       where: {
+        engine: "mcq",
         OR: [{ studentId }, ...(student.groupId ? [{ groupId: student.groupId }] : [])],
       },
       orderBy: { sentAt: "desc" },

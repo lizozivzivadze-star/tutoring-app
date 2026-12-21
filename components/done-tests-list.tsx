@@ -55,6 +55,8 @@ export default function DoneTestsList({
   onStart,
   onRedo,
   redoDisabled,
+  canStartFlash,
+  onStartFlash,
   expanded,
   onToggle,
   flashId,
@@ -70,6 +72,9 @@ export default function DoneTestsList({
   onStart: (theme: DTTheme, test: DTTest) => void;
   onRedo: (test: DTTest) => void;
   redoDisabled?: (test: DTTest) => boolean;
+  // FlashCards: MCQ ტესტების ასლი (იგივე სათაურები და ნომრები), „წყაროს ანალიზის" ქვემოთ
+  canStartFlash?: (test: DTTest) => boolean;
+  onStartFlash?: (theme: DTTheme, test: DTTest) => void;
   expanded: Set<string>;
   onToggle: (themeId: string) => void;
   flashId: string | null;
@@ -203,6 +208,45 @@ export default function DoneTestsList({
                     </div>
                   );
                 })}
+                {onStartFlash && (() => {
+                  const fc = theme.tests
+                    .filter((t) => t.type === "type1")
+                    .sort((a, b) => a.order - b.order)
+                    .map((test, testIndex) => ({ test, testIndex }))
+                    .filter(({ test }) => isVisible(test));
+                  if (hideEmptyThemes && fc.length === 0) return null;
+                  return (
+                    <div className="text-sm">
+                      <div className="flex items-center bg-paper/50 -ml-0.5 pl-0.5 min-h-7">
+                        <span className="text-ink-soft">FlashCards:</span>
+                      </div>
+                      {fc.length > 0 && (
+                        <div className="flex flex-col gap-1 mt-1 pl-3">
+                          {fc.map(({ test, testIndex }) => (
+                            <div key={test.id} className="flex items-center gap-2 min-h-7">
+                              <div className={`flex-1 min-w-0 ${test.activated ? "text-ink" : "text-ink-soft/50"}`}>
+                                <HScrollText>
+                                  {test.title} [{themeIndex + 1}.1.{testIndex + 1}]
+                                </HScrollText>
+                              </div>
+                              {canStartFlash?.(test) ? (
+                                <button
+                                  type="button"
+                                  onClick={() => onStartFlash(theme, test)}
+                                  className="shrink-0 text-marker font-medium hover:text-marker-hover whitespace-nowrap"
+                                >
+                                  დაწყება →
+                                </button>
+                              ) : (
+                                <span className="shrink-0 text-ink-soft pr-2">—</span>
+                              )}
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })()}
               </div>
             )}
           </div>

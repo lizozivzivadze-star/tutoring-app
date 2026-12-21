@@ -12,8 +12,18 @@ import HScrollText from "@/components/h-scroll-text";
 import CollapsibleSection from "@/components/collapsible-section";
 import ResumeTests from "@/components/resume-tests";
 
+type DrillInfo = { id: string; count: number; title: string } | null;
+type Drills = { pools: { random: number; crash: number }; drills: { random: DrillInfo; crash: DrillInfo } };
+
+// რენდომ/ქრეშ ტესტების ბლოკები (ახალი ტესტის შემდეგ). icon-ები ცალკე ფაილებია — მერე შეიცვლება
+const DRILL_BLOCKS = [
+  { kind: "random" as const, label: "რენდომ ტესტი", color: "bg-[#ffcc99]", icon: "/icons/random-test.svg" },
+  { kind: "crash" as const, label: "ქრეშ ტესტი", color: "bg-[#ff8a80]", icon: "/icons/crash-test.svg" },
+];
+
 type PendingTest = {
   sentTestId: string;
+  href?: string;
   title: string;
   themeName: string;
   themeId: string;
@@ -23,6 +33,7 @@ type PendingTest = {
 
 export default function StudentDashboard() {
   const [pending, setPending] = useState<PendingTest[] | null>(null);
+  const [drills, setDrills] = useState<Drills | null>(null);
 
   const loadPending = useCallback(() => {
     fetch("/api/student/dashboard")
@@ -37,6 +48,10 @@ export default function StudentDashboard() {
           else navigator.clearAppBadge?.()?.catch(() => {});
         } catch {}
       })
+      .catch(() => {});
+    fetch("/api/student/drills")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => d && setDrills(d))
       .catch(() => {});
   }, []);
 
@@ -68,7 +83,7 @@ export default function StudentDashboard() {
           {pending?.map((t) => (
             <Link
               key={t.sentTestId}
-              href={`/dashboard/student/take/${t.sentTestId}`}
+              href={t.href ?? `/dashboard/student/take/${t.sentTestId}`}
               className="flex items-center gap-3 min-w-0 text-ink hover:text-marker"
             >
               <ThemeIcon
@@ -82,6 +97,27 @@ export default function StudentDashboard() {
             </Link>
           ))}
         </section>
+
+        {/* რენდომ და ქრეშ ტესტები (mcq შეკითხვებიდან ავტომატურად აწყობილი) */}
+        {DRILL_BLOCKS.map((b) => {
+          const d = drills?.drills[b.kind];
+          if (!d) return null;
+          return (
+            <section key={b.kind} className="flex flex-col gap-3">
+              <h2 className={`self-start px-4 py-2 rounded-md ${b.color} text-ink font-body font-medium`}>{b.label}</h2>
+              <Link
+                href={`/dashboard/student/drill/${d.id}`}
+                className="flex items-center gap-3 min-w-0 text-ink hover:text-marker"
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={b.icon} alt="" className="h-[50px] w-[50px] shrink-0 rounded-full" />
+                <span className="flex-1 min-w-0">
+                  <HScrollText className="font-body font-medium">{d.title}</HScrollText>
+                </span>
+              </Link>
+            </section>
+          );
+        })}
 
         {/* გაკეთებული ტესტები: ხაზი + სამკუთხედი, თავიდან ღია */}
         <CollapsibleSection defaultOpen>

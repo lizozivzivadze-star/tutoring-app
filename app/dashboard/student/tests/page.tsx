@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import LoadingBar from "@/components/loading-bar";
 import ConfirmDialog from "@/components/confirm-dialog";
 import DoneTestsList, { DTStat, DTTest, DTTheme, scrollToTest } from "@/components/done-tests-list";
@@ -24,6 +25,11 @@ type Data = {
 export default function StudentTestsPage() {
   const router = useRouter();
   const [data, setData] = useState<Data | null>(null);
+  // რენდომ/ქრეშ pool-ები და ღია ტესტები
+  const [drills, setDrills] = useState<{
+    pools: { random: number; crash: number };
+    drills: { random: { id: string } | null; crash: { id: string } | null };
+  } | null>(null);
   const [error, setError] = useState("");
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
   const [flashId, setFlashId] = useState<string | null>(null);
@@ -41,6 +47,10 @@ export default function StudentTestsPage() {
     }
     setData(d);
     setStudentPendingCount(d.pendingCount ?? 0);
+    fetch("/api/student/drills")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((x) => x && setDrills(x))
+      .catch(() => {});
   }, []);
 
   useEffect(() => {
@@ -139,6 +149,21 @@ export default function StudentTestsPage() {
             >
               სად გავჩერდი?
             </button>
+            {/* რენდომ (გამეორება) და ქრეშ (შეცდომების გამოსწორება) pool-ები */}
+            {drills &&
+              (["random", "crash"] as const).map((kind) => {
+                const d = drills.drills[kind];
+                return (
+                  <p key={kind} className="text-sm text-ink-soft">
+                    {kind} pool count: {drills.pools[kind]}.{" "}
+                    {d ? (
+                      <Link href={`/dashboard/student/drill/${d.id}`} className="font-medium text-marker hover:text-marker-hover">
+                        დაწყება →
+                      </Link>
+                    ) : null}
+                  </p>
+                );
+              })}
             {retakeError && <p className="text-sm text-danger">{retakeError}</p>}
 
             {shownTests.length === 0 ? (
@@ -158,6 +183,8 @@ export default function StudentTestsPage() {
                   if (id) router.push(`/dashboard/student/take/${id}`);
                 }}
                 onRedo={redo}
+                canStartFlash={(t) => t.activated}
+                onStartFlash={(_theme, t) => router.push(`/dashboard/student/flashcards/${t.id}`)}
                 expanded={expanded}
                 onToggle={toggle}
                 flashId={flashId}

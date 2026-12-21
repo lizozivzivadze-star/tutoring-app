@@ -9,6 +9,7 @@ import HScrollText from "@/components/h-scroll-text";
 import UiIcon from "@/components/ui-icon";
 import DragHandleIcon from "@/components/drag-handle-icon";
 import ThemeIcon from "@/components/theme-icon";
+import FlashCardsSection from "@/components/flashcards-section";
 import AddThemeModal from "./add-theme-modal";
 import {
   DndContext,
@@ -304,6 +305,16 @@ export default function ThemeCard({
             </div>
           );
         })}
+        <FlashCardsSection
+          themeIndex={themeIndex}
+          tests={theme.tests
+            .filter((t) => t.type === "type1")
+            .sort((a, b) => a.order - b.order)
+            .map((test, testIndex) => ({ test, testIndex }))}
+          startHref={(test) =>
+            `/dashboard/tester?theme=${encodeURIComponent(theme.id)}&test=${encodeURIComponent(`fc:${test.id}`)}`
+          }
+        />
       </div>
       )}
 

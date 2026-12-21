@@ -155,6 +155,18 @@ export default function StartTab() {
                 });
               });
           });
+
+          // FlashCards: MCQ ტესტების ასლი (value = "fc:<testId>")
+          published
+            .filter((t) => t.type === "type1")
+            .forEach((t) => {
+              byTheme[theme.id].push({
+                value: `fc:${t.id}`,
+                label: `${t.title} · FlashCards`,
+                disabled: !t.activated,
+                dot: t.activated ? "green" : "grey",
+              });
+            });
         });
 
         setThemeOptions(themeList);
@@ -195,7 +207,7 @@ export default function StartTab() {
 
     // სამიზნეს ეს ტესტი უკვე გაკეთებული აქვს? — გაფრთხილება, გაგზავნა მაინც შეიძლება
     const [checkKind, checkId] = selection.split(":");
-    const check = await fetch(
+    const check = testId.startsWith("fc:") ? null : await fetch(
       `/api/done-tests/check?testId=${encodeURIComponent(testId)}&${checkKind}Id=${encodeURIComponent(checkId)}`
     )
       .then((r) => (r.ok ? r.json() : null))
@@ -215,11 +227,14 @@ export default function StartTab() {
   async function doSend() {
     setStatus("sending");
     const [kind, id] = selection.split(":");
-    const extra = { timerEnabled: timerOn, allowBack: backOn };
+    // FlashCards: იგივე ტესტი, engine = "flashcards"
+    const fc = testId.startsWith("fc:");
+    const extra = { timerEnabled: timerOn, allowBack: backOn, ...(fc ? { engine: "flashcards" } : {}) };
+    const realTestId = fc ? testId.slice(3) : testId;
     const body =
       kind === "student"
-        ? { studentId: id, testId, ...extra }
-        : { groupId: id, testId, ...extra };
+        ? { studentId: id, testId: realTestId, ...extra }
+        : { groupId: id, testId: realTestId, ...extra };
 
     const res = await fetch("/api/send-test", {
       method: "POST",
@@ -246,7 +261,7 @@ export default function StartTab() {
     setSentCount((c) => c + 1);
   }
 
-  const active = !!testId;
+  const active = !!testId && !testId.startsWith("fc:"); // FlashCards-ს დრო/უკან არ აქვს
   const themeActive = !!selection || !!themeId; // თემა popup-იდან შეიძლება წინასწარ იყოს არჩეული
   const testStepActive = !!themeId;
   const totalSeconds = (questionCounts[testId] ?? 0) * QUESTION_TIME_SECONDS;

@@ -55,6 +55,7 @@ model Student {
   attempts   TestAttempt[]
   sentTests  SentTest[]  
   pushSubscriptions PushSubscription[]
+  drills     Drill[]
   createdAt  DateTime @default(now())
 
   @@index([groupId])
@@ -248,6 +249,7 @@ model Question {
   order   Int      @default(0)
   options Option[]
   answers AttemptAnswer[]
+  drillAnswers DrillAnswer[]
 
   @@index([testId])
 }
@@ -279,6 +281,8 @@ model SentTest {
   sentAt    DateTime @default(now())
   timerEnabled Boolean  @default(true)
   allowBack    Boolean  @default(false)
+  // როგორ კეთდება: "mcq" — ჩვეულებრივი ტესტი, "flashcards" — FlashCards (შედეგი არ ინახება)
+  engine       String   @default("mcq")
   attempts  TestAttempt[]
 
   @@index([groupId])
@@ -335,4 +339,39 @@ model SpeedSample {
   duration  Int?     // ms — სრული დრო (route/api)
 
   @@index([createdAt])
+}
+
+
+// რენდომ (გამეორება) და ქრეშ (შეცდომების გამოსწორება) ტესტები: mcq შეკითხვებიდან
+// ავტომატურად აწყობილი, მაქსიმუმ 15 შეკითხვა. მოსწავლეს თითო სახის ერთი ღია ტესტი აქვს;
+// დასრულებისთანავე შემდეგი აიწყობა.
+model Drill {
+  id              String    @id @default(cuid())
+  studentId       String
+  student         Student   @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  kind            String    // "random" | "crash"
+  questionIds     Json      // string[]
+  createdAt       DateTime  @default(now())
+  sentAt          DateTime? // მასწავლებელმა გაუგზავნა (ჯგუფების ტაბიდან)
+  completedAt     DateTime?
+  score           Int?
+  durationSeconds Int?
+  answers         DrillAnswer[]
+
+  @@index([studentId])
+}
+
+// რენდომ/ქრეშ ტესტის პასუხი — მონიშვნისთანავე ინახება და pool-ებს ცვლის
+model DrillAnswer {
+  id               String   @id @default(cuid())
+  drillId          String
+  drill            Drill    @relation(fields: [drillId], references: [id], onDelete: Cascade)
+  questionId       String
+  question         Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  selectedOptionId String?
+  correct          Boolean
+  createdAt        DateTime @default(now())
+
+  @@unique([drillId, questionId])
+  @@index([drillId])
 }

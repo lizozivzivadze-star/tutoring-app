@@ -30,6 +30,8 @@ type Row = {
   // მხოლოდ მოსწავლის არქივში: ხელახლა გაკეთებისთვის
   sentTestId?: string;
   canRetake?: boolean;
+  // რენდომ/ქრეშ ტესტი (attemptId = მისი id): რენდომი ოქროსფრად, ქრეში წითლად
+  kind?: string;
 };
 
 const PAGE = 10;
@@ -95,7 +97,11 @@ function ChronoRow({
   onRetake?: (row: Row) => void;
 }) {
   return (
-    <div className="col-span-full grid grid-cols-subgrid items-center gap-x-2 sm:gap-x-6 px-2 py-[7px] font-body text-[14px] text-ink">
+    <div
+      className={`col-span-full grid grid-cols-subgrid items-center gap-x-2 sm:gap-x-6 px-2 py-[7px] font-body text-[14px] ${
+        row.kind === "random" ? "text-[#b8860b]" : row.kind === "crash" ? "text-danger" : "text-ink"
+      }`}
+    >
       <div className="grid md:hidden">
         <span className="invisible col-start-1 row-start-1 whitespace-nowrap pl-2">{ymd(row.sentAt).slice(5)}</span>
         <HScrollText startAtEnd fadePx={8} className="col-start-1 row-start-1 w-0 min-w-full text-ink-soft">{ymd(row.sentAt)}</HScrollText>
@@ -112,7 +118,8 @@ function ChronoRow({
       >
         {row.score}/{row.total}
       </Link>
-      {retake && (
+      {retake && row.kind && <span />}
+      {retake && !row.kind && (
         <button
           type="button"
           onClick={() => onRetake?.(row)}
@@ -195,7 +202,11 @@ export default function SentTestsArchive({
       setRows(
         (data.rows ?? []).map((r: Omit<Row, "href">) => ({
           ...r,
-          href: historyBase
+          href: r.kind
+            ? studentMode
+              ? `/dashboard/student/drill/${r.attemptId}`
+              : `${base.replace("/groups/students", "")}/drill/${r.attemptId}`
+            : historyBase
             ? `${historyBase}/${r.attemptId}`
             : studentMode
             ? `/dashboard/student/results/${r.attemptId}/review`

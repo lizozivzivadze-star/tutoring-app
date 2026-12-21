@@ -9,7 +9,9 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "not authenticated" }, { status: 401 });
   }
 
-  const { groupId, studentId, testId, timerEnabled, allowBack } = await req.json();
+  const { groupId, studentId, testId, timerEnabled, allowBack, engine: rawEngine } = await req.json();
+  // FlashCards: იგივე mcq ტესტი, სხვა ფორმით (შედეგი არ ინახება)
+  const engine = rawEngine === "flashcards" ? "flashcards" : "mcq";
   const settings = {
   timerEnabled: timerEnabled !== false,
   allowBack: timerEnabled === false ? Boolean(allowBack) : false,
@@ -33,6 +35,9 @@ export async function POST(req: NextRequest) {
   if (!hasAccess) {
     return NextResponse.json({ error: "ტესტი ვერ მოიძებნა" }, { status: 404 });
   }
+  if (engine === "flashcards" && test.type !== "type1") {
+    return NextResponse.json({ error: "FlashCards მხოლოდ MCQ ტესტისთვისაა" }, { status: 400 });
+  }
   if (!test.published || !test.activated) {
     return NextResponse.json(
       { error: "გაუააქტიურებელი ტესტის გაგზავნა არ შეიძლება" },
@@ -49,13 +54,13 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "მოსწავლე ვერ მოიძებნა" }, { status: 404 });
     }
    const pending = await prisma.sentTest.findFirst({
-      where: { studentId, testId, attempts: { none: {} } },
+      where: { studentId, testId, engine, attempts: { none: {} } },
       select: { id: true },
     });
     if (pending) {
       return NextResponse.json({ error: "duplicate" }, { status: 409 });
     }
-    const sentTest = await prisma.sentTest.create({ data: { studentId, testId, ...settings } })
+    const sentTest = await prisma.sentTest.create({ data: { studentId, testId, ...settings, engine } })
     // notification მოსწავლის ტელეფონზე — პასუხის გაგზავნის შემდეგ, ფონზე
     after(() => notifyNewTest([studentId]));
     return NextResponse.json({ sentTest });
@@ -80,6 +85,7 @@ export async function POST(req: NextRequest) {
     where: {
       testId,
       studentId: { in: students.map((s) => s.id) },
+      engine,
       attempts: { none: {} },
     },
     select: { studentId: true },
@@ -92,7 +98,7 @@ export async function POST(req: NextRequest) {
 
   const sentAt = new Date();
   const result = await prisma.sentTest.createMany({
-    data: toSend.map((s) => ({ studentId: s.id, testId, sentAt, ...settings })),
+    data: toSend.map((s) => ({ studentId: s.id, testId, sentAt, ...settings, engine })),
   });
   // notification მოსწავლეების ტელეფონებზე — პასუხის გაგზავნის შემდეგ, ფონზე
   after(() => notifyNewTest(toSend.map((s) => s.id)));

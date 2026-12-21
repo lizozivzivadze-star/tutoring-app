@@ -11,6 +11,7 @@ import ConfirmDialog from "@/components/confirm-dialog";
 import LoadingBar from "@/components/loading-bar";
 import Toast from "@/components/toast";
 import UiIcon from "@/components/ui-icon";
+import RedoTable from "@/components/redo-table";
 
 import {
   DndContext,
@@ -259,6 +260,8 @@ function handleGroupDragEnd(event: DragEndEvent) {
           {groups.reduce((n, g) => n + g.students.length, 0)} მოსწავლე {groups.length} ჯგუფში
         </span>
       </p>
+      {/* რენდომ/ქრეშ ტესტები: მოსწავლეების pool-ები და გაგზავნა */}
+      <RedoTable endpoint="/api/teacher/redo" />
       {groups.length === 0 && (
         <p className="text-ink-soft text-sm text-center pb-8">
           ჯერ არცერთი ჯგუფი არ გაქვთ დამატებული.

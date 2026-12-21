@@ -49,12 +49,13 @@ export async function GET(req: NextRequest) {
       },
     }),
     prisma.sentTest.findFirst({
-      where: { studentId: { in: studentIds } },
+      where: { studentId: { in: studentIds }, engine: "mcq" },
       orderBy: { sentAt: "desc" },
       select: { testId: true },
     }),
     prisma.sentTest.findMany({
       where: {
+        engine: "mcq",
         attempts: { none: {} },
         OR: [
           { studentId: { in: studentIds } },

@@ -210,6 +210,8 @@ export default function DoneTestsPopup({
               onStart={(theme, t) => start(theme.id, t.id)}
               onRedo={(t) => setResend(t)}
               redoDisabled={(t) => !t.activated}
+              canStartFlash={(t) => t.activated}
+              onStartFlash={(theme, t) => start(theme.id, `fc:${t.id}`)}
               expanded={expanded}
               onToggle={toggle}
               flashId={flashId}

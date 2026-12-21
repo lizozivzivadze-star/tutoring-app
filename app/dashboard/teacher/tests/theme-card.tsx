@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ThemeRecord, TYPES, TYPE_LABELS } from "./types";
 import HScrollText from "@/components/h-scroll-text";
 import ThemeIcon from "@/components/theme-icon";
+import FlashCardsSection from "@/components/flashcards-section";
 
 // ტესტერის theme-card-ის ასლი, მხოლოდ სანახავად: არც თემის
 // რედაქტირება/წაშლა, არც ტესტის დამატება. ჩანს მხოლოდ გამოქვეყნებული
@@ -116,6 +117,17 @@ export default function ThemeCard({
               </div>
             );
           })}
+          <FlashCardsSection
+            themeIndex={themeIndex}
+            tests={theme.tests
+              .filter((t) => t.type === "type1")
+              .sort((a, b) => a.order - b.order)
+              .map((test, testIndex) => ({ test, testIndex }))
+              .filter(({ test }) => test.published)}
+            startHref={(test) =>
+              `/dashboard/teacher?theme=${encodeURIComponent(theme.id)}&test=${encodeURIComponent(`fc:${test.id}`)}`
+            }
+          />
         </div>
       )}
     </div>

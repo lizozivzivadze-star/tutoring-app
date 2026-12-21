@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { drillArchiveRows, withDrills } from "@/lib/drill-rows";
 import { getCurrentStudentId } from "@/lib/current-student";
 import { getSettings } from "@/lib/settings";
 
@@ -78,5 +79,5 @@ export async function GET() {
     });
   }
 
-  return NextResponse.json({ rows });
+  return NextResponse.json({ rows: withDrills(rows, await drillArchiveRows({ studentId })) });
 }

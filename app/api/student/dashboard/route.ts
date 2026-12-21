@@ -43,7 +43,11 @@ export async function GET() {
     .filter((s) => !attemptedSentTestIds.has(s.id))
     .map((s) => ({
       sentTestId: s.id,
-      title: s.test.title,
+      title: s.engine === "flashcards" ? `FlashCards: ${s.test.title}` : s.test.title,
+      href:
+        s.engine === "flashcards"
+          ? `/dashboard/student/flashcards/${s.testId}?sent=${s.id}`
+          : `/dashboard/student/take/${s.id}`,
       themeName: s.test.theme.name,
       themeId: s.test.theme.id,
       themeIconUpdatedAt: s.test.theme.iconUpdatedAt,

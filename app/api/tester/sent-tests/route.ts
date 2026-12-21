@@ -17,6 +17,7 @@ export async function GET() {
     select: {
       id: true,
       sentAt: true,
+      engine: true,
       test: { select: { title: true } },
       group: { select: { name: true } },
       student: { select: { name: true, surname: true } },
@@ -27,7 +28,7 @@ export async function GET() {
     items: rows.map((r) => ({
       id: r.id,
       sentAt: r.sentAt.toISOString(),
-      title: r.test.title,
+      title: r.engine === "flashcards" ? `FlashCards: ${r.test.title}` : r.test.title,
       target: r.student
         ? [r.student.name, r.student.surname].filter(Boolean).join(" ") || "—"
         : r.group?.name ?? "—",
