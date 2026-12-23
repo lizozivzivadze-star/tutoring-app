@@ -37,9 +37,19 @@ export default function RedoTable({ endpoint }: { endpoint: string }) {
     setTimeout(() => setSent(null), 2500);
   }
 
+  // რიცხვების ველი ყველა სტრიქონში ერთი სიგანისაა (ყველაზე გრძელი რიცხვის),
+  // რომ აიქონები ერთ სვეტში იდგეს
+  const widest = (kind: "random" | "crash") =>
+    "0".repeat(Math.max(1, ...(rows ?? []).map((r) => String(r[kind]).length)));
+
   const cell = (r: Row, kind: "random" | "crash") => (
     <span className={`flex items-center gap-1.5 tabular-nums ${kind === "random" ? "justify-center" : "justify-end"}`}>
-      {sent === `${r.studentId}:${kind}` ? <span className="text-ledger">✓</span> : r[kind]}
+      <span className="grid text-right">
+        <span aria-hidden className="invisible col-start-1 row-start-1">{widest(kind)}</span>
+        <span className="col-start-1 row-start-1">
+          {sent === `${r.studentId}:${kind}` ? <span className="text-ledger">✓</span> : r[kind]}
+        </span>
+      </span>
       <button
         type="button"
         aria-label="გაგზავნა"
@@ -59,9 +69,15 @@ export default function RedoTable({ endpoint }: { endpoint: string }) {
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
-        className="self-start text-sm font-medium text-marker hover:text-marker-hover"
+        className="self-start flex items-center gap-1.5 text-sm font-medium text-marker hover:text-marker-hover"
       >
         გამეორება და გამოსწორება
+        <span
+          aria-hidden
+          className={`arrow-glyph -my-2 text-[#9298A0] transition-transform ${open ? "rotate-180" : ""}`}
+        >
+          ▾
+        </span>
       </button>
       {error && <p className="text-sm text-danger">{error}</p>}
       {open &&
