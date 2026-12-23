@@ -1,5 +1,6 @@
 "use client";
 
+import { setReturnTheme } from "../return-theme";
 import { useEffect, useState, useCallback } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
@@ -55,6 +56,14 @@ export default function TestDetailPage() {
   useEffect(() => {
     load();
   }, [load]);
+
+  // აქედან თემების გვერდზე თუ არ ბრუნდება (სხვა ტაბზე გადავიდა), თემის დამახსოვრება უქმდება
+  useEffect(
+    () => () => {
+      if (window.location.pathname !== "/dashboard/tester/tests") setReturnTheme(null);
+    },
+    []
+  );
 
   // ახალი ტესტის Activate-ის შემდეგ აქ პირდაპირ რედაქტირების რეჟიმში ვხვდებით (?edit=1)
   useEffect(() => {
@@ -161,6 +170,24 @@ export default function TestDetailPage() {
     !!test.publishedAt &&
     new Date(test.updatedAt) > new Date(test.publishedAt);
 
+  // „← უკან" ერთნაირია ზემოთაც და გვერდის ბოლოშიც: რედაქტირებიდან — ტესტის ნახვაზე,
+  // ნახვიდან — თემების გვერდზე
+  const back = editing ? (
+    <button
+      onClick={() => setEditing(false)}
+      className="text-sm text-marker font-medium"
+    >
+      ← უკან
+    </button>
+  ) : (
+    <Link
+      href="/dashboard/tester/tests"
+      className="text-sm text-marker font-medium"
+    >
+      ← უკან
+    </Link>
+  );
+
 return (
   <div>
     {editing && (
@@ -169,21 +196,7 @@ return (
       </p>
     )}
     <div className="flex items-center justify-between mb-3">
-        {editing ? (
-          <button
-            onClick={() => setEditing(false)}
-            className="text-sm text-marker font-medium"
-          >
-            ← უკან
-          </button>
-        ) : (
-          <Link
-            href="/dashboard/tester/tests"
-            className="text-sm text-marker font-medium"
-          >
-            ← უკან
-          </Link>
-        )}
+        {back}
         {!editing && (
           <div className="flex items-center gap-3">
             <button
@@ -278,6 +291,8 @@ return (
           </div>
         </div>
       )}
+
+      <div className="mt-3 py-2">{back}</div>
 
       {deleteError && (
         <p className="text-sm text-danger mt-3">{deleteError}</p>

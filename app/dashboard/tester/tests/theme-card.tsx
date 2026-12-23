@@ -67,6 +67,7 @@ function SortableTestRow({
     >
       <Link
         href={`/dashboard/tester/tests/${test.id}`}
+        onClick={() => setReturnTheme(themeId)}
         className={`block flex-1 min-w-0 ${
           dimmed
             ? "text-ink-soft/50 hover:text-ink-soft"
