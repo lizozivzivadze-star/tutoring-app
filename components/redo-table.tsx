@@ -1,11 +1,57 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import HScrollText from "@/components/h-scroll-text";
 
 // ჯგუფების ტაბი: „გამეორება და გამოსწორება" — დაჭერით ჩამოიშლება ცხრილი: თითო მოსწავლის
 // გასამეორებელი (რენდომ pool) და გამოსასწორებელი (ქრეშ pool) შეკითხვები და გაგზავნის ღილაკი.
 type Row = { groupName: string; studentId: string; studentName: string; random: number; crash: number };
+
+// სათაურის ბოლოში ნაცრისფერი სამკუთხედი. ზომა ზუსტად ისეთია, როგორიც ამ მოწყობილობაზე
+// პირველი გვერდის ▾ სიმბოლოს აქვს (.arrow-glyph, 2.25rem), ზედა კიდე კი „ბ"-ს ზედა კიდეს უტოლდება.
+// სიმბოლო სხვადასხვა ტელეფონზე სხვადასხვა ზომის/სიმაღლისაა, ამიტომ ვზომავთ და SVG-ით ვხატავთ.
+function TitleTriangle({ open }: { open: boolean }) {
+  const ref = useRef<SVGSVGElement>(null);
+  const [box, setBox] = useState({ w: 16, h: 15, letterTop: 12.2 });
+
+  useLayoutEffect(() => {
+    let alive = true;
+    function measure() {
+      const ctx = document.createElement("canvas").getContext("2d");
+      const parent = ref.current?.parentElement;
+      if (!alive || !ctx || !parent) return;
+      const st = getComputedStyle(parent);
+      const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+      ctx.font = `${st.fontWeight} ${2.25 * rem}px ${st.fontFamily}`;
+      const g = ctx.measureText("▾");
+      ctx.font = `${st.fontWeight} ${st.fontSize} ${st.fontFamily}`;
+      const letterTop = ctx.measureText("ბ").actualBoundingBoxAscent;
+      const w = g.actualBoundingBoxLeft + g.actualBoundingBoxRight;
+      const h = g.actualBoundingBoxAscent + g.actualBoundingBoxDescent;
+      if (w > 0 && h > 0 && letterTop > 0) setBox({ w, h, letterTop });
+    }
+    measure();
+    document.fonts?.ready.then(measure).catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  return (
+    <svg
+      ref={ref}
+      width={box.w}
+      height={box.h}
+      viewBox="0 0 10 10"
+      preserveAspectRatio="none"
+      aria-hidden
+      style={{ top: box.h - box.letterTop }}
+      className={`relative shrink-0 transition-transform ${open ? "rotate-180" : ""}`}
+    >
+      <path d="M0 0h10L5 10z" fill="#9298A0" />
+    </svg>
+  );
+}
 
 export default function RedoTable({ endpoint }: { endpoint: string }) {
   const [open, setOpen] = useState(false);
@@ -72,16 +118,7 @@ export default function RedoTable({ endpoint }: { endpoint: string }) {
         className="self-start flex items-baseline gap-1.5 text-sm font-medium text-marker hover:text-marker-hover"
       >
         გამეორება და გამოსწორება
-        {/* სამკუთხედის ზედა კიდე „ბ"-ს ზედა კიდეს უტოლდება (SVG — რომ ყველა ტელეფონზე ერთნაირად დაჯდეს) */}
-        <svg
-          width="10"
-          height="9"
-          viewBox="0 0 10 9"
-          aria-hidden
-          className={`relative -top-[3.2px] shrink-0 transition-transform ${open ? "rotate-180" : ""}`}
-        >
-          <path d="M0 0h10L5 9z" fill="#9298A0" />
-        </svg>
+        <TitleTriangle open={open} />
       </button>
       {error && <p className="text-sm text-danger">{error}</p>}
       {open &&
