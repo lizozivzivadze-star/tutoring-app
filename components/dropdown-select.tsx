@@ -76,7 +76,7 @@ export default function DropdownSelect({
   // true: ჯგუფი/მოსწავლე ფერად ბლოკებად (52px / 46px, როგორც „ჯგუფების" სექციაში)
   groupStyle?: boolean;
   // თუ მითითებულია: ჩამოშლისას ზემოთ იწერება საძიებო სიტყვა (ეს ტექსტი — მინიშნებაა ველში)
-  // და ნაპოვნი ვარიანტები სიის ზედა ნახევარს ზემოდან ედება
+  // და სია აკრეფისას მცირდება — რჩება მხოლოდ ის, რაც ამ სიტყვას შეიცავს
   searchPlaceholder?: string;
 }) {
   const [open, setOpen] = useState(defaultOpen);
@@ -108,10 +108,8 @@ export default function DropdownSelect({
   const searchRef = useRef<HTMLInputElement>(null);
   const searching = open && !!searchPlaceholder;
   const norm = (s: string) => s.toLowerCase().replace(/\s+/g, " ").trim();
-  const matches =
-    searching && norm(query)
-      ? options.filter((o) => !o.disabled && norm(o.label).includes(norm(query)))
-      : [];
+  const filtering = searching && norm(query) !== "";
+  const matches = filtering ? options.filter((o) => norm(o.label).includes(norm(query))) : options;
 
   useEffect(() => {
     if (!open) setQuery("");
@@ -161,7 +159,7 @@ export default function DropdownSelect({
               if (e.key === "Escape") close();
               if (e.key === "Enter") {
                 e.preventDefault(); // ფორმა არ გაიგზავნოს
-                if (query.trim() && matches.length === 1) pick(matches[0].value);
+                if (filtering && matches.length === 1 && !matches[0].disabled) pick(matches[0].value);
               }
             }}
             placeholder={searchPlaceholder}
@@ -207,9 +205,13 @@ export default function DropdownSelect({
 
       {open && (
 <div className={`absolute z-40 mt-1 w-full bg-white border ${borderClassName} rounded-sm shadow-lg overflow-hidden`}>
-  <VScrollBox drag={false} showScrollbar className={compactList ? "max-h-[var(--list-max)]" : "max-h-64"}>
+  {/* key: აკრეფისას სია თავიდან იწყება */}
+  <VScrollBox key={query} drag={false} showScrollbar className={compactList ? "max-h-[var(--list-max)]" : "max-h-64"}>
     <ul ref={listRef}>
-          {placeholderInList && (
+          {filtering && matches.length === 0 && (
+        <li className="px-3 py-2.5 font-body text-sm text-ink-soft italic select-none">ვერ მოიძებნა</li>
+      )}
+          {placeholderInList && !filtering && (
         <li
           aria-disabled="true"
           className={`${centered ? "text-center" : "text-left"} px-3 py-2.5 font-body text-sm text-ink-soft italic cursor-default select-none`}
@@ -217,7 +219,7 @@ export default function DropdownSelect({
           {placeholder}
         </li>
       )}
-{options.map((o) =>
+{matches.map((o) =>
   o.disabled ? (
     <li
       key={o.value}
@@ -254,36 +256,6 @@ className={
 )}
             </ul>
   </VScrollBox>
-  {searching && norm(query) && (
-    // ნაპოვნი ვარიანტები: სიას ზემოდან ედება, მაქსიმუმ მის 50%-ზე
-    <div className="absolute inset-x-0 top-0 z-10 bg-white border-b-2 border-marker shadow-lg">
-      <VScrollBox
-        key={query}
-        drag={false}
-        showScrollbar
-        className={compactList ? "max-h-[calc(var(--list-max)*0.5)]" : "max-h-32"}
-      >
-        <ul>
-          {matches.length === 0 && (
-            <li className="px-3 py-2.5 font-body text-sm text-ink-soft italic">ვერ მოიძებნა</li>
-          )}
-          {matches.map((o) => (
-            <li key={o.value}>
-              <button
-                type="button"
-                onClick={() => pick(o.value)}
-                className={`w-full text-left px-3 py-2.5 font-body text-sm hover:bg-paper ${
-                  o.value === value ? "bg-paper text-marker" : "text-ink"
-                }`}
-              >
-                <OptionLabel label={o.label} dot={o.dot} />
-              </button>
-            </li>
-          ))}
-        </ul>
-      </VScrollBox>
-    </div>
-  )}
 </div>
       )}
 
