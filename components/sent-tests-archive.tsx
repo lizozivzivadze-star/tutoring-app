@@ -45,22 +45,18 @@ function ymd(iso: string) {
 }
 
 // ქრონოლოგიური ცხრილი: თარიღი | ჯგუფი | მოსწავლე | ტესტი | დრო | შედეგი
-// მობილური: თარიღი, დრო და შედეგი თავიანთი მნიშვნელობის სიგანისაა (max-content),
-// დარჩენილ სივრცეს ჯგუფი, მოსწავლე და ტესტი თანაბრად იყოფს.
-// დესკტოპი (md+): ჯგუფი და მოსწავლე თავიანთი ტექსტის სიგანისაა, ტესტი იღებს დანარჩენს.
+// ყოველი სვეტი თავისი ტექსტის სიგანისაა და მათ შორის ერთნაირი მანძილია (justify-between).
+// თუ ყველაფერი არ ეტევა, ვიწროვდება მხოლოდ ჯგუფი, მოსწავლე და ტესტი (ტექსტი თითით იწევა).
+// გასწორება: პირველი სვეტი მარცხნივ, შუები ცენტრში, ბოლო მარჯვნივ.
+const NAME_COL = "minmax(0,max-content)";
 const chronoCols = (studentMode: boolean, retake = studentMode) =>
   studentMode
-    ? `max-content minmax(0,1fr) minmax(0,1fr) max-content max-content${retake ? " max-content" : ""}`
-    : "max-content minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) max-content max-content max-content";
+    ? `max-content ${NAME_COL} ${NAME_COL} max-content max-content${retake ? " max-content" : ""}`
+    : `max-content ${NAME_COL} ${NAME_COL} ${NAME_COL} max-content max-content max-content`;
 
-const chronoColsDesktop = (studentMode: boolean, retake = studentMode) =>
-  studentMode
-    ? `max-content minmax(0,150fr) minmax(0,366fr) minmax(max-content,42fr) minmax(max-content,42fr)${retake ? " max-content" : ""}`
-    : "max-content minmax(0,150fr) minmax(0,150fr) minmax(0,216fr) minmax(max-content,42fr) max-content minmax(max-content,42fr)";
-    
 function ChronoHeader({ studentMode, retake = studentMode }: { studentMode: boolean; retake?: boolean }) {
   return (
-    <div className="col-span-full grid grid-cols-subgrid items-center gap-x-2 sm:gap-x-6 border border-transparent px-2 font-body text-ink-soft">
+    <div className="col-span-full grid grid-cols-subgrid items-center md:px-2 font-body text-ink-soft">
       <span className="text-left">🗓️</span>
       <span className="min-w-0 text-center">👥</span>
       {!studentMode && (
@@ -73,7 +69,7 @@ function ChronoHeader({ studentMode, retake = studentMode }: { studentMode: bool
           <UiIcon name="refresh" />
         </div>
       )}
-      <div className="flex justify-end">
+      <div className={`flex ${retake ? "justify-center" : "justify-end"}`}>
         <UiIcon name="results" />
       </div>
       {retake && (
@@ -98,23 +94,19 @@ function ChronoRow({
 }) {
   return (
     <div
-      className={`col-span-full grid grid-cols-subgrid items-center gap-x-2 sm:gap-x-6 px-2 py-[7px] font-body text-[14px] ${
+      className={`col-span-full grid grid-cols-subgrid items-center md:px-2 py-[7px] font-body text-[14px] ${
         row.kind === "random" ? "text-[#b8860b]" : row.kind === "crash" ? "text-danger" : "text-ink"
       }`}
     >
-      <div className="grid md:hidden">
-        <span className="invisible col-start-1 row-start-1 whitespace-nowrap pl-2">{ymd(row.sentAt).slice(5)}</span>
-        <HScrollText startAtEnd fadePx={8} className="col-start-1 row-start-1 w-0 min-w-full text-ink-soft">{ymd(row.sentAt)}</HScrollText>
-      </div>
-      <span className="hidden md:inline whitespace-nowrap text-ink-soft">{ymd(row.sentAt)}</span>
+      <span className="whitespace-nowrap text-ink-soft">{ymd(row.sentAt)}</span>
       <HScrollText className="min-w-0 text-center">{row.groupName}</HScrollText>
-      {!studentMode && <HScrollText className="min-w-0 sm:text-center">{row.studentName}</HScrollText>}
-      <HScrollText className="min-w-0 sm:text-center">{row.testTitle}</HScrollText>
-      <span className="whitespace-nowrap sm:text-center">{formatMinSec(row.durationSeconds)}</span>
+      {!studentMode && <HScrollText className="min-w-0 text-center">{row.studentName}</HScrollText>}
+      <HScrollText className="min-w-0 text-center">{row.testTitle}</HScrollText>
+      <span className="whitespace-nowrap text-center">{formatMinSec(row.durationSeconds)}</span>
       {!studentMode && <span className="text-center">{row.attempts ?? 1}</span>}
       <Link
         href={row.href}
-        className="whitespace-nowrap text-marker underline underline-offset-2 text-right"
+        className={`whitespace-nowrap text-marker underline underline-offset-2 ${retake ? "text-center" : "text-right"}`}
       >
         {row.score}/{row.total}
       </Link>
@@ -345,13 +337,8 @@ export default function SentTestsArchive({
 
       {list.length > 0 && (
           <div
-            className="grid w-full gap-y-[3px] [grid-template-columns:var(--cols)] sm:[grid-template-columns:var(--cols-md)]"
-            style={
-              {
-                "--cols": chronoCols(layoutStudent, studentMode),
-                "--cols-md": chronoColsDesktop(layoutStudent, studentMode),
-              } as React.CSSProperties
-            }
+            className="grid w-full justify-between gap-y-[3px] gap-x-2 sm:gap-x-6"
+            style={{ gridTemplateColumns: chronoCols(layoutStudent, studentMode) }}
           >
             <ChronoHeader studentMode={layoutStudent} retake={studentMode} />
             {list.slice(0, visible).map((item) => (
