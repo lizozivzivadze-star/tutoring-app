@@ -7,28 +7,59 @@ import HScrollText from "@/components/h-scroll-text";
 // გასამეორებელი (რენდომ pool) და გამოსასწორებელი (ქრეშ pool) შეკითხვები და გაგზავნის ღილაკი.
 type Row = { groupName: string; studentId: string; studentName: string; random: number; crash: number };
 
-// სათაურის ბოლოში ნაცრისფერი სამკუთხედი. ზომა ზუსტად ისეთია, როგორიც ამ მოწყობილობაზე
-// პირველი გვერდის ▾ სიმბოლოს აქვს (.arrow-glyph, 2.25rem), ზედა კიდე კი „ბ"-ს ზედა კიდეს უტოლდება.
-// სიმბოლო სხვადასხვა ტელეფონზე სხვადასხვა ზომის/სიმაღლისაა, ამიტომ ვზომავთ და SVG-ით ვხატავთ.
+// სათაურის ბოლოში ნაცრისფერი სამკუთხედი: ზუსტად ის სიმბოლო და ზომა (.arrow-glyph), რაც პირველი
+// გვერდის ჩამოსაშლელებს აქვს. სიმბოლო სხვადასხვა მოწყობილობაზე სხვადასხვა სიმაღლეზე ზის, ამიტომ
+// ნახატის კიდეებს პიქსელებით ვზომავთ და მხოლოდ სიმაღლეზე ვწევთ: ზედა კიდე = „ბ"-ს ზედა კიდე.
 function TitleTriangle({ open }: { open: boolean }) {
-  const ref = useRef<SVGSVGElement>(null);
-  const [box, setBox] = useState({ w: 16, h: 15, letterTop: 12.2 });
+  const ref = useRef<HTMLSpanElement>(null);
+  const baseRef = useRef<HTMLSpanElement>(null);
+  const [pos, setPos] = useState<{ top: number; originY: number } | null>(null);
 
   useLayoutEffect(() => {
     let alive = true;
+
+    // ნახატის ზედა და ქვედა კიდე საბაზო ხაზიდან (px, ზემოთ დადებითი)
+    function ink(el: Element, ch: string) {
+      const st = getComputedStyle(el);
+      const size = parseFloat(st.fontSize);
+      const k = 4; // სიზუსტე: 1/4 px
+      const canvas = document.createElement("canvas");
+      canvas.width = canvas.height = Math.ceil(size * 2.5 * k);
+      canvas.style.display = "none";
+      el.appendChild(canvas); // იგივე ენა/ფონტი, რაც გვერდზე
+      const ctx = canvas.getContext("2d", { willReadFrequently: true });
+      let result: { top: number; bottom: number } | null = null;
+      if (ctx) {
+        const base = Math.round(size * 1.5 * k);
+        ctx.font = `${st.fontWeight} ${size * k}px ${st.fontFamily}`;
+        ctx.fillText(ch, size * 0.5 * k, base);
+        const { data, width, height } = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        let first = -1;
+        let last = -1;
+        for (let y = 0; y < height; y++) {
+          for (let x = 0; x < width; x++) {
+            if (data[(y * width + x) * 4 + 3] > 127) {
+              if (first < 0) first = y;
+              last = y;
+              break;
+            }
+          }
+        }
+        if (first >= 0) result = { top: (base - first) / k, bottom: (base - last - 1) / k };
+      }
+      canvas.remove();
+      return result;
+    }
+
     function measure() {
-      const ctx = document.createElement("canvas").getContext("2d");
-      const parent = ref.current?.parentElement;
-      if (!alive || !ctx || !parent) return;
-      const st = getComputedStyle(parent);
-      const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
-      ctx.font = `${st.fontWeight} ${2.25 * rem}px ${st.fontFamily}`;
-      const g = ctx.measureText("▾");
-      ctx.font = `${st.fontWeight} ${st.fontSize} ${st.fontFamily}`;
-      const letterTop = ctx.measureText("ბ").actualBoundingBoxAscent;
-      const w = g.actualBoundingBoxLeft + g.actualBoundingBoxRight;
-      const h = g.actualBoundingBoxAscent + g.actualBoundingBoxDescent;
-      if (w > 0 && h > 0 && letterTop > 0) setBox({ w, h, letterTop });
+      const el = ref.current;
+      const base = baseRef.current;
+      if (!alive || !el || !base || !el.parentElement) return;
+      const tri = ink(el, "▾");
+      const letter = ink(el.parentElement, "ბ");
+      if (!tri || !letter) return;
+      const baseline = base.offsetTop + base.offsetHeight;
+      setPos({ top: tri.top - letter.top, originY: baseline - (tri.top + tri.bottom) / 2 });
     }
     measure();
     document.fonts?.ready.then(measure).catch(() => {});
@@ -38,18 +69,16 @@ function TitleTriangle({ open }: { open: boolean }) {
   }, []);
 
   return (
-    <svg
+    <span
       ref={ref}
-      width={box.w}
-      height={box.h}
-      viewBox="0 0 10 10"
-      preserveAspectRatio="none"
       aria-hidden
-      style={{ top: box.h - box.letterTop }}
-      className={`relative shrink-0 transition-transform ${open ? "rotate-180" : ""}`}
+      style={pos ? { top: pos.top, transformOrigin: `50% ${pos.originY}px` } : undefined}
+      className={`arrow-glyph font-normal relative -my-2 shrink-0 text-[#9298A0] transition-transform ${
+        open ? "rotate-180" : ""
+      }`}
     >
-      <path d="M0 0h10L5 10z" fill="#9298A0" />
-    </svg>
+      ▾<span ref={baseRef} className="inline-block w-0 h-0" />
+    </span>
   );
 }
 
