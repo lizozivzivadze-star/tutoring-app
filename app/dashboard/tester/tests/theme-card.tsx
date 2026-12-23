@@ -9,6 +9,7 @@ import HScrollText from "@/components/h-scroll-text";
 import UiIcon from "@/components/ui-icon";
 import DragHandleIcon from "@/components/drag-handle-icon";
 import ThemeIcon from "@/components/theme-icon";
+import { setReturnTheme } from "./return-theme";
 import FlashCardsSection from "@/components/flashcards-section";
 import AddThemeModal from "./add-theme-modal";
 import {
@@ -198,6 +199,7 @@ export default function ThemeCard({
   return (
 <div
   ref={setNodeRef}
+  data-theme-card={theme.id}
   style={{
     transform: CSS.Transform.toString(transform),
     transition,
@@ -264,6 +266,7 @@ export default function ThemeCard({
                 {templateReady ? (
                   <Link
                     href={`/dashboard/tester/tests/new?themeId=${theme.id}&type=${type}`}
+                    onClick={() => setReturnTheme(theme.id)}
                     className="icon-btn text-marker"
                   >
                     <UiIcon name="plus" />

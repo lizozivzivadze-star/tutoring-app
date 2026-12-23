@@ -2,9 +2,11 @@
 
 import dynamic from "next/dynamic";
 import { usePreload } from "@/lib/preload";
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useLayoutEffect, useState, useCallback } from "react";
+import { usePathname } from "next/navigation";
 import { ThemeRecord } from "./types";
 import ThemeCard from "./theme-card";
+import { pinThemeToTop, setReturnTheme, takeReturnTheme } from "./return-theme";
 const AddThemeModal = dynamic(() => import("./add-theme-modal"));
 const TestUsageDialog = dynamic(() => import("./test-usage-dialog"));
 import LoadingBar from "@/components/loading-bar";
@@ -103,6 +105,21 @@ export default function ThemesAndTestsTab() {
       .catch(() => {});
   }, [load]);
 
+  // ტესტის დამატებიდან დაბრუნება: ის თემა, რომლის „+"-საც დააჭირეს — ჩაკეცილი, ეკრანის თავში
+  const pathname = usePathname();
+  const loaded = themes !== null;
+  useLayoutEffect(() => {
+    if (!loaded || pathname !== "/dashboard/tester/tests") return;
+    const id = takeReturnTheme();
+    if (!id) return;
+    setExpandedIds((prev) => {
+      const next = new Set(prev);
+      next.delete(id);
+      return next;
+    });
+    pinThemeToTop(id);
+  }, [pathname, loaded]);
+
   function toggleExpand(id: string) {
     setExpandedIds((prev) => {
       const next = new Set(prev);
@@ -141,6 +158,7 @@ export default function ThemesAndTestsTab() {
         <span className="font-body font-medium text-ink-soft text-[17.5px]">{counter}</span>
           <Link
             href="/dashboard/tester/tests/new"
+            onClick={() => setReturnTheme(null)}
             className="self-end text-base text-marker font-medium hover:text-marker-hover"
           >
             <UiIcon name="plus" /> ტესტი

@@ -1,5 +1,6 @@
 "use client";
 
+import { setReturnTheme } from "../return-theme";
 import { useState, useEffect } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
@@ -42,6 +43,14 @@ export default function NewTestContent() {
   // premature empty default before the fetch resolves.
   const [defaultInstruction, setDefaultInstruction] = useState<string | null>(
     null
+  );
+
+  // აქედან თემების გვერდზე თუ არ ბრუნდება (სხვა ტაბზე გადავიდა), თემის დამახსოვრება უქმდება
+  useEffect(
+    () => () => {
+      if (window.location.pathname !== "/dashboard/tester/tests") setReturnTheme(null);
+    },
+    []
   );
 
   useEffect(() => {
