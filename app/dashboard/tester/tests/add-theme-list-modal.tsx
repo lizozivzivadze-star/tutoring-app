@@ -72,9 +72,6 @@ export default function AddThemeListModal({
   return (
     <Modal title="თემების სიის დამატება" onClose={onClose}>
       <div className="flex flex-col gap-4">
-        <p className="text-sm text-ink-soft">
-          .txt ფაილი, თითო სტრიქონზე თითო თემა
-        </p>
         <input
           ref={fileRef}
           type="file"
