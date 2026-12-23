@@ -80,7 +80,7 @@ export default function TestForm({
   const [error, setError] = useState("");
   const [activated, setActivated] = useState(initialActivated);
   const [saving, setSaving] = useState<"save" | "publish" | "unpublish" | "activate" | "deactivate" | null>(null);
-  const [savedNotice, setSavedNotice] = useState(false);
+  const [savedNotice, setSavedNotice] = useState(""); // ბოლო მოქმედების შედეგი
     const fileRef = useRef<HTMLInputElement>(null);
   const [file, setFile] = useState<File | null>(null);
   const [importErrors, setImportErrors] = useState<string[]>([]);
@@ -178,9 +178,14 @@ export default function TestForm({
       setPublished(nextPublished);
       if (action === "activate") setActivated(true);
       if (action === "deactivate" || action === "unpublish") setActivated(false);
-      if (action === "save") {
-        setSavedNotice(true);
-      }
+      // ტექსტი ბოლო დაჭერილ ღილაკს მიჰყვება; გამორთვისას ერთი საფეხურით უკან ბრუნდება
+      setSavedNotice(
+        action === "activate"
+          ? "შენახულია, გამოქვეყნებულია, აქტიურია"
+          : action === "publish" || (action === "deactivate" && nextPublished)
+          ? "შენახულია და გამოქვეყნებულია"
+          : "შენახულია"
+      );
     }
     setSaving(null);
   }
@@ -338,8 +343,9 @@ export default function TestForm({
       </div>
 
       {error && <p className="text-sm text-danger text-center">{error}</p>}
-      {!error && savedNotice && (
-        <p className="text-sm text-ledger text-center">შენახულია</p>
+      {/* შენახვის მერე ტესტში რამე თუ შეიცვალა, ტექსტი ქრება */}
+      {!error && savedNotice && savedSnap === current && (
+        <p className="text-sm text-ledger text-center">{savedNotice}</p>
       )}
 
       <div className="grid grid-cols-3 gap-3 border-t border-paper-line pt-4">
