@@ -324,6 +324,7 @@ export default function TesterStartTab() {
           placeholder="აირჩიეთ თემა"
                     placeholderInList
           compactList
+          searchPlaceholder="ან ჩაწერე დასახელება აქ ..."
           options={themeOptions}
         />
 
