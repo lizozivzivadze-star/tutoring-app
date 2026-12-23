@@ -8,6 +8,7 @@ import { ThemeRecord } from "./types";
 import ThemeCard from "./theme-card";
 import { pinThemeToTop, setReturnTheme, takeReturnTheme } from "./return-theme";
 const AddThemeModal = dynamic(() => import("./add-theme-modal"));
+const AddThemeListModal = dynamic(() => import("./add-theme-list-modal"));
 const TestUsageDialog = dynamic(() => import("./test-usage-dialog"));
 import LoadingBar from "@/components/loading-bar";
 import Link from "next/link";
@@ -36,6 +37,7 @@ export default function ThemesAndTestsTab() {
   >(undefined);
 
   const [addThemeOpen, setAddThemeOpen] = useState(false);
+  const [addListOpen, setAddListOpen] = useState(false); // „+ სია": თემების სია ფაილიდან
   // „ტესტები #": რამდენჯერ გაკეთდა თითოეული ტესტი + გახსნილი ანგარიში
   const [usageCounts, setUsageCounts] = useState<Record<string, number> | null>(null);
   const [usageTestId, setUsageTestId] = useState<string | null>(null);
@@ -205,11 +207,28 @@ export default function ThemesAndTestsTab() {
       >
         <UiIcon name="plus" /> თემა
       </button>
+      <button
+        onClick={() => setAddListOpen(true)}
+        className="mt-2 text-base text-marker font-medium text-left hover:text-marker-hover"
+      >
+        <UiIcon name="plus" /> სია
+      </button>
 
       {usageTestId && (
         <TestUsageDialog
           testId={usageTestId}
           onClose={() => setUsageTestId(null)}
+        />
+      )}
+
+      {addListOpen && (
+        <AddThemeListModal
+          startNumber={themes.length + 1}
+          onClose={() => setAddListOpen(false)}
+          onCreated={() => {
+            setAddListOpen(false);
+            load();
+          }}
         />
       )}
 
