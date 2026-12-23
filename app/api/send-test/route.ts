@@ -2,6 +2,7 @@ import { NextRequest, NextResponse, after } from "next/server";
 import { notifyNewTest } from "@/lib/push";
 import { prisma } from "@/lib/prisma";
 import { getCurrentTeacherId } from "@/lib/current-teacher";
+import { SEND_LIMIT_ERROR, sendLimitReached } from "@/lib/done-tests";
 
 export async function POST(req: NextRequest) {
   const teacherId = await getCurrentTeacherId();
@@ -60,6 +61,9 @@ export async function POST(req: NextRequest) {
     if (pending) {
       return NextResponse.json({ error: "duplicate" }, { status: 409 });
     }
+    if (engine === "mcq" && (await sendLimitReached(testId, [studentId])).has(studentId)) {
+      return NextResponse.json({ error: SEND_LIMIT_ERROR }, { status: 403 });
+    }
     const sentTest = await prisma.sentTest.create({ data: { studentId, testId, ...settings, engine } })
     // notification მოსწავლის ტელეფონზე — პასუხის გაგზავნის შემდეგ, ფონზე
     after(() => notifyNewTest([studentId]));
@@ -91,8 +95,14 @@ export async function POST(req: NextRequest) {
     select: { studentId: true },
   });
   const pendingIds = new Set(pending.map((p) => p.studentId));
-  const toSend = students.filter((s) => !pendingIds.has(s.id));
+  // ვისაც უკვე ორჯერ აქვს გაგზავნილი, აღარ ეგზავნება (FlashCards-ს ლიმიტი არ აქვს)
+  const limited =
+    engine === "mcq" ? await sendLimitReached(testId, students.map((s) => s.id)) : new Set<string>();
+  const toSend = students.filter((s) => !pendingIds.has(s.id) && !limited.has(s.id));
   if (toSend.length === 0) {
+    if (pendingIds.size === 0) {
+      return NextResponse.json({ error: SEND_LIMIT_ERROR }, { status: 403 });
+    }
     return NextResponse.json({ error: "duplicate" }, { status: 409 });
   }
 

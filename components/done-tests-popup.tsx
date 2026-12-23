@@ -19,6 +19,7 @@ type Data = {
   stats: Record<string, DTStat>;
   groupSize: number;
   lastTestId: string | null;
+  resendLockedIds?: string[]; // უკვე ორჯერ გაგზავნილი — 🔄 ჩაკეტილია
   sentIds?: string[]; // გაგზავნილი, ჯერ გაუკეთებელი ტესტები
 };
 
@@ -205,11 +206,11 @@ export default function DoneTestsPopup({
               isVisible={(t) => t.published}
               isSent={(t) => !!data.sentIds?.includes(t.id)}
               attemptsLabel={(st) => (kind === "group" ? `${st.done}/${data.groupSize}` : String(st.attempts))}
-              attemptsWidth={kind === "group" ? "w-11" : "w-6"}
               canStart={(t) => t.activated}
               onStart={(theme, t) => start(theme.id, t.id)}
               onRedo={(t) => setResend(t)}
-              redoDisabled={(t) => !t.activated}
+              redoDisabled={(t) => !t.activated || !!data.resendLockedIds?.includes(t.id)}
+              redoLocked={(t) => !!data.resendLockedIds?.includes(t.id)}
               canStartFlash={(t) => t.activated}
               onStartFlash={(theme, t) => start(theme.id, `fc:${t.id}`)}
               expanded={expanded}

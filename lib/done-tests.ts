@@ -76,3 +76,49 @@ export async function currentVersionResolver(testIds: string[]) {
     return cur;
   };
 }
+
+// მასწავლებელი/ტესტერი ერთ ტესტს ერთ მოსწავლეს მაქსიმუმ 2-ჯერ უგზავნის
+export const MAX_SENDS = 2;
+export const SEND_LIMIT_ERROR = "ეს ტესტი უკვე ორჯერ არის გაგზავნილი, მეტჯერ ვეღარ გაიგზავნება.";
+
+// მოსწავლე ერთ ტესტს ხელახლა მაქსიმუმ 1-ხელ აკეთებს (ადმინის „წესებით" შეიძლება 0-იც)
+export function retakeLimit(setting: number | null) {
+  return Math.min(setting ?? 1, 1);
+}
+
+// ტესტის ყველა ვერსია (ძველიც და ახალიც), ამ ტესტის ჩათვლით
+export async function allVersionIds(testId: string) {
+  const current = (await currentVersionResolver([testId]))(testId);
+  const ids = new Set([current, testId]);
+  let layer = Array.from(ids);
+  while (layer.length > 0) {
+    const older = await prisma.test.findMany({
+      where: { replacedById: { in: layer } },
+      select: { id: true },
+    });
+    layer = older.map((t) => t.id).filter((id) => !ids.has(id));
+    layer.forEach((id) => ids.add(id));
+  }
+  return Array.from(ids);
+}
+
+// ვის აქვს ეს ტესტი უკვე MAX_SENDS-ჯერ გაგზავნილი (ყველა ვერსია ერთად ითვლება)
+export async function sendLimitReached(testId: string, studentIds: string[]) {
+  const sends = await prisma.sentTest.findMany({
+    where: {
+      testId: { in: await allVersionIds(testId) },
+      engine: "mcq",
+      OR: [
+        { studentId: { in: studentIds } },
+        { group: { students: { some: { id: { in: studentIds } } } } },
+      ],
+    },
+    select: { studentId: true, group: { select: { students: { select: { id: true } } } } },
+  });
+  const count = new Map<string, number>();
+  for (const s of sends) {
+    const ids = s.studentId ? [s.studentId] : s.group?.students.map((x) => x.id) ?? [];
+    ids.forEach((id) => count.set(id, (count.get(id) ?? 0) + 1));
+  }
+  return new Set(studentIds.filter((id) => (count.get(id) ?? 0) >= MAX_SENDS));
+}

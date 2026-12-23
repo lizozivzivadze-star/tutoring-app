@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { resolveTarget } from "@/lib/done-tests";
+import { MAX_SENDS, resolveTarget } from "@/lib/done-tests";
 
 // „გაკეთებული ტესტები" popup (ჯგუფების ტაბი, tests-done აიქონი).
 // ?studentId=... ან ?groupId=...  — მასწავლებელი ან ტესტერი.
@@ -8,13 +8,14 @@ import { resolveTarget } from "@/lib/done-tests";
 //   მოსწავლე: გაკეთებულია თუ არა, მცდელობების რაოდენობა, ბოლო შედეგი
 //   ჯგუფი:    რამდენმა გააკეთა ჯგუფიდან, ბოლო შედეგების საშუალო
 // sentIds: გაგზავნილი, ჯერ გაუკეთებელი ტესტები (როგორც „გაგზავნილი ტესტების" სიაში) — „გაგზავნილია".
+// resendLockedIds: ყველა მოსწავლეს უკვე ორჯერ აქვს გაგზავნილი — 🔄 ჩაკეტილია.
 // ტესტის ძველი ვერსიების (replacedById) მცდელობები ახალ ვერსიას ეთვლება.
 export async function GET(req: NextRequest) {
   const target = await resolveTarget(req.nextUrl.searchParams);
   if (!target.ok) return target.response;
   const { testerId, teacherId, studentIds } = target;
 
-  const [themes, attempts, lastSent, pending] = await Promise.all([
+  const [themes, attempts, lastSent, pending, sends] = await Promise.all([
     prisma.theme.findMany({
       where: testerId
         ? { testerId }
@@ -64,6 +65,20 @@ export async function GET(req: NextRequest) {
       },
       select: { testId: true },
     }),
+    prisma.sentTest.findMany({
+      where: {
+        engine: "mcq",
+        OR: [
+          { studentId: { in: studentIds } },
+          { group: { students: { some: { id: { in: studentIds } } } } },
+        ],
+      },
+      select: {
+        testId: true,
+        studentId: true,
+        group: { select: { students: { select: { id: true } } } },
+      },
+    }),
   ]);
 
   // ძველი ვერსია -> მიმდინარე ვერსია (replacedById ჯაჭვით)
@@ -73,6 +88,7 @@ export async function GET(req: NextRequest) {
       ...attempts.map((a) => a.sentTest.testId),
       ...(lastSent ? [lastSent.testId] : []),
       ...pending.map((p) => p.testId),
+      ...sends.map((s) => s.testId),
     ])
   );
   while (unknown.length > 0) {
@@ -128,11 +144,25 @@ export async function GET(req: NextRequest) {
     };
   });
 
+  // ტესტი -> მოსწავლე -> რამდენჯერ გაეგზავნა
+  const sendCount = new Map<string, Map<string, number>>();
+  for (const s of sends) {
+    const tid = current(s.testId);
+    let m = sendCount.get(tid);
+    if (!m) sendCount.set(tid, (m = new Map()));
+    const ids = s.studentId ? [s.studentId] : s.group?.students.map((x) => x.id) ?? [];
+    for (const id of ids) m.set(id, (m.get(id) ?? 0) + 1);
+  }
+  const resendLockedIds = Array.from(sendCount.entries())
+    .filter(([, m]) => studentIds.every((id) => (m.get(id) ?? 0) >= MAX_SENDS))
+    .map(([tid]) => tid);
+
   return NextResponse.json({
     themes,
     stats,
     groupSize: studentIds.length,
     lastTestId: lastSent ? current(lastSent.testId) : null,
+    resendLockedIds,
     sentIds: Array.from(new Set(pending.map((p) => current(p.testId)))),
   });
 }

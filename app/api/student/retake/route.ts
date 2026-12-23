@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getCurrentStudentId } from "@/lib/current-student";
 import { getSettings } from "@/lib/settings";
+import { allVersionIds, retakeLimit } from "@/lib/done-tests";
 
 // ტესტის ხელახლა დაწყება: მიმდინარე შედეგი აღინიშნება როგორც ჩანაცვლებული
 // (ბაზაში რჩება, მაგრამ აღარსად ჩანს) და ტესტი ისევ გასაკეთებელი ხდება.
@@ -18,23 +19,26 @@ export async function POST(req: NextRequest) {
 
   const current = await prisma.testAttempt.findFirst({
     where: { sentTestId, studentId, superseded: false },
-    select: { id: true },
+    select: { id: true, sentTest: { select: { testId: true } } },
   });
   if (!current) {
     return NextResponse.json({ error: "not found" }, { status: 404 });
   }
 
   const settings = await getSettings();
-  if (settings.retakeLimit != null) {
-    const done = await prisma.testAttempt.count({
-      where: { sentTestId, studentId, superseded: true },
-    });
-    if (done >= settings.retakeLimit) {
-      return NextResponse.json(
-        { error: "ამ ტესტის ხელახლა გაკეთების ლიმიტი ამოწურულია." },
-        { status: 403 }
-      );
-    }
+  // ლიმიტი ტესტზეა: ყველა გაგზავნა და ვერსია ერთად ითვლება
+  const done = await prisma.testAttempt.count({
+    where: {
+      studentId,
+      superseded: true,
+      sentTest: { testId: { in: await allVersionIds(current.sentTest.testId) } },
+    },
+  });
+  if (done >= retakeLimit(settings.retakeLimit)) {
+    return NextResponse.json(
+      { error: "ამ ტესტის ხელახლა გაკეთების ლიმიტი ამოწურულია." },
+      { status: 403 }
+    );
   }
 
   await prisma.testAttempt.updateMany({

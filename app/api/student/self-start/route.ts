@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getCurrentStudentId } from "@/lib/current-student";
+import { allVersionIds } from "@/lib/done-tests";
 
 // მოსწავლე „ტესტები" გვერდიდან ტესტს თვითონ იწყებს: იქმნება ჩვეულებრივი გაგზავნა
 // (ტაიმერი ჩართული, „უკან" გამორთული) — შედეგი არქივში და სტატისტიკაში ისე ჩანს, როგორც სხვა ტესტების.
@@ -54,6 +55,15 @@ export async function POST(req: NextRequest) {
     select: { id: true },
   });
   if (pending) return NextResponse.json({ sentTestId: pending.id });
+
+  // უკვე გაკეთებული ტესტი აქედან თავიდან არ იწყება — მხოლოდ 🔄-ით, ლიმიტის ფარგლებში
+  const done = await prisma.testAttempt.findFirst({
+    where: { studentId, sentTest: { testId: { in: await allVersionIds(testId) } } },
+    select: { id: true },
+  });
+  if (done) {
+    return NextResponse.json({ error: "ეს ტესტი უკვე გაკეთებული გაქვს." }, { status: 403 });
+  }
 
   const sent = await prisma.sentTest.create({
     data: { studentId, testId, timerEnabled: true, allowBack: false, engine: "mcq" },

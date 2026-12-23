@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getCurrentStudentId } from "@/lib/current-student";
 import { getSettings } from "@/lib/settings";
-import { currentVersionResolver } from "@/lib/done-tests";
+import { currentVersionResolver, retakeLimit } from "@/lib/done-tests";
 
 // მოსწავლის „ტესტები" გვერდი (B2). ჩანს მხოლოდ ის ტესტები, რომლებიც მასწავლებელმა
 // გამოუგზავნა. თემები და ნომრები — როგორც მასწავლებლის „ტესტები" ტაბში.
@@ -83,7 +83,10 @@ export async function GET() {
   const superseded = new Map<string, number>();
   attempts
     .filter((a) => a.superseded)
-    .forEach((a) => superseded.set(a.sentTestId, (superseded.get(a.sentTestId) ?? 0) + 1));
+    .forEach((a) => {
+      const tid = current(a.sentTest.testId); // ლიმიტი ტესტზეა (ყველა გაგზავნა ერთად)
+      superseded.set(tid, (superseded.get(tid) ?? 0) + 1);
+    });
 
   // ტესტი -> { გაუკეთებელი გაგზავნა, ხელახლა გასაკეთებელი გაგზავნა, ლიმიტი }
   const info: Record<
@@ -116,10 +119,10 @@ export async function GET() {
     }
     if (!lastDone || at > lastDone.at) lastDone = { tid, at };
   }
-  const limit = settings.retakeLimit;
-  for (const row of Object.values(info)) {
+  const limit = retakeLimit(settings.retakeLimit);
+  for (const [tid, row] of Object.entries(info)) {
     if (row.redoSentTestId) {
-      row.canRetake = limit == null || (superseded.get(row.redoSentTestId) ?? 0) < limit;
+      row.canRetake = (superseded.get(tid) ?? 0) < limit;
     }
   }
 

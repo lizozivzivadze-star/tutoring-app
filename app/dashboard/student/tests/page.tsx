@@ -213,6 +213,10 @@ export default function StudentTestsPage() {
                 }
                 onStart={(_theme, t) => startTest(t)}
                 onRedo={redo}
+                redoLocked={(t) => {
+                  const i = data.info[t.id];
+                  return !!i && !i.pendingSentTestId && !i.canRetake;
+                }}
                 canStartFlash={(t) => t.activated}
                 onStartFlash={(_theme, t) => router.push(`/dashboard/student/flashcards/${t.id}`)}
                 expanded={expanded}

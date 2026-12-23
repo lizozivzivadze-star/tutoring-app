@@ -76,7 +76,7 @@ export default function AdminRulesTab() {
           ერთი ტესტის ხელახლა გაკეთების მაქსიმალური რაოდენობა
         </label>
         <p className="text-xs text-ink-soft/70 -mt-1">
-          ცარიელი = შეუზღუდავი, 0 = ხელახლა გაკეთება აკრძალულია
+          მაქსიმუმ 1 (ცარიელიც = 1), 0 = ხელახლა გაკეთება აკრძალულია
         </p>
         <input
           type="number"

@@ -49,12 +49,12 @@ export default function DoneTestsList({
   isVisible,
   hideEmptyThemes = false,
   attemptsLabel,
-  attemptsWidth = "w-6",
   canStart,
   isSent,
   onStart,
   onRedo,
   redoDisabled,
+  redoLocked,
   canStartFlash,
   onStartFlash,
   expanded,
@@ -66,12 +66,12 @@ export default function DoneTestsList({
   isVisible: (test: DTTest) => boolean; // რომელი ტესტები ჩანს სიაში
   hideEmptyThemes?: boolean; // თემა, სადაც არცერთი ტესტი არ ჩანს, არ გამოჩნდეს
   attemptsLabel: (stat: DTStat) => string;
-  attemptsWidth?: string;
   canStart: (test: DTTest) => boolean;
   isSent?: (test: DTTest) => boolean; // გაგზავნილია, მაგრამ ჯერ არ გაუკეთებია
   onStart: (theme: DTTheme, test: DTTest) => void;
   onRedo: (test: DTTest) => void;
   redoDisabled?: (test: DTTest) => boolean;
+  redoLocked?: (test: DTTest) => boolean; // ლიმიტი ამოწურულია — 🔄 ღია ნაცრისფერია
   // FlashCards: MCQ ტესტების ასლი (იგივე სათაურები და ნომრები), „წყაროს ანალიზის" ქვემოთ
   canStartFlash?: (test: DTTest) => boolean;
   onStartFlash?: (theme: DTTheme, test: DTTest) => void;
@@ -171,10 +171,12 @@ export default function DoneTestsList({
                                 </div>
 
                                 {done ? (
-                                  <span className="shrink-0 flex items-center gap-1.5 text-ink tabular-nums">
+                                  <span className="shrink-0 flex items-center text-ink tabular-nums whitespace-nowrap">
                                     <UiIcon name="check-green" />
-                                    <span className={`${attemptsWidth} text-center`}>{attemptsLabel(stat)}</span>
-                                    <span className="w-12 text-right">
+                                    {/* აიქონებს თავისი ცარიელი კიდე აქვს, ამიტომ მანძილები რიცხვით
+                                        განსხვავდება, თვალით კი ოთხივეს შორის ერთნაირია (~8px) */}
+                                    <span className="ml-1.5">{attemptsLabel(stat)}</span>
+                                    <span className="ml-[7px]">
                                       {fmt(stat.score)}/{stat.total}
                                     </span>
                                     <button
@@ -182,7 +184,9 @@ export default function DoneTestsList({
                                       aria-label="ხელახლა"
                                       disabled={redoDisabled?.(test) ?? false}
                                       onClick={() => onRedo(test)}
-                                      className="icon-btn text-ink-soft hover:text-marker disabled:opacity-40"
+                                      className={`icon-btn ml-1 -mr-[3px] ${
+                                        redoLocked?.(test) ? "opacity-35" : "disabled:opacity-40"
+                                      }`}
                                     >
                                       <UiIcon name="refresh" />
                                     </button>

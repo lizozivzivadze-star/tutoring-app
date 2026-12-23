@@ -124,7 +124,7 @@ function ChronoRow({
           type="button"
           onClick={() => onRetake?.(row)}
           aria-label="ტესტის ხელახლა გაკეთება"
-          className="flex justify-end"
+          className={`flex justify-end ${row.canRetake ? "" : "opacity-35"}`}
         >
           <UiIcon name="refresh" />
         </button>
