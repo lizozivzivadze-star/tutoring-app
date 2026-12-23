@@ -77,6 +77,7 @@ export default function HScrollText({
   return (
     <div
       ref={ref}
+      data-hscroll
       onScroll={updateFade}
       onMouseDown={onMouseDown}
       onMouseMove={onMouseMove}

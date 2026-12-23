@@ -10,10 +10,12 @@ const COUNT_ALL_TESTERS = ["lizozivzivadze.test@gmail.com"];
 const EXCLUDED_TEACHERS = [
   "tariel.zivzivadze@gmail.com",
   "lizozivzivadze.teacher@gmail.com",
+  "azivzivadze11+teacher@gmail.com",
 ];
 const EXCLUDED_TESTERS = [
   "lizozivzivadze.test@gmail.com",
   "tariel.zivzivadze.tester@gmail.com",
+  "azivzivadze11+tester@gmail.com",
 ];
 
 const countedGroup: Prisma.GroupWhereInput = {

@@ -137,6 +137,16 @@ body {
   overscroll-behavior-y: none;
 }
 
+/* ტაბების გვერდებზე გვერდზე გაწევა ჩვენია (use-swipe-tabs.ts), ბრაუზერს მხოლოდ
+   ზემოთ-ქვემოთ სქროლი რჩება. ფანჯრებში (.fixed) გრძელი სახელები ჩვეულებრივად სქროლავს. */
+.swipe-tabs #page-shell,
+.swipe-tabs #page-shell [data-hscroll] {
+  touch-action: pan-y pinch-zoom;
+}
+.swipe-tabs #page-shell .fixed [data-hscroll] {
+  touch-action: pan-x pan-y;
+}
+
 /* SendURL ხატულა <-> მწვანე თოლია: ერთ ადგილას, თანაბარი გადასვლით (fade) */
 .sendurl-wrap {
   position: relative;

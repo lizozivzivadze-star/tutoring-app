@@ -9,16 +9,18 @@ export async function computePublicStats() {
 
   // სტატისტიკიდან გამოსარიცხი სატესტო ანგარიშები.
   // ტესტები/შეკითხვები: ამ ტესტერების ტესტები არ ითვლება.
-  const EXCLUDED_TEST_AUTHORS = ["lizozivzivadze.test@gmail.com"];
+  const EXCLUDED_TEST_AUTHORS = ["lizozivzivadze.test@gmail.com", "azivzivadze11+tester@gmail.com"];
   // მასწავლებლები / გაგზავნილი / გაკეთებული / აბიტურიენტები:
   // ამ ანგარიშების ჯგუფებიდან გაგზავნილი ტესტები არ ითვლება.
   const EXCLUDED_TEACHERS = [
     "tariel.zivzivadze@gmail.com",
     "lizozivzivadze.teacher@gmail.com",
+    "azivzivadze11+teacher@gmail.com",
   ];
   const EXCLUDED_TESTERS = [
     "lizozivzivadze.test@gmail.com",
     "tariel.zivzivadze.tester@gmail.com",
+    "azivzivadze11+tester@gmail.com",
   ];
 
   // ვითვლით მხოლოდ იმ გამოქვეყნებულ ტესტებს, რომლებსაც მასწავლებლები ხედავენ
