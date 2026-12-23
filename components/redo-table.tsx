@@ -69,15 +69,19 @@ export default function RedoTable({ endpoint }: { endpoint: string }) {
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
-        className="self-start flex items-center gap-1.5 text-sm font-medium text-marker hover:text-marker-hover"
+        className="self-start flex items-baseline gap-1.5 text-sm font-medium text-marker hover:text-marker-hover"
       >
         გამეორება და გამოსწორება
-        <span
+        {/* სამკუთხედის ზედა კიდე „ბ"-ს ზედა კიდეს უტოლდება (SVG — რომ ყველა ტელეფონზე ერთნაირად დაჯდეს) */}
+        <svg
+          width="10"
+          height="9"
+          viewBox="0 0 10 9"
           aria-hidden
-          className={`arrow-glyph -my-2 text-[#9298A0] transition-transform ${open ? "rotate-180" : ""}`}
+          className={`relative -top-[3.2px] shrink-0 transition-transform ${open ? "rotate-180" : ""}`}
         >
-          ▾
-        </span>
+          <path d="M0 0h10L5 9z" fill="#9298A0" />
+        </svg>
       </button>
       {error && <p className="text-sm text-danger">{error}</p>}
       {open &&
