@@ -81,9 +81,11 @@ export async function currentVersionResolver(testIds: string[]) {
 export const MAX_SENDS = 2;
 export const SEND_LIMIT_ERROR = "ეს ტესტი უკვე ორჯერ არის გაგზავნილი, მეტჯერ ვეღარ გაიგზავნება.";
 
-// მოსწავლე ერთ ტესტს ხელახლა მაქსიმუმ 1-ხელ აკეთებს (ადმინის „წესებით" შეიძლება 0-იც)
-export function retakeLimit(setting: number | null) {
-  return Math.min(setting ?? 1, 1);
+// მოსწავლის 🔄 იკეტება, როცა ტესტი სულ ამდენჯერ აქვს გაკეთებული: 2
+// (ადმინის „წესებში" 0 = ხელახლა გაკეთება აკრძალულია, ანუ 1). ითვლება ყველა გაკეთება —
+// თვითონ დაწყებულიც და მასწავლებლის გამოგზავნილიც.
+export function maxAttempts(retakeSetting: number | null) {
+  return 1 + Math.min(retakeSetting ?? 1, 1);
 }
 
 // ტესტის ყველა ვერსია (ძველიც და ახალიც), ამ ტესტის ჩათვლით

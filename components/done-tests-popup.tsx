@@ -19,7 +19,7 @@ type Data = {
   stats: Record<string, DTStat>;
   groupSize: number;
   lastTestId: string | null;
-  resendLockedIds?: string[]; // უკვე ორჯერ გაგზავნილი — 🔄 ჩაკეტილია
+  resendLockedIds?: string[]; // ახლა ვერავის გაეგზავნება — 🔄 ჩაკეტილია
   sentIds?: string[]; // გაგზავნილი, ჯერ გაუკეთებელი ტესტები
 };
 

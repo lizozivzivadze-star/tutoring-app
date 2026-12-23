@@ -115,17 +115,18 @@ export default function StudentTestsPage() {
     flashTimer.current = setTimeout(() => setFlashId(null), 1800);
   }
 
-  // 🔄: გამოგზავნილი, ჯერ გაუკეთებელი ასლი თუ არის — პირდაპირ ის; თუ არა — ხელახლა გაკეთება
+  // 🔄: ორჯერ გაკეთებული ჩაკეტილია (მასწავლებლის ახალი გამოგზავნილი მთავარ გვერდზე ჩანს);
+  // გამოგზავნილი, ჯერ გაუკეთებელი ასლი თუ არის — პირდაპირ ის; თუ არა — ხელახლა გაკეთება
   // (იგივე წესით, რაც არქივში: ლიმიტი და დადასტურება)
   function redo(test: DTTest) {
     const info = data?.info[test.id];
     if (!info) return;
-    if (info.pendingSentTestId) {
-      router.push(`/dashboard/student/take/${info.pendingSentTestId}`);
-      return;
-    }
     if (!info.canRetake) {
       setLimitOpen(true);
+      return;
+    }
+    if (info.pendingSentTestId) {
+      router.push(`/dashboard/student/take/${info.pendingSentTestId}`);
       return;
     }
     setRetakeTest(test);
@@ -213,10 +214,7 @@ export default function StudentTestsPage() {
                 }
                 onStart={(_theme, t) => startTest(t)}
                 onRedo={redo}
-                redoLocked={(t) => {
-                  const i = data.info[t.id];
-                  return !!i && !i.pendingSentTestId && !i.canRetake;
-                }}
+                redoLocked={(t) => data.info[t.id]?.canRetake === false}
                 canStartFlash={(t) => t.activated}
                 onStartFlash={(_theme, t) => router.push(`/dashboard/student/flashcards/${t.id}`)}
                 expanded={expanded}

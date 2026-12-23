@@ -3,7 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { drillArchiveRows, withDrills } from "@/lib/drill-rows";
 import { getCurrentStudentId } from "@/lib/current-student";
 import { getSettings } from "@/lib/settings";
-import { currentVersionResolver, retakeLimit } from "@/lib/done-tests";
+import { currentVersionResolver, maxAttempts } from "@/lib/done-tests";
 
 export async function GET() {
   const studentId = await getCurrentStudentId();
@@ -41,25 +41,22 @@ export async function GET() {
     },
   });
 
-  // რამდენჯერ გააკეთა თითოეული ტესტი ხელახლა (ჩანაცვლებული შედეგების რაოდენობა)
-  const [settings, retakes] = await Promise.all([
+  // რამდენჯერ აქვს გაკეთებული თითოეული ტესტი (ჩანაცვლებული შედეგების ჩათვლით)
+  const [settings, allAttempts] = await Promise.all([
     getSettings(),
     prisma.testAttempt.findMany({
-      where: { studentId, superseded: true },
+      where: { studentId },
       select: { sentTest: { select: { testId: true } } },
     }),
   ]);
   // ლიმიტი ტესტზეა: ყველა გაგზავნა და ვერსია ერთად ითვლება
-  const current = await currentVersionResolver([
-    ...attempts.map((a) => a.sentTest.testId),
-    ...retakes.map((r) => r.sentTest.testId),
-  ]);
-  const retakeCount = new Map<string, number>();
-  for (const r of retakes) {
-    const tid = current(r.sentTest.testId);
-    retakeCount.set(tid, (retakeCount.get(tid) ?? 0) + 1);
+  const current = await currentVersionResolver(allAttempts.map((a) => a.sentTest.testId));
+  const attemptCount = new Map<string, number>();
+  for (const a of allAttempts) {
+    const tid = current(a.sentTest.testId);
+    attemptCount.set(tid, (attemptCount.get(tid) ?? 0) + 1);
   }
-  const limit = retakeLimit(settings.retakeLimit);
+  const max = maxAttempts(settings.retakeLimit);
 
   const seen = new Set<string>();
   const rows: Record<string, unknown>[] = [];
@@ -69,7 +66,7 @@ export async function GET() {
     const st = a.sentTest;
     rows.push({
       sentTestId: a.sentTestId,
-      canRetake: (retakeCount.get(current(st.testId)) ?? 0) < limit,
+      canRetake: (attemptCount.get(current(st.testId)) ?? 0) < max,
       eventKey: st.groupId ? st.id : `${st.testId}|${st.sentAt.toISOString()}`,
       sentAt: st.sentAt.toISOString(),
       testId: st.testId,

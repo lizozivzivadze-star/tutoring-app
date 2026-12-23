@@ -8,7 +8,8 @@ import { MAX_SENDS, resolveTarget } from "@/lib/done-tests";
 //   მოსწავლე: გაკეთებულია თუ არა, მცდელობების რაოდენობა, ბოლო შედეგი
 //   ჯგუფი:    რამდენმა გააკეთა ჯგუფიდან, ბოლო შედეგების საშუალო
 // sentIds: გაგზავნილი, ჯერ გაუკეთებელი ტესტები (როგორც „გაგზავნილი ტესტების" სიაში) — „გაგზავნილია".
-// resendLockedIds: ყველა მოსწავლეს უკვე ორჯერ აქვს გაგზავნილი — 🔄 ჩაკეტილია.
+// resendLockedIds: ახლა ვერავის გაეგზავნება (ორჯერ უკვე გაეგზავნა, ან გაგზავნილი ჯერ არ
+// გაუკეთებია) — 🔄 ჩაკეტილია.
 // ტესტის ძველი ვერსიების (replacedById) მცდელობები ახალ ვერსიას ეთვლება.
 export async function GET(req: NextRequest) {
   const target = await resolveTarget(req.nextUrl.searchParams);
@@ -76,6 +77,7 @@ export async function GET(req: NextRequest) {
       select: {
         testId: true,
         studentId: true,
+        _count: { select: { attempts: true } },
         group: { select: { students: { select: { id: true } } } },
       },
     }),
@@ -146,15 +148,19 @@ export async function GET(req: NextRequest) {
 
   // ტესტი -> მოსწავლე -> რამდენჯერ გაეგზავნა
   const sendCount = new Map<string, Map<string, number>>();
+  const waiting = new Set<string>(); // "ტესტი:მოსწავლე" — გაგზავნილია, ჯერ არ გაუკეთებია
   for (const s of sends) {
     const tid = current(s.testId);
     let m = sendCount.get(tid);
     if (!m) sendCount.set(tid, (m = new Map()));
+    if (s.studentId && s._count.attempts === 0) waiting.add(`${tid}:${s.studentId}`);
     const ids = s.studentId ? [s.studentId] : s.group?.students.map((x) => x.id) ?? [];
     for (const id of ids) m.set(id, (m.get(id) ?? 0) + 1);
   }
   const resendLockedIds = Array.from(sendCount.entries())
-    .filter(([, m]) => studentIds.every((id) => (m.get(id) ?? 0) >= MAX_SENDS))
+    .filter(([tid, m]) =>
+      studentIds.every((id) => (m.get(id) ?? 0) >= MAX_SENDS || waiting.has(`${tid}:${id}`))
+    )
     .map(([tid]) => tid);
 
   return NextResponse.json({
