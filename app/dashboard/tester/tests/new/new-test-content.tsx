@@ -156,15 +156,24 @@ async function persist(
       {defaultInstruction === null ? (
         <LoadingBar />
       ) : (
-        <TestForm
-          initialThemeId={themeId}
-          type={type}
-          onTypeChange={!typeParam && !savedTestId ? setType : undefined}
-          onSave={handleSave}
-          onPublish={handlePublish}
-          onActivate={handleActivate}
-          onDeactivate={handleDeactivate}
-        />
+        <>
+          <TestForm
+            initialThemeId={themeId}
+            type={type}
+            onTypeChange={!typeParam && !savedTestId ? setType : undefined}
+            onSave={handleSave}
+            onPublish={handlePublish}
+            onActivate={handleActivate}
+            onDeactivate={handleDeactivate}
+          />
+          {/* იგივე „უკან" Save-ის ქვემოთაც, რომ ზემოთ სქროლვა არ დაგჭირდეს */}
+          <Link
+            href="/dashboard/tester/tests"
+            className="inline-block mt-3 py-2 text-sm text-marker font-medium"
+          >
+            ← უკან
+          </Link>
+        </>
       )}
     </div>
   );
