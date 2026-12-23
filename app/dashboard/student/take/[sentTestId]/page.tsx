@@ -347,14 +347,6 @@ useEffect(() => {
   ) : (
     <p>შეკითხვებზე პასუხის გაცემისთვის დრო შეზღუდული არ გაქვთ.</p>
   )}
-  {test.instruction && (
-    <>
-      <hr className="mx-auto w-1/4 border-paper-line" />
-      <p className="whitespace-pre-line">
-        {test.instruction}
-      </p>
-    </>
-  )}
 </div>
           <button
             onClick={() => {

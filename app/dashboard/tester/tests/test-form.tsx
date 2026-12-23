@@ -72,7 +72,8 @@ export default function TestForm({
   const [themes, setThemes] = useState<ThemeOption[]>([]);
   const [themeId, setThemeId] = useState(initialThemeId);
   const [title, setTitle] = useState(initialTitle);
-  const [instruction, setInstruction] = useState(initialInstruction);
+  // გრიფირების ტექსტის ველი აღარ არის; ბაზაში უკვე ჩაწერილი უცვლელად ბრუნდება
+  const instruction = initialInstruction;
   const [published, setPublished] = useState(initialPublished);
   const [questions, setQuestions] = useState<QuestionDraft[]>(
     initialQuestions?.length ? initialQuestions : [newQuestion()]
@@ -234,23 +235,6 @@ export default function TestForm({
         <input
           value={title}
           onChange={(e) => setTitle(e.target.value)}
-          className={inputClass}
-        />
-      </div>
-
-      <div>
-        <label className="block text-sm text-ink-soft mb-2">
-          გრიფირებული სახელმძღვანელო
-        </label>
-        <textarea
-          rows={3}
-          maxLength={500}
-          value={instruction}
-          onChange={(e) => setInstruction(e.target.value)}
-          onFocus={(e) =>
-            e.currentTarget.scrollIntoView({ behavior: "smooth", block: "center" })
-          }
-          placeholder="მაგ.: ტესტი მომზადებულია ... გრიფირებული სახელმძღვანელოს მიხედვით"
           className={inputClass}
         />
       </div>

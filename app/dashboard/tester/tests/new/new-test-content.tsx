@@ -6,7 +6,6 @@ import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import TestForm from "../test-form";
 import { QuestionDraft, TestTemplate } from "../types";
-import LoadingBar from "@/components/loading-bar";
 
 function toApiQuestions(questions: QuestionDraft[]) {
   return questions.map((q) => ({
@@ -36,15 +35,6 @@ export default function NewTestContent() {
   // another test instead of updating the draft in progress.
   const [savedTestId, setSavedTestId] = useState<string | null>(null);
 
-  // Admin-edited default instruction (Settings.defaultTestInstruction).
-  // Only prefills a brand-new test's instruction field — the teacher
-  // can freely overwrite it right there, same field, no separate UI.
-  // Starts as null (not yet loaded) so TestForm isn't mounted with a
-  // premature empty default before the fetch resolves.
-  const [defaultInstruction, setDefaultInstruction] = useState<string | null>(
-    null
-  );
-
   // აქედან თემების გვერდზე თუ არ ბრუნდება (სხვა ტაბზე გადავიდა), თემის დამახსოვრება უქმდება
   useEffect(
     () => () => {
@@ -52,13 +42,6 @@ export default function NewTestContent() {
     },
     []
   );
-
-  useEffect(() => {
-    fetch("/api/settings/texts")
-      .then((r) => r.json())
-      .then((data) => setDefaultInstruction(data.defaultTestInstruction ?? ""))
-      .catch(() => setDefaultInstruction(""));
-  }, []);
 
 async function persist(
   values: FormValues,
@@ -156,28 +139,22 @@ async function persist(
         ახალი ტესტის დამატება
       </h1>
 
-      {defaultInstruction === null ? (
-        <LoadingBar />
-      ) : (
-        <>
-          <TestForm
-            initialThemeId={themeId}
-            type={type}
-            onTypeChange={!typeParam && !savedTestId ? setType : undefined}
-            onSave={handleSave}
-            onPublish={handlePublish}
-            onActivate={handleActivate}
-            onDeactivate={handleDeactivate}
-          />
-          {/* „← უკან" მხოლოდ აქაა, Save-ის ქვემოთ */}
-          <Link
-            href="/dashboard/tester/tests"
-            className="inline-block mt-3 py-2 text-sm text-marker font-medium"
-          >
-            ← უკან
-          </Link>
-        </>
-      )}
+      <TestForm
+        initialThemeId={themeId}
+        type={type}
+        onTypeChange={!typeParam && !savedTestId ? setType : undefined}
+        onSave={handleSave}
+        onPublish={handlePublish}
+        onActivate={handleActivate}
+        onDeactivate={handleDeactivate}
+      />
+      {/* „← უკან" მხოლოდ აქაა, Save-ის ქვემოთ */}
+      <Link
+        href="/dashboard/tester/tests"
+        className="inline-block mt-3 py-2 text-sm text-marker font-medium"
+      >
+        ← უკან
+      </Link>
     </div>
   );
 }
