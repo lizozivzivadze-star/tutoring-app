@@ -305,6 +305,18 @@ export default function TestForm({
         </div>
       )}
 
+      {/* გვერდის ბოლოში გადახტომა (Save / Publish / Activate). სიგანე = Populate-ის ნახევარი */}
+      <button
+        type="button"
+        onClick={() =>
+          window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" })
+        }
+        className="self-center w-[calc((100%-38px)/4)] min-w-fit rounded-full bg-marker text-white
+                   text-sm font-medium px-3 py-2.5 hover:bg-marker-hover transition-colors"
+      >
+        ქვემოთ
+      </button>
+
       <div className="flex flex-col gap-3 border-t border-paper-line pt-4">
         {questions.map((q, i) => (
               <QuestionEditor
