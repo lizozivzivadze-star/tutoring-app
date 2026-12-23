@@ -170,24 +170,6 @@ export default function TestDetailPage() {
     !!test.publishedAt &&
     new Date(test.updatedAt) > new Date(test.publishedAt);
 
-  // „← უკან" ერთნაირია ზემოთაც და გვერდის ბოლოშიც: რედაქტირებიდან — ტესტის ნახვაზე,
-  // ნახვიდან — თემების გვერდზე
-  const back = editing ? (
-    <button
-      onClick={() => setEditing(false)}
-      className="text-sm text-marker font-medium"
-    >
-      ← უკან
-    </button>
-  ) : (
-    <Link
-      href="/dashboard/tester/tests"
-      className="text-sm text-marker font-medium"
-    >
-      ← უკან
-    </Link>
-  );
-
 return (
   <div>
     {editing && (
@@ -195,25 +177,31 @@ return (
         თქვენ იმყოფებით რედაქტირების რეჟიმში
       </p>
     )}
-    <div className="flex items-center justify-between mb-3">
-        {back}
-        {!editing && (
-          <div className="flex items-center gap-3">
-            <button
-              onClick={() => setEditing(true)}
-              className="icon-btn text-ink-soft hover:text-marker"
-            >
-              <UiIcon name="edit" />
-            </button>
-            <button
-              onClick={() => setConfirmingDelete(true)}
-              className="icon-btn text-ink-soft hover:text-marker-hover"
-            >
-              <UiIcon name="x" />
-            </button>
-          </div>
-        )}
+    {/* „← უკან": ტესტის ნახვისას მხოლოდ ზემოთ, რედაქტირებისას მხოლოდ ქვემოთ (Save-ის ქვეშ) */}
+    {!editing && (
+      <div className="flex items-center justify-between mb-3">
+        <Link
+          href="/dashboard/tester/tests"
+          className="text-sm text-marker font-medium"
+        >
+          ← უკან
+        </Link>
+        <div className="flex items-center gap-3">
+          <button
+            onClick={() => setEditing(true)}
+            className="icon-btn text-ink-soft hover:text-marker"
+          >
+            <UiIcon name="edit" />
+          </button>
+          <button
+            onClick={() => setConfirmingDelete(true)}
+            className="icon-btn text-ink-soft hover:text-marker-hover"
+          >
+            <UiIcon name="x" />
+          </button>
+        </div>
       </div>
+    )}
 
       {editing ? (
         <TestForm
@@ -292,7 +280,18 @@ return (
         </div>
       )}
 
-      <div className="mt-3 py-2">{back}</div>
+      {editing && (
+        <button
+          onClick={() => {
+            setEditing(false);
+            // ნახვის გვერდი თავიდან იხსნება, სადაც მისი „← უკან"-ია
+            window.scrollTo({ top: 0, behavior: "instant" });
+          }}
+          className="block mt-3 py-2 text-sm text-marker font-medium"
+        >
+          ← უკან
+        </button>
+      )}
 
       {deleteError && (
         <p className="text-sm text-danger mt-3">{deleteError}</p>

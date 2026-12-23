@@ -152,13 +152,7 @@ async function persist(
 
   return (
     <div>
-      <Link
-        href="/dashboard/tester/tests"
-        className="text-sm text-marker font-medium"
-      >
-        ← უკან
-      </Link>
-      <h1 className="font-display text-xl font-medium text-ink mt-3 mb-5 pb-2 border-b border-paper-line">
+      <h1 className="font-display text-xl font-medium text-ink mb-5 pb-2 border-b border-paper-line">
         ახალი ტესტის დამატება
       </h1>
 
@@ -175,7 +169,7 @@ async function persist(
             onActivate={handleActivate}
             onDeactivate={handleDeactivate}
           />
-          {/* იგივე „უკან" Save-ის ქვემოთაც, რომ ზემოთ სქროლვა არ დაგჭირდეს */}
+          {/* „← უკან" მხოლოდ აქაა, Save-ის ქვემოთ */}
           <Link
             href="/dashboard/tester/tests"
             className="inline-block mt-3 py-2 text-sm text-marker font-medium"
