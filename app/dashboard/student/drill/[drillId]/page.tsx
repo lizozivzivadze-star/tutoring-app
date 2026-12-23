@@ -9,9 +9,28 @@ import DrillReview, { type DrillData } from "@/components/drill-review";
 // რენდომ (გამეორება) და ქრეშ (შეცდომების გამოსწორება) ტესტი.
 // mcq-სგან განსხვავება: თითო შეკითხვის თავზე თემა; მონიშვნისთანავე სწორი პასუხი მწვანდება,
 // არასწორები წითლდება, მონიშნულს ოქროსფერი კანტი აქვს; უკან დაბრუნება არ შეიძლება;
-// ეკრანიდან გასვლისას ტესტი სრულდება (ნაპასუხები ითვლება).
+// ეკრანიდან გასვლისას ტესტი არ სრულდება: პასუხები შენახულია და მერე იქიდან გრძელდება, სადაც
+// გაჩერდა. არქივსა და რიცხვებში მხოლოდ ბოლომდე დასრულებული ტესტი ხვდება.
 const SECONDS = 30;
 const RETURN_SECONDS = 60;
+
+// სად გაჩერდა და რამდენი დრო გაატარა (ტელეფონში)
+const KEY = (id: string) => `tvinion:drill:${id}`;
+// set — შეკითხვების ნაკრები: დაუწყებელი ტესტი შეიძლება თავიდან აიწყოს, მაშინ ადგილი აღარ ვარგა
+function loadPos(id: string, set: string): { index: number; ms: number } {
+  try {
+    const p = JSON.parse(localStorage.getItem(KEY(id)) ?? "null");
+    if (p?.set !== set) return { index: 0, ms: 0 };
+    return { index: Number(p?.index) || 0, ms: Number(p?.ms) || 0 };
+  } catch {
+    return { index: 0, ms: 0 };
+  }
+}
+function savePos(id: string, set: string, index: number, ms: number) {
+  try {
+    localStorage.setItem(KEY(id), JSON.stringify({ set, index, ms }));
+  } catch {}
+}
 
 type Stage = "loading" | "review" | "instructions" | "question" | "finishing" | "finished" | "error";
 type Result = { correct: number; total: number; poolLeft: number };
@@ -38,6 +57,9 @@ export default function DrillPage() {
   const [returnLeft, setReturnLeft] = useState(RETURN_SECONDS);
   const startedAt = useRef<number | null>(null);
   const finishing = useRef(false);
+  const qSet = useRef("");
+  const spent = useRef(0); // ტესტზე გატარებული დრო (ms), შეწყვეტების გარეშე
+  const [hidden, setHidden] = useState(false); // აპი უკანა პლანზეა — დრო ჩერდება
 
   useEffect(() => {
     fetch(`/api/drills/${drillId}`)
@@ -48,9 +70,12 @@ export default function DrillPage() {
           setStage("review");
           return;
         }
-        // უკვე ნაპასუხებს გამოვტოვებთ (თუ წინა ჯერზე დასრულება ვერ მოესწრო)
-        const first = d.questions.findIndex((q) => !q.answered);
-        setIndex(first === -1 ? d.questions.length : first);
+        // შეწყვეტილი ტესტი იქიდან გრძელდება, სადაც გაჩერდა (ნაპასუხები აღარ მეორდება)
+        const pos = loadPos(drillId, d.questions.map((q) => q.id).join());
+        const lastAnswered = d.questions.reduce((m, q, i) => (q.answered ? i : m), -1);
+        qSet.current = d.questions.map((q) => q.id).join();
+        spent.current = pos.ms;
+        setIndex(Math.min(d.questions.length, Math.max(pos.index, lastAnswered + 1)));
         setStage("instructions");
       })
       .catch(() => setStage("error"));
@@ -60,13 +85,21 @@ export default function DrillPage() {
     if (finishing.current) return;
     finishing.current = true;
     setStage("finishing");
-    const durationSeconds = startedAt.current ? Math.round((Date.now() - startedAt.current) / 1000) : null;
+    if (startedAt.current) spent.current += Date.now() - startedAt.current;
+    startedAt.current = null;
+    const durationSeconds = spent.current > 0 ? Math.round(spent.current / 1000) : null;
+    // ინტერნეტი თუ არ არის: დასრულება შემდეგ გახსნაზე განმეორდება
+    savePos(drillId, qSet.current, Number.MAX_SAFE_INTEGER, spent.current);
     try {
       const res = await fetch(`/api/drills/${drillId}/finish`, {
         method: "POST",
-        body: JSON.stringify({ durationSeconds }),
+        body: JSON.stringify({ durationSeconds, done: true }),
       });
+      if (!res.ok) throw new Error();
       setResult(await res.json());
+      try {
+        localStorage.removeItem(KEY(drillId));
+      } catch {}
     } catch {
       setResult(null);
     }
@@ -104,33 +137,38 @@ export default function DrillPage() {
 
   // 30 წამი თითო შეკითხვაზე; პასუხის შემდეგ ჩერდება; დრო თუ გავიდა — შემდეგი
   useEffect(() => {
-    if (stage !== "question" || answered) return;
+    if (stage !== "question" || answered || hidden) return;
     if (secondsLeft <= 0) {
       next();
       return;
     }
     const t = setTimeout(() => setSecondsLeft((s) => s - 1), 1000);
     return () => clearTimeout(t);
-  }, [stage, answered, secondsLeft, next]);
+  }, [stage, answered, hidden, secondsLeft, next]);
 
-  // ეკრანიდან გასვლა ან „უკან" — ტესტი სრულდება
+  // ადგილის დამახსოვრება: ყოველ შეკითხვაზე და პასუხზე
+  const place = answered ? index + 1 : index;
   useEffect(() => {
     if (stage !== "question") return;
-    window.history.pushState({ inDrill: true }, "");
-    const onHide = () => {
-      if (document.visibilityState !== "hidden" || finishing.current) return;
-      const durationSeconds = startedAt.current ? Math.round((Date.now() - startedAt.current) / 1000) : null;
-      navigator.sendBeacon?.(`/api/drills/${drillId}/finish`, JSON.stringify({ durationSeconds }));
-      finish();
+    const now = () => spent.current + (startedAt.current ? Date.now() - startedAt.current : 0);
+    savePos(drillId, qSet.current, place, now());
+    const onVisibility = () => {
+      const away = document.visibilityState === "hidden";
+      if (away) {
+        spent.current = now();
+        startedAt.current = null;
+        savePos(drillId, qSet.current, place, spent.current);
+      } else if (!startedAt.current) {
+        startedAt.current = Date.now();
+      }
+      setHidden(away);
     };
-    const onPop = () => finish();
-    document.addEventListener("visibilitychange", onHide);
-    window.addEventListener("popstate", onPop);
+    document.addEventListener("visibilitychange", onVisibility);
     return () => {
-      document.removeEventListener("visibilitychange", onHide);
-      window.removeEventListener("popstate", onPop);
+      document.removeEventListener("visibilitychange", onVisibility);
+      if (!finishing.current) savePos(drillId, qSet.current, place, now());
     };
-  }, [stage, drillId, finish]);
+  }, [stage, drillId, place]);
 
   // დასრულების გვერდი: 60 წამში dashboard-ზე ბრუნდება
   useEffect(() => {
@@ -188,7 +226,7 @@ export default function DrillPage() {
             }}
             className="w-full rounded-full bg-gold text-ink font-medium py-3 hover:bg-gold-hover transition-colors"
           >
-            დაწყება
+            {index > 0 ? "გაგრძელება" : "დაწყება"}
           </button>
         </div>
       </main>

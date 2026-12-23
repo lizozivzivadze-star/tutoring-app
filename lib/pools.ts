@@ -1,11 +1,12 @@
 import { prisma } from "@/lib/prisma";
 
 // რენდომ (გამეორება) და ქრეშ (შეცდომების გამოსწორება) ტესტების pool-ები.
-// მოსწავლის ყველა ნაპასუხები შეკითხვა (mcq ტესტები + რენდომ/ქრეშ ტესტები) ორ ჯგუფადაა:
-//   random — სწორად ნაპასუხები;
-//   crash  — ერთხელ მაინც არასწორად (ან უპასუხოდ) ნაპასუხები. mcq-ში ხელახლა სწორად
-//            პასუხი მას არ ცვლის — ქრეშიდან მხოლოდ ქრეშ ტესტში სწორი პასუხი გაიყვანს.
-// რენდომ ტესტში არასწორი პასუხი შეკითხვას ქრეშში გადაიყვანს.
+// მოსწავლის ყველა ნაპასუხები შეკითხვა (mcq ტესტები + რენდომ/ქრეშ ტესტები) ორ ჯგუფადაა და
+// ყოველთვის ბოლო პასუხი ითვლება (როგორც არქივში — ბოლო შედეგი):
+//   random — ბოლოს სწორად ნაპასუხები;
+//   crash  — ბოლოს არასწორად (ან mcq-ში უპასუხოდ დატოვებული).
+// ითვლება მხოლოდ ბოლომდე დასრულებული ტესტები: შეწყვეტილი რენდომ/ქრეშ ტესტის პასუხები
+// ინახება (გასაგრძელებლად), მაგრამ რიცხვებს დასრულებამდე არ ცვლის.
 
 export type DrillKind = "random" | "crash";
 export const DRILL_KINDS: DrillKind[] = ["random", "crash"];
@@ -26,17 +27,16 @@ export async function computePools(studentIds: string[]) {
       },
     }),
     prisma.drillAnswer.findMany({
-      where: { drill: { studentId: { in: studentIds } } },
+      where: { drill: { studentId: { in: studentIds }, completedAt: { not: null } } },
       select: {
         questionId: true,
         correct: true,
-        createdAt: true,
-        drill: { select: { studentId: true, kind: true } },
+        drill: { select: { studentId: true, completedAt: true } },
       },
     }),
   ]);
 
-  type Ev = { q: string; t: number; ok: boolean; mcq: boolean };
+  type Ev = { q: string; t: number; ok: boolean };
   const events = new Map<string, Ev[]>();
   const add = (sid: string, ev: Ev) => {
     const list = events.get(sid);
@@ -45,19 +45,17 @@ export async function computePools(studentIds: string[]) {
   };
   for (const a of mcq) {
     const ok = !!a.selectedOptionId && a.question.options.some((o) => o.id === a.selectedOptionId);
-    add(a.attempt.studentId, { q: a.questionId, t: a.attempt.completedAt.getTime(), ok, mcq: true });
+    add(a.attempt.studentId, { q: a.questionId, t: a.attempt.completedAt.getTime(), ok });
   }
   for (const d of drill) {
-    add(d.drill.studentId, { q: d.questionId, t: d.createdAt.getTime(), ok: d.correct, mcq: false });
+    add(d.drill.studentId, { q: d.questionId, t: d.drill.completedAt!.getTime(), ok: d.correct });
   }
 
   const result = new Map<string, Record<DrillKind, string[]>>();
   for (const sid of studentIds) {
     const state = new Map<string, DrillKind>();
     for (const e of (events.get(sid) ?? []).sort((a, b) => a.t - b.t)) {
-      if (!e.ok) state.set(e.q, "crash");
-      else if (!e.mcq) state.set(e.q, "random");
-      else if (state.get(e.q) !== "crash") state.set(e.q, "random");
+      state.set(e.q, e.ok ? "random" : "crash");
     }
     const pools: Record<DrillKind, string[]> = { random: [], crash: [] };
     state.forEach((kind, q) => pools[kind].push(q));
@@ -76,24 +74,40 @@ function sample<T>(list: T[], n: number) {
 }
 
 // მოსწავლის ღია რენდომ/ქრეშ ტესტები. რომელიც არ აქვს (ან წინა დაასრულა) — ახლა აიწყობა,
-// თუ შესაბამის pool-ში შეკითხვაა.
+// თუ შესაბამის pool-ში შეკითხვაა. ჯერ დაუწყებელი ტესტი pool-ს მიჰყვება: pool თუ შეიცვალა,
+// თავიდან აიწყობა. უკვე დაწყებული უცვლელი რჩება, რომ გაგრძელდეს.
 export async function ensureDrills(studentId: string) {
   const pools = (await computePools([studentId])).get(studentId)!;
   const open = await prisma.drill.findMany({
     where: { studentId, completedAt: null },
     orderBy: { createdAt: "desc" },
-    select: { id: true, kind: true, questionIds: true, sentAt: true },
+    select: { id: true, kind: true, questionIds: true, sentAt: true, _count: { select: { answers: true } } },
   });
   const drills: Record<DrillKind, { id: string; count: number; title: string; sentAt: string | null } | null> = {
     random: null,
     crash: null,
   };
   for (const kind of DRILL_KINDS) {
-    let d = open.find((o) => o.kind === kind) ?? null;
-    if (!d && pools[kind].length > 0) {
+    const pool = pools[kind];
+    const started = open.find((o) => o.kind === kind && o._count.answers > 0);
+    let d: { id: string; questionIds: unknown; sentAt: Date | null } | null =
+      started ?? open.find((o) => o.kind === kind) ?? null;
+    if (d && !started) {
+      const inPool = new Set(pool);
+      const ids = d.questionIds as string[];
+      if (pool.length === 0) d = null;
+      else if (ids.length !== Math.min(DRILL_SIZE, pool.length) || ids.some((q) => !inPool.has(q))) {
+        d = await prisma.drill.update({
+          where: { id: d.id },
+          data: { questionIds: sample(pool, DRILL_SIZE) },
+          select: { id: true, questionIds: true, sentAt: true },
+        });
+      }
+    }
+    if (!d && pool.length > 0) {
       d = await prisma.drill.create({
-        data: { studentId, kind, questionIds: sample(pools[kind], DRILL_SIZE) },
-        select: { id: true, kind: true, questionIds: true, sentAt: true },
+        data: { studentId, kind, questionIds: sample(pool, DRILL_SIZE) },
+        select: { id: true, questionIds: true, sentAt: true },
       });
     }
     if (d) {

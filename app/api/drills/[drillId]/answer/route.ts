@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getCurrentStudentId } from "@/lib/current-student";
 
-// რენდომ/ქრეშ ტესტის პასუხი: მაშინვე ინახება (pool-ები იცვლება) და პასუხად
+// რენდომ/ქრეშ ტესტის პასუხი: მაშინვე ინახება (pool-ები მხოლოდ დასრულებისას იცვლება) და პასუხად
 // სწორი ვარიანტი ბრუნდება — მოსწავლეს ეგრევე უჩანს, სწორად უპასუხა თუ არა.
 export async function POST(req: NextRequest, { params }: { params: Promise<{ drillId: string }> }) {
   const { drillId } = await params;
