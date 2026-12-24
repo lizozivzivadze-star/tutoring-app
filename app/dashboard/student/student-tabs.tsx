@@ -21,21 +21,33 @@ const LINE = "after:absolute after:bottom-2 after:left-1/2 after:-translate-x-1/
 // ხატულების დასაჭერი არე გვერდებზე უხილავად ფართოვდება — დაშორებებს არ ცვლის
 const HIT = "before:absolute before:inset-y-0 before:-inset-x-3";
 
-// home-ის წითელი წრე: გაუკეთებელი ტესტების რაოდენობა. მენიუ ყველა ტაბისთვის ერთია,
+// home-ის წითელი წრე: მასწავლებლის გამოგზავნილი გაუკეთებელი ტესტები (FlashCards-ის ჩათვლით)
+// + ღია რენდომ ტესტი + ღია ქრეშ ტესტი. მენიუ ყველა ტაბისთვის ერთია,
 // რიცხვს კი ის გვერდები აწვდიან, რომლებიც ამ მონაცემს ტვირთავენ (home, ტესტები).
-let lastPending = 0;
+// ორივე ნაწილი სხვადასხვა მოთხოვნით მოდის; სანამ ორივე არ ვიცით, წრე არ ჩანს (რიცხვი რომ არ ახტეს).
+let sentCount: number | null = null;
+let drillCount: number | null = null;
+const totalCount = () => (sentCount === null || drillCount === null ? 0 : sentCount + drillCount);
+function announce() {
+  window.dispatchEvent(new CustomEvent("student-pending-count", { detail: totalCount() }));
+}
 export function setStudentPendingCount(n: number) {
-  lastPending = n;
-  window.dispatchEvent(new CustomEvent("student-pending-count", { detail: n }));
+  sentCount = n;
+  announce();
+}
+export function setStudentDrills(drills: { random: unknown; crash: unknown } | null) {
+  if (drills) drillCount = (drills.random ? 1 : 0) + (drills.crash ? 1 : 0);
+  else drillCount ??= 0; // ვერ ჩაიტვირთა — ბოლო ცნობილი რიცხვი რჩება
+  announce();
 }
 
 export default function StudentTabs() {
   const pathname = usePathname();
-  const [pendingCount, setPendingCount] = useState(lastPending);
+  const [pendingCount, setPendingCount] = useState(totalCount);
   useEffect(() => {
     const onCount = (e: Event) => setPendingCount((e as CustomEvent<number>).detail);
     window.addEventListener("student-pending-count", onCount);
-    setPendingCount(lastPending);
+    setPendingCount(totalCount());
     return () => window.removeEventListener("student-pending-count", onCount);
   }, []);
   useSwipeTabs(HREFS, pathname);
@@ -47,7 +59,7 @@ export default function StudentTabs() {
       <Link href={HOME} onClick={(e) => switchTab(HOME) && e.preventDefault()} aria-label="მთავარი" className={`${ITEM} ${HIT} ${testsActive || scoreActive ? "" : LINE}`}>
         <span className="relative flex items-center h-[1.5em]">
           <HomeIcon />
-          {/* წითელი წრე: გაუკეთებელი (მასწავლებლისგან მიღებული) ტესტების რაოდენობა */}
+          {/* წითელი წრე: მასწავლებლის ტესტები + რენდომი + ქრეში */}
           {pendingCount > 0 && (
             <span
               aria-label={`ახალი ტესტი: ${pendingCount}`}

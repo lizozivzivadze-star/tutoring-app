@@ -7,7 +7,7 @@ import Link from "next/link";
 import LoadingBar from "@/components/loading-bar";
 import ConfirmDialog from "@/components/confirm-dialog";
 import DoneTestsList, { DTStat, DTTest, DTTheme, scrollToTest } from "@/components/done-tests-list";
-import { setStudentPendingCount } from "../student-tabs";
+import { setStudentDrills, setStudentPendingCount } from "../student-tabs";
 
 // მოსწავლის „ტესტები" გვერდი (B2): ტესტების იგივე სია, რაც მასწავლებელს აქვს (დახურულების გარეშე) —
 // რა აქვს გაკეთებული (რა შედეგით) და რა არა. „დაწყება →" ტესტს პირდაპირ იწყებს (ინსტრუქციის გვერდი).
@@ -49,8 +49,11 @@ export default function StudentTestsPage() {
     setStudentPendingCount(d.pendingCount ?? 0);
     fetch("/api/student/drills")
       .then((r) => (r.ok ? r.json() : null))
-      .then((x) => x && setDrills(x))
-      .catch(() => {});
+      .then((x) => {
+        if (x) setDrills(x);
+        setStudentDrills(x?.drills ?? null);
+      })
+      .catch(() => setStudentDrills(null));
   }, []);
 
   useEffect(() => {

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getCurrentStudentId } from "@/lib/current-student";
 import { getSettings } from "@/lib/settings";
+import { pendingCount } from "@/lib/push";
 import { currentVersionResolver, maxAttempts } from "@/lib/done-tests";
 
 // მოსწავლის „ტესტები" გვერდი (B2). ჩანს მხოლოდ ის ტესტები, რომლებიც მასწავლებელმა
@@ -26,7 +27,7 @@ export async function GET() {
     ? { tester: { teacherAccess: { some: { teacherId: student.group.teacherId } } } }
     : null;
 
-  const [themes, sentTests, attempts, settings] = await Promise.all([
+  const [themes, sentTests, attempts, settings, pending] = await Promise.all([
     themeWhere
       ? prisma.theme.findMany({
           where: themeWhere,
@@ -71,6 +72,7 @@ export async function GET() {
       },
     }),
     getSettings(),
+    pendingCount(studentId), // იგივე რიცხვი, რაც მთავარ გვერდზე (FlashCards-ის ჩათვლით)
   ]);
 
   const current = await currentVersionResolver([
@@ -132,6 +134,6 @@ export async function GET() {
     ),
     info,
     lastDoneTestId: lastDone?.tid ?? null,
-    pendingCount: sentTests.filter((s) => !finished.has(s.id)).length,
+    pendingCount: pending,
   });
 }

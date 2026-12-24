@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import LoadingBar from "@/components/loading-bar";
-import { setStudentPendingCount } from "./student-tabs";
+import { setStudentDrills, setStudentPendingCount } from "./student-tabs";
 import SentTestsArchive from "@/components/sent-tests-archive";
 import { MyStats } from "@/components/stats-block";
 import PushOptIn from "@/components/push-opt-in";
@@ -51,8 +51,11 @@ export default function StudentDashboard() {
       .catch(() => {});
     fetch("/api/student/drills")
       .then((r) => (r.ok ? r.json() : null))
-      .then((d) => d && setDrills(d))
-      .catch(() => {});
+      .then((d) => {
+        if (d) setDrills(d);
+        setStudentDrills(d?.drills ?? null);
+      })
+      .catch(() => setStudentDrills(null));
   }, []);
 
   useEffect(() => {
