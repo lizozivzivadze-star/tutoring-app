@@ -103,7 +103,7 @@ export default function StudentTestsPage() {
     });
   }
 
-  // „სად გავჩერდი?": ბოლოს გაკეთებულ ტესტზე გადასვლა
+  // „ბოლოს რომელი ტესტი გავაკეთე?": ბოლოს გაკეთებულ ტესტზე გადასვლა
   const lastTheme =
     data?.lastDoneTestId != null
       ? data.themes.find((t) => t.tests.some((x) => x.id === data.lastDoneTestId))
@@ -182,7 +182,7 @@ export default function StudentTestsPage() {
               disabled={!lastTheme}
               className="self-start mb-2 text-sm font-medium text-marker hover:text-marker-hover disabled:text-ink-soft/50"
             >
-              სად გავჩერდი?
+              ბოლოს რომელი ტესტი გავაკეთე?
             </button>
             {/* რენდომ (გამეორება) და ქრეშ (შეცდომების გამოსწორება) pool-ები */}
             {drills &&
