@@ -1,19 +1,18 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import UiIcon from "@/components/ui-icon";
 import {
   allProgress,
   answersOf,
   clearProgress,
-  saveProgress,
   uploadResult,
   type Progress,
 } from "@/lib/test-progress";
 
 // მოსწავლის dashboard: შეწყვეტილი ტესტის გაგრძელების შეთავაზება
-// („გაგრძელება" — იქიდან, სადაც გაჩერდა; ✕ — ტესტი მონიშნული პასუხებით სრულდება).
+// („გაგრძელება" — იქიდან, სადაც გაჩერდა; ✕ — შეთავაზება იხურება, ტესტი დაუსრულებელი რჩება).
 // ასევე ჩუმად აგზავნის ინტერნეტის გარეშე დასრულებულ, ჯერ აუტვირთავ შედეგებს.
 export default function ResumeTests({
   pendingIds,
@@ -23,7 +22,7 @@ export default function ResumeTests({
   onDone: () => void; // შედეგი აიტვირთა — სიები განახლდეს
 }) {
   const [items, setItems] = useState<Progress[]>([]);
-  const [busy, setBusy] = useState<string | null>(null);
+  const dismissed = useRef(new Set<string>());
   const key = pendingIds ? pendingIds.join(",") : null;
 
   // ინტერნეტის გარეშე დასრულებული ტესტები
@@ -51,19 +50,13 @@ export default function ResumeTests({
     const pending = new Set(key ? key.split(",") : []);
     const open = allProgress().filter((p) => !p.finished);
     open.filter((p) => !pending.has(p.sentTestId)).forEach((p) => clearProgress(p.sentTestId));
-    setItems(open.filter((p) => pending.has(p.sentTestId)));
+    setItems(open.filter((p) => pending.has(p.sentTestId) && !dismissed.current.has(p.sentTestId)));
   }, [key]);
 
-  async function finishNow(p: Progress) {
-    setBusy(p.sentTestId);
-    const answers = answersOf(p);
-    const durationSeconds = Math.round(p.elapsedMs / 1000);
-    const r = await uploadResult(p.sentTestId, answers, durationSeconds);
-    if (r.ok || !r.network) clearProgress(p.sentTestId);
-    else saveProgress({ ...p, finished: { answers, durationSeconds } }); // ინტერნეტის აღდგენისას გაიგზავნება
-    setItems((list) => list.filter((x) => x.sentTestId !== p.sentTestId));
-    setBusy(null);
-    if (r.ok) onDone();
+  // ✕ მხოლოდ შეთავაზებას ხურავს: ტესტი არ სრულდება, „ახალ ტესტებში" რჩება და იქიდანაც გრძელდება
+  function dismiss(id: string) {
+    dismissed.current.add(id);
+    setItems((list) => list.filter((x) => x.sentTestId !== id));
   }
 
   if (items.length === 0) return null;
@@ -88,10 +81,9 @@ export default function ResumeTests({
             </Link>
             <button
               type="button"
-              aria-label="ტესტის დასრულება"
-              disabled={busy === p.sentTestId}
-              onClick={() => finishNow(p)}
-              className="icon-btn shrink-0 text-ink-soft hover:text-ink disabled:opacity-40"
+              aria-label="დახურვა"
+              onClick={() => dismiss(p.sentTestId)}
+              className="icon-btn shrink-0 text-ink-soft hover:text-ink"
             >
               <UiIcon name="x" />
             </button>

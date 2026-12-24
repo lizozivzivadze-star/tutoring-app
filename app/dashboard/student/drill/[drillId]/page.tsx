@@ -9,8 +9,8 @@ import DrillReview, { type DrillData } from "@/components/drill-review";
 // რენდომ (გამეორება) და ქრეშ (შეცდომების გამოსწორება) ტესტი.
 // mcq-სგან განსხვავება: თითო შეკითხვის თავზე თემა; მონიშვნისთანავე სწორი პასუხი მწვანდება,
 // არასწორები წითლდება, მონიშნულს ოქროსფერი კანტი აქვს; უკან დაბრუნება არ შეიძლება;
-// ეკრანიდან გასვლისას ტესტი არ სრულდება: პასუხები შენახულია და მერე იქიდან გრძელდება, სადაც
-// გაჩერდა. არქივსა და რიცხვებში მხოლოდ ბოლომდე დასრულებული ტესტი ხვდება.
+// ეკრანიდან გასვლისას ტესტი ითიშება, მაგრამ არ სრულდება: პასუხები შენახულია და dashboard-იდან
+// იქიდან გრძელდება, სადაც გაჩერდა. არქივსა და რიცხვებში მხოლოდ ბოლომდე დასრულებული ტესტი ხვდება.
 const SECONDS = 30;
 const RETURN_SECONDS = 60;
 
@@ -20,7 +20,8 @@ const KEY = (id: string) => `tvinion:drill:${id}`;
 function loadPos(id: string, set: string): { index: number; ms: number } {
   try {
     const p = JSON.parse(localStorage.getItem(KEY(id)) ?? "null");
-    if (p?.set !== set) return { index: 0, ms: 0 };
+    // იგივე ნაკრები, ან ბოლოში შეკითხვები დაემატა (pool გაიზარდა)
+    if (!p?.set || (p.set !== set && !set.startsWith(p.set + ","))) return { index: 0, ms: 0 };
     return { index: Number(p?.index) || 0, ms: Number(p?.ms) || 0 };
   } catch {
     return { index: 0, ms: 0 };
@@ -158,6 +159,7 @@ export default function DrillPage() {
         spent.current = now();
         startedAt.current = null;
         savePos(drillId, qSet.current, place, spent.current);
+        router.replace("/dashboard/student"); // გავიდა ეკრანიდან — ტესტი ითიშება
       } else if (!startedAt.current) {
         startedAt.current = Date.now();
       }
@@ -168,7 +170,7 @@ export default function DrillPage() {
       document.removeEventListener("visibilitychange", onVisibility);
       if (!finishing.current) savePos(drillId, qSet.current, place, now());
     };
-  }, [stage, drillId, place]);
+  }, [stage, drillId, place, router]);
 
   // დასრულების გვერდი: 60 წამში dashboard-ზე ბრუნდება
   useEffect(() => {

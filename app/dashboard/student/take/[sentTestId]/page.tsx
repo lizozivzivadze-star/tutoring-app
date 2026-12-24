@@ -76,12 +76,15 @@ export default function TakeTestPage() {
   const submit = useCallback(
     async (finalAnswers: Answer[]) => {
       setStage("submitting");
-      const answers = finalAnswers.filter(Boolean);
       const durationSeconds = startedAtRef.current
         ? Math.round((Date.now() - startedAtRef.current) / 1000)
         : null;
       // ჯერ ტელეფონში ვინახავთ, რომ ინტერნეტის გარეშეც არ დაიკარგოს
       const t = liveRef.current.test ?? loadProgress(sentTestId)?.test;
+      // ყოველ შეკითხვაზე ჩანაწერი (გამოტოვებულზე — უპასუხო): სერვერი მხოლოდ სრულ ტესტს იღებს
+      const answers: Answer[] = t
+        ? t.questions.map((q, i) => finalAnswers[i] ?? { questionId: q.id, selectedOptionId: null })
+        : finalAnswers.filter(Boolean);
       if (t) {
         saveProgress({
           v: 1,
@@ -231,7 +234,7 @@ export default function TakeTestPage() {
     return () => clearInterval(id);
   }, [stage, test]);
 
-  // ყოველთვის ბოლო მდგომარეობა ინახება, რომ "უკან"-ზე სწორი პასუხები გავგზავნოთ.
+  // ყოველთვის ბოლო მდგომარეობა ინახება, რომ შეჩერებისას სწორი პასუხები შევინახოთ.
 useEffect(() => {
   liveRef.current = { test, questionIndex, selected };
 }, [test, questionIndex, selected]);
@@ -285,29 +288,8 @@ useEffect(() => {
     };
   }, [stage, sentTestId, finishUpload]);
 
-// ტელეფონის "უკან" ღილაკი ტესტის დროს: ტესტი მაშინვე სრულდება
-// უკვე მონიშნული პასუხებით, ხელახლა დაწყება აღარ შეიძლება.
-useEffect(() => {
-  if (stage !== "question") return;
-
-  // ერთი დამატებითი ჩანაწერი ისტორიაში, რომ "უკან" ამ გვერდზე დარჩეს
-  // და ჩვენ შევძლოთ მისი დაჭერა.
-  window.history.pushState({ inTest: true }, "");
-
-  function onPopState() {
-    const { test, questionIndex, selected } = liveRef.current;
-    if (!test) return;
-    const updated = [...answersRef.current];
-    updated[questionIndex] = {
-      questionId: test.questions[questionIndex].id,
-      selectedOptionId: selected,
-    };
-    submit(updated.filter(Boolean));
-  }
-
-  window.addEventListener("popstate", onPopState);
-  return () => window.removeEventListener("popstate", onPopState);
-}, [stage, submit]);
+  // ტელეფონის "უკან" ან აპის დახურვა ტესტს აჩერებს და არ ასრულებს: პასუხები ტელეფონშია შენახული
+  // (persist) და ტესტი მერე გრძელდება. არქივში მხოლოდ ბოლომდე გაკეთებული ტესტი ხვდება.
 
   if (stage === "loading" || stage === "already-done") {
     return (

@@ -74,14 +74,14 @@ function sample<T>(list: T[], n: number) {
 }
 
 // მოსწავლის ღია რენდომ/ქრეშ ტესტები. რომელიც არ აქვს (ან წინა დაასრულა) — ახლა აიწყობა,
-// თუ შესაბამის pool-ში შეკითხვაა. ჯერ დაუწყებელი ტესტი pool-ს მიჰყვება: pool თუ შეიცვალა,
-// თავიდან აიწყობა. უკვე დაწყებული უცვლელი რჩება, რომ გაგრძელდეს.
+// თუ შესაბამის pool-ში შეკითხვაა. ღია ტესტი pool-ს მიჰყვება, ანუ ყოველთვის min(15, pool)
+// შეკითხვაა: დაუწყებელი თავიდან აიწყობა, დაწყებულში ნაპასუხები რჩება და მხოლოდ დარჩენილი ახლდება.
 export async function ensureDrills(studentId: string) {
   const pools = (await computePools([studentId])).get(studentId)!;
   const open = await prisma.drill.findMany({
     where: { studentId, completedAt: null },
     orderBy: { createdAt: "desc" },
-    select: { id: true, kind: true, questionIds: true, sentAt: true, _count: { select: { answers: true } } },
+    select: { id: true, kind: true, questionIds: true, sentAt: true, answers: { select: { questionId: true } } },
   });
   const drills: Record<DrillKind, { id: string; count: number; title: string; sentAt: string | null } | null> = {
     random: null,
@@ -89,17 +89,27 @@ export async function ensureDrills(studentId: string) {
   };
   for (const kind of DRILL_KINDS) {
     const pool = pools[kind];
-    const started = open.find((o) => o.kind === kind && o._count.answers > 0);
-    let d: { id: string; questionIds: unknown; sentAt: Date | null } | null =
-      started ?? open.find((o) => o.kind === kind) ?? null;
-    if (d && !started) {
+    const started = open.find((o) => o.kind === kind && o.answers.length > 0);
+    const found = started ?? open.find((o) => o.kind === kind);
+    let d: { id: string; questionIds: unknown; sentAt: Date | null } | null = null;
+    if (found && (started || pool.length > 0)) {
+      d = found;
+      const ids = found.questionIds as string[];
       const inPool = new Set(pool);
-      const ids = d.questionIds as string[];
-      if (pool.length === 0) d = null;
-      else if (ids.length !== Math.min(DRILL_SIZE, pool.length) || ids.some((q) => !inPool.has(q))) {
+      const answered = new Set(found.answers.map((a) => a.questionId));
+      const size = Math.min(DRILL_SIZE, pool.length);
+      // ნაპასუხები + ისევ pool-ში მყოფი დარჩენილები, ძველი რიგით
+      let next = started ? ids.filter((q) => answered.has(q) || inPool.has(q)) : ids.filter((q) => inPool.has(q));
+      if (next.length < size) {
+        const have = new Set(next);
+        next = started
+          ? [...next, ...sample(pool.filter((q) => !have.has(q)), size - next.length)]
+          : sample(pool, DRILL_SIZE);
+      }
+      if (next.join() !== ids.join()) {
         d = await prisma.drill.update({
-          where: { id: d.id },
-          data: { questionIds: sample(pool, DRILL_SIZE) },
+          where: { id: found.id },
+          data: { questionIds: next },
           select: { id: true, questionIds: true, sentAt: true },
         });
       }

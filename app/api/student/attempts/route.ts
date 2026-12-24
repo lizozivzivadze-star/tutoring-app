@@ -61,6 +61,16 @@ if (!authorized) {
     );
   }
 
+  // მხოლოდ ბოლომდე გაკეთებული ტესტი ინახება: ყოველ შეკითხვაზე ჩანაწერი უნდა მოვიდეს
+  // (დროის გასვლისას — უპასუხოდ, null). ნახევარი ტესტი არქივში არ ხვდება.
+  const seen = new Set(answers.map((a) => a.questionId));
+  if (sentTest.test.questions.some((q) => !seen.has(q.id))) {
+    return NextResponse.json(
+      { error: "ტესტი ბოლომდე არ არის გაკეთებული. გთხოვთ, გააგრძელოთ." },
+      { status: 400 }
+    );
+  }
+
   // Score is computed here from the stored correct options — never
   // taken from the client — so nothing about scoring can be spoofed
   // by editing the request.
