@@ -28,7 +28,7 @@ export default function StudentTestsPage() {
   // რენდომ/ქრეშ pool-ები და ღია ტესტები
   const [drills, setDrills] = useState<{
     pools: { random: number; crash: number };
-    drills: { random: { id: string } | null; crash: { id: string } | null };
+    drills: { random: { id: string; count: number } | null; crash: { id: string; count: number } | null };
   } | null>(null);
   const [error, setError] = useState("");
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
@@ -190,10 +190,12 @@ export default function StudentTestsPage() {
                 const d = drills.drills[kind];
                 return (
                   <p key={kind} className="text-sm text-ink-soft">
-                    {kind} pool count: {drills.pools[kind]}.{" "}
+                    {/* pool-ში რამდენი შეკითხვაა და ტესტში რამდენი გადადის (მაქს. 15) */}
+                    {kind === "random" ? "რენდომ" : "ქრეშ"} pool-ში ({drills.pools[kind]} შ)
+                    {d ? ": " : ""}
                     {d ? (
-                      <Link href={`/dashboard/student/drill/${d.id}`} className="font-medium text-marker hover:text-marker-hover">
-                        დაწყება →
+                      <Link href={`/dashboard/student/drill/${d.id}`} className="inline-block font-medium text-marker hover:text-marker-hover">
+                        ტესტის დაწყება ({d.count} შ) →
                       </Link>
                     ) : null}
                   </p>
