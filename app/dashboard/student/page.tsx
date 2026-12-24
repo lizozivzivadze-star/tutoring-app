@@ -40,13 +40,8 @@ export default function StudentDashboard() {
       .then((r) => r.json())
       .then((data) => {
         setPending(data.pending ?? []);
-        // აიქონის წითელი წრე = გაუკეთებელი ტესტების რაოდენობა
-        const count = (data.pending ?? []).length;
-        setStudentPendingCount(count);
-        try {
-          if (count > 0) navigator.setAppBadge?.(count)?.catch(() => {});
-          else navigator.clearAppBadge?.()?.catch(() => {});
-        } catch {}
+        // წითელი წრე (მენიუში და აპის აიქონზე) — student-tabs.tsx
+        setStudentPendingCount((data.pending ?? []).length);
       })
       .catch(() => {});
     fetch("/api/student/drills")

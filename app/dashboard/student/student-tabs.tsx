@@ -29,7 +29,14 @@ let sentCount: number | null = null;
 let drillCount: number | null = null;
 const totalCount = () => (sentCount === null || drillCount === null ? 0 : sentCount + drillCount);
 function announce() {
-  window.dispatchEvent(new CustomEvent("student-pending-count", { detail: totalCount() }));
+  const n = totalCount();
+  window.dispatchEvent(new CustomEvent("student-pending-count", { detail: n }));
+  // იგივე რიცხვი ტელეფონის ეკრანზე, აპის აიქონზე
+  if (sentCount === null || drillCount === null) return;
+  try {
+    if (n > 0) navigator.setAppBadge?.(n)?.catch(() => {});
+    else navigator.clearAppBadge?.()?.catch(() => {});
+  } catch {}
 }
 export function setStudentPendingCount(n: number) {
   sentCount = n;

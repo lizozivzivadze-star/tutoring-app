@@ -1,7 +1,8 @@
 import { prisma } from "@/lib/prisma";
+import { ensureDrills } from "@/lib/pools";
 import { sendPush, vapidConfigured } from "@/lib/web-push";
 
-// მოსწავლის გაუკეთებელი ტესტების რაოდენობა (აიქონის წითელი წრისთვის) —
+// მოსწავლის გაუკეთებელი, მასწავლებლის გამოგზავნილი ტესტების რაოდენობა —
 // იგივე წესით, რაც მოსწავლის გვერდზე „ახალი ტესტები“.
 export async function pendingCount(studentId: string) {
   const student = await prisma.student.findUnique({
@@ -20,6 +21,17 @@ export async function pendingCount(studentId: string) {
   });
 }
 
+// აპის აიქონის წითელი წრე: მასწავლებლის ტესტები + რენდომი + ქრეში (როგორც აპის შიგნით)
+async function badgeCount(studentId: string) {
+  const [sent, open] = await Promise.all([
+    pendingCount(studentId),
+    ensureDrills(studentId)
+      .then(({ drills }) => (drills.random ? 1 : 0) + (drills.crash ? 1 : 0))
+      .catch(() => 0),
+  ]);
+  return sent + open;
+}
+
 // ახალი ტესტის შეტყობინება მოსწავლეებს. შეცდომა ტესტის გაგზავნას არ აჩერებს.
 export async function notifyNewTest(studentIds: string[]) {
   if (!vapidConfigured() || studentIds.length === 0) return;
@@ -30,7 +42,7 @@ export async function notifyNewTest(studentIds: string[]) {
 
   const counts = new Map<string, number>();
   for (const id of new Set(subs.map((s) => s.studentId))) {
-    counts.set(id, await pendingCount(id));
+    counts.set(id, await badgeCount(id));
   }
 
   await Promise.allSettled(
