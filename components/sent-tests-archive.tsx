@@ -49,15 +49,18 @@ function ymd(iso: string) {
 // თუ ყველაფერი არ ეტევა, ვიწროვდება მხოლოდ ჯგუფი, მოსწავლე და ტესტი (ტექსტი თითით იწევა).
 // გასწორება: პირველი სვეტი მარცხნივ, შუები ცენტრში, ბოლო მარჯვნივ.
 const NAME_COL = "minmax(0,max-content)";
-const chronoCols = (studentMode: boolean, retake = studentMode) =>
-  studentMode
-    ? `max-content ${NAME_COL} ${NAME_COL} max-content max-content${retake ? " max-content" : ""}`
-    : `max-content ${NAME_COL} ${NAME_COL} ${NAME_COL} max-content max-content max-content`;
+const chronoCols = (retake: boolean) =>
+  `max-content ${NAME_COL} ${NAME_COL} max-content max-content${retake ? " max-content" : ""}`;
+// მასწავლებელი/ტესტერი, ტელეფონზე: ჯგუფი, მოსწავლე და ტესტი თავისუფალ ადგილს მუდმივი წილებით
+// იყოფს (არა ტექსტის სიგრძით), რომ ზედა ხატულებს შორის დაშორებები უფრო თანაბარი იყოს.
+const TEACHER_COLS =
+  "grid-cols-[max-content_minmax(0,0.8fr)_minmax(0,1fr)_minmax(0,1.4fr)_max-content_max-content_max-content] " +
+  "sm:grid-cols-[max-content_minmax(0,max-content)_minmax(0,max-content)_minmax(0,max-content)_max-content_max-content_max-content]";
 
 function ChronoHeader({ studentMode, retake = studentMode }: { studentMode: boolean; retake?: boolean }) {
   return (
     <div className="col-span-full grid grid-cols-subgrid items-center md:px-2 font-body text-ink-soft">
-      <span className="text-left">🗓️</span>
+      <span className={studentMode ? "text-left" : "text-center"}>🗓️</span>
       <span className="min-w-0 text-center">👥</span>
       {!studentMode && (
         <span className="min-w-0 text-center">🎓</span>
@@ -69,7 +72,7 @@ function ChronoHeader({ studentMode, retake = studentMode }: { studentMode: bool
           <UiIcon name="refresh" />
         </div>
       )}
-      <div className={`flex ${retake ? "justify-center" : "justify-end"}`}>
+      <div className={`flex ${retake || !studentMode ? "justify-center" : "justify-end"}`}>
         <UiIcon name="results" />
       </div>
       {retake && (
@@ -94,7 +97,7 @@ function ChronoRow({
 }) {
   return (
     <div
-      className={`col-span-full grid grid-cols-subgrid items-center md:px-2 py-[7px] font-body text-[14px] ${
+      className={`col-span-full grid grid-cols-subgrid items-center md:px-2 ${studentMode ? "py-[7px]" : "py-[10px]"} font-body text-[14px] ${
         row.kind === "random" ? "text-[#b8860b]" : row.kind === "crash" ? "text-danger" : "text-ink"
       }`}
     >
@@ -337,8 +340,8 @@ export default function SentTestsArchive({
 
       {list.length > 0 && (
           <div
-            className="grid w-full justify-between gap-y-[3px] gap-x-2 sm:gap-x-6"
-            style={{ gridTemplateColumns: chronoCols(layoutStudent, studentMode) }}
+            className={`grid w-full justify-between gap-y-[3px] gap-x-2 sm:gap-x-6 ${layoutStudent ? "" : TEACHER_COLS}`}
+            style={layoutStudent ? { gridTemplateColumns: chronoCols(studentMode) } : undefined}
           >
             <ChronoHeader studentMode={layoutStudent} retake={studentMode} />
             {list.slice(0, visible).map((item) => (

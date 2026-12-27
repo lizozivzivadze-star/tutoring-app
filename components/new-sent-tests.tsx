@@ -110,7 +110,7 @@ export default function NewSentTests({
               {items.map((item) => (
                 <div
                   key={item.id}
-                  className="flex items-center gap-2 px-2 py-[11px] text-[14px] text-ink"
+                  className="flex items-center gap-2 px-2 py-[8px] text-[14px] text-ink"
                 >
                   <span className="shrink-0 text-ink-soft">{ymd(item.sentAt)}</span>
                   <HScrollText className="flex-1 min-w-0">{item.title}</HScrollText>
