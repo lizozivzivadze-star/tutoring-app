@@ -94,7 +94,8 @@ export default function NewSentTests({
       </h2>
 
       {open && (
-        <div>
+        // -12px: სათაურიდან პირველ სტრიქონამდე იგივე მანძილია, რაც „ყველა გაკეთებული ტესტში"
+        <div className={items && items.length > 0 && !error ? "-mt-3" : ""}>
           {error && (
             <p className="px-3 py-3 text-sm text-danger text-center">{error}</p>
           )}
