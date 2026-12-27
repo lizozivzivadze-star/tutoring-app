@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { getCurrentTesterId } from "@/lib/current-teacher";
+import { MAP_REQUIRED_ERROR, ownsMap } from "@/lib/test-map";
 
 async function loadOwned(testId: string, testerId: string) {
   const test = await prisma.test.findUnique({
@@ -58,7 +59,7 @@ export async function PATCH(
     return NextResponse.json({ error: "not found" }, { status: 404 });
   }
 
-  const { themeId, title, instruction, published, questions, republish, activated } =
+  const { themeId, title, instruction, published, questions, republish, activated, mapImageId } =
     await req.json();
 
   // ტესტი უკვე გაკეთებულია (აქვს შედეგები) და შეკითხვები იცვლება →
@@ -80,6 +81,17 @@ export async function PATCH(
       { error: "გასააქტიურებლად ჯერ გამოაქვეყნეთ ტესტი" },
       { status: 400 }
     );
+  }
+
+  // რუკის ანალიზი: mapImageId თუ არ მოვიდა, ძველი რუკა რჩება
+  const isMap = existing.type === "type2";
+  const finalMapId: string | null =
+    isMap && mapImageId !== undefined ? mapImageId || null : existing.mapImageId;
+  if (
+    (finalMapId && finalMapId !== existing.mapImageId && !(await ownsMap(finalMapId, testerId))) ||
+    (isMap && !finalMapId && (published ?? existing.published))
+  ) {
+    return NextResponse.json({ error: MAP_REQUIRED_ERROR }, { status: 400 });
   }
 
   if (questions) {
@@ -131,6 +143,7 @@ export async function PATCH(
       ? {
           title: finalTitle,
           instruction: finalInstruction,
+          ...(isMap && { mapImageId: finalMapId }),
           questions: (
             questions ??
             existing.questions.map((q) => ({
@@ -187,6 +200,7 @@ export async function PATCH(
           order: existing.order,
           title: finalTitle,
           instruction: finalInstruction,
+          mapImageId: finalMapId,
           published: published ?? existing.published,
           activated:
             typeof activated === "boolean" ? activated : existing.activated,
@@ -222,6 +236,7 @@ export async function PATCH(
         themeId: themeId ?? existing.themeId,
         title: finalTitle,
         instruction: finalInstruction,
+        mapImageId: finalMapId,
         published: published ?? existing.published,
         ...(typeof activated === "boolean" && { activated }),
         ...(republish && {

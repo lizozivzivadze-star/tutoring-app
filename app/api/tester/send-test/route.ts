@@ -28,6 +28,8 @@ export async function POST(req: NextRequest) {
   if (!test || test.theme.testerId !== testerId) {
     return NextResponse.json({ error: "ტესტი ვერ მოიძებნა" }, { status: 404 });
   }
+  // რუკის ანალიზი ერთი გვერდია — უკან დაბრუნება არ სჭირდება
+  if (test.type === "type2") settings.allowBack = false;
   if (engine === "flashcards" && test.type !== "type1") {
     return NextResponse.json({ error: "FlashCards მხოლოდ MCQ ტესტისთვისაა" }, { status: 400 });
   }

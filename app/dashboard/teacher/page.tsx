@@ -5,7 +5,7 @@ import { usePreload } from "@/lib/preload";
 import { useEffect, useRef, useState, FormEvent } from "react";
 import { TYPE_LABELS, TestTemplate } from "./tests/types";
 import DropdownSelect from "@/components/dropdown-select";
-import { QUESTION_TIME_SECONDS } from "@/lib/test-taking";
+import { MAP_TIME_SECONDS, QUESTION_TIME_SECONDS } from "@/lib/test-taking";
 const NewSentTests = dynamic(() => import("@/components/new-sent-tests"));
 const SentTestsArchive = dynamic(() => import("@/components/sent-tests-archive"));
 import CollapsibleSection from "@/components/collapsible-section";
@@ -35,6 +35,7 @@ export default function StartTab() {
   const [testsByTheme, setTestsByTheme] = useState<Record<string, TestOption[]>>({});
   const [themeId, setThemeId] = useState("");
   const [questionCounts, setQuestionCounts] = useState<Record<string, number>>({});
+  const [testTypes, setTestTypes] = useState<Record<string, TestTemplate>>({});
   const [selection, setSelection] = useState(""); // "group:<id>" ან "student:<id>"
   const [testId, setTestId] = useState("");
   const [timerOn, setTimerOn] = useState(true);
@@ -131,9 +132,11 @@ export default function StartTab() {
         const themeList: TestOption[] = [];
         const byTheme: Record<string, TestOption[]> = {};
         const counts: Record<string, number> = {};
+        const typeOf: Record<string, TestTemplate> = {};
         (data.themes ?? []).forEach((theme: ThemeWithTests) => {
           theme.tests.forEach((t) => {
             counts[t.id] = t._count?.questions ?? 0;
+            typeOf[t.id] = t.type;
           });
 
           const published = theme.tests.filter((t) => t.published);
@@ -172,6 +175,7 @@ export default function StartTab() {
         setThemeOptions(themeList);
         setTestsByTheme(byTheme);
         setQuestionCounts(counts);
+        setTestTypes(typeOf);
         // „დაწყება" („გაკეთებული ტესტების" popup-იდან): თემა და ტესტი წინასწარ არჩეულია
         const params = new URLSearchParams(window.location.search);
         const preTheme = params.get("theme");
@@ -264,7 +268,10 @@ export default function StartTab() {
   const active = !!testId && !testId.startsWith("fc:"); // FlashCards-ს დრო/უკან არ აქვს
   const themeActive = !!selection || !!themeId; // თემა popup-იდან შეიძლება წინასწარ იყოს არჩეული
   const testStepActive = !!themeId;
-  const totalSeconds = (questionCounts[testId] ?? 0) * QUESTION_TIME_SECONDS;
+  const isMap = testTypes[testId] === "type2"; // რუკის ანალიზი: მხოლოდ დროის ღილაკი
+  const totalSeconds = isMap
+    ? MAP_TIME_SECONDS
+    : (questionCounts[testId] ?? 0) * QUESTION_TIME_SECONDS;
   const timeLabel = `${Math.floor(totalSeconds / 60)}:${String(
     totalSeconds % 60
   ).padStart(2, "0")}`;
@@ -344,30 +351,33 @@ export default function StartTab() {
         />
       </div>
 
+      {/* ღილაკები ტესტის არჩევის შემდეგ ჩნდება: MCQ — ორივე, რუკის ანალიზი — მხოლოდ დრო */}
+      {active && (
       <div className="flex justify-center gap-[6%] mt-2">
         <button
           type="button"
-          disabled={!active}
           onClick={() => {
             setTimerOn((v) => !v);
             setBackOn(false);
           }}
-          className={`${pillBase} ${active && timerOn ? pillOn : pillOff}`}
+          className={`${pillBase} ${timerOn ? pillOn : pillOff}`}
         >
-          {active && timerOn ? `დრო ${timeLabel}` : "დრო"}
+          {timerOn ? `დრო ${timeLabel}` : "დრო"}
         </button>
+        {!isMap && (
         <button
           type="button"
-          disabled={!active}
           onClick={() => {
             if (timerOn) return; // უკან დაბრუნება მხოლოდ გამორთულ დროსთან
             setBackOn((v) => !v);
           }}
-          className={`${pillBase} ${active && !backOn ? pillOn : pillOff}`}
+          className={`${pillBase} ${!backOn ? pillOn : pillOff}`}
         >
-          {active && !backOn ? "swipe back off" : "swipe back"}
+          {!backOn ? "swipe back off" : "swipe back"}
         </button>
+        )}
       </div>
+      )}
 
       <button
         type="submit"

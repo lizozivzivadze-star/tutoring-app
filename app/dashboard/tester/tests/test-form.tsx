@@ -7,6 +7,7 @@ import QuestionEditor, { newQuestion } from "./question-editor";
 import { QuestionDraft, TestTemplate, TYPE_LABELS, TYPES } from "./types";
 import DropdownSelect from "@/components/dropdown-select";
 import UiIcon from "@/components/ui-icon";
+import MapUpload from "./map-upload";
 
 type ThemeOption = { id: string; name: string };
 
@@ -19,6 +20,7 @@ export default function TestForm({
   type,
   initialTitle = "",
   initialInstruction = "",
+  initialMapImageId = null,
   initialPublished = false,
   initialActivated = false,   // ← ახალი
   initialQuestions,
@@ -34,6 +36,7 @@ export default function TestForm({
   type: TestTemplate;
   initialTitle?: string;
   initialInstruction?: string;
+  initialMapImageId?: string | null;
   initialPublished?: boolean;
   initialActivated?: boolean;
   initialQuestions?: QuestionDraft[];
@@ -42,6 +45,7 @@ export default function TestForm({
     themeId: string;
     title: string;
     instruction: string;
+    mapImageId: string | null;
     questions: QuestionDraft[];
     published: boolean;
   }) => Promise<string | void>;
@@ -49,6 +53,7 @@ export default function TestForm({
     themeId: string;
     title: string;
     instruction: string;
+    mapImageId: string | null;
     questions: QuestionDraft[];
     published: boolean;
   }) => Promise<string | void>;
@@ -56,6 +61,7 @@ export default function TestForm({
     themeId: string;
     title: string;
     instruction: string;
+    mapImageId: string | null;
     questions: QuestionDraft[];
     published: boolean;
   }) => Promise<string | void>;
@@ -63,6 +69,7 @@ export default function TestForm({
     themeId: string;
     title: string;
     instruction: string;
+    mapImageId: string | null;
     questions: QuestionDraft[];
     published: boolean;
   }) => Promise<string | void>;
@@ -72,8 +79,11 @@ export default function TestForm({
   const [themes, setThemes] = useState<ThemeOption[]>([]);
   const [themeId, setThemeId] = useState(initialThemeId);
   const [title, setTitle] = useState(initialTitle);
-  // გრიფირების ტექსტის ველი აღარ არის; ბაზაში უკვე ჩაწერილი უცვლელად ბრუნდება
-  const instruction = initialInstruction;
+  // გრიფის ტექსტის ველი მხოლოდ რუკის ანალიზს აქვს; MCQ-ზე ბაზაში უკვე ჩაწერილი უცვლელად ბრუნდება
+  const [instruction, setInstruction] = useState(initialInstruction);
+  const isMap = type === "type2";
+  const [mapImageId, setMapImageId] = useState<string | null>(initialMapImageId);
+  const [mapUploading, setMapUploading] = useState(false);
   const [published, setPublished] = useState(initialPublished);
   const [questions, setQuestions] = useState<QuestionDraft[]>(
     initialQuestions?.length ? initialQuestions : [newQuestion()]
@@ -88,7 +98,7 @@ export default function TestForm({
   const [importNotice, setImportNotice] = useState("");
   const [pendingImport, setPendingImport] = useState<ParsedTest | null>(null);
   // Save ოქროსფერია, სანამ ბოლო შენახვის შემდეგ ტესტში არაფერი შეცვლილა
-  const current = JSON.stringify({ themeId, title, instruction, questions });
+  const current = JSON.stringify({ themeId, title, instruction, mapImageId, questions });
   const [savedSnap, setSavedSnap] = useState<string | null>(() =>
     initialQuestions ? current : null
   );
@@ -168,6 +178,7 @@ export default function TestForm({
           themeId,
           title,
           instruction,
+          mapImageId: isMap ? mapImageId : null,
           questions,
           published: nextPublished,
         })
@@ -220,7 +231,7 @@ export default function TestForm({
             options={TYPES.map((t) => ({
               value: t,
               label: TYPE_LABELS[t],
-              disabled: t !== "type1",
+              disabled: t !== "type1" && t !== "type2",
             }))}
           />
         ) : (
@@ -238,6 +249,30 @@ export default function TestForm({
           className={inputClass}
         />
       </div>
+
+      {isMap && (
+        <>
+          <div>
+            <label className="block text-sm text-ink-soft mb-2">გრიფის ტექსტი</label>
+            <textarea
+              rows={3}
+              maxLength={500}
+              value={instruction}
+              onChange={(e) => setInstruction(e.target.value)}
+              onFocus={(e) =>
+                e.currentTarget.scrollIntoView({ behavior: "smooth", block: "center" })
+              }
+              className={inputClass}
+            />
+          </div>
+          <MapUpload
+            mapImageId={mapImageId}
+            onChange={setMapImageId}
+            uploading={mapUploading}
+            onUploading={setMapUploading}
+          />
+        </>
+      )}
 
             {/* ფაილიდან ატვირთვა — გაკეთებულ ტესტზეც (ახალი ვერსია შეიქმნება) */}
             {true && (
@@ -335,7 +370,7 @@ export default function TestForm({
       <div className="grid grid-cols-3 gap-3 border-t border-paper-line pt-4">
         <button
           onClick={() => run("save")}
-          disabled={saving !== null}
+          disabled={saving !== null || mapUploading}
           className={`rounded-full border-2 text-sm font-medium py-2.5 transition-colors disabled:opacity-50 ${
             savedSnap === current
               ? "border-gold bg-gold text-ink"
@@ -346,7 +381,7 @@ export default function TestForm({
         </button>
         <button
           onClick={() => run(published ? "unpublish" : "publish")}
-          disabled={saving !== null}
+          disabled={saving !== null || mapUploading}
           className={`rounded-full border-2 text-sm font-medium py-2.5 transition-colors disabled:opacity-50 ${
             published
               ? "border-gold bg-gold text-ink"
@@ -362,7 +397,7 @@ export default function TestForm({
         {onActivate && (
           <button
             onClick={() => run(activated ? "deactivate" : "activate")}
-            disabled={saving !== null}
+            disabled={saving !== null || mapUploading}
             className={`rounded-full border-2 text-sm font-medium py-2.5 transition-colors disabled:opacity-50 ${
               activated
                 ? "border-gold bg-gold text-ink"

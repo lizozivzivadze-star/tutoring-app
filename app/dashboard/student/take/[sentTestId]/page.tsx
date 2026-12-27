@@ -2,7 +2,8 @@
 
 import { useEffect, useState, useCallback, useRef } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { QUESTION_TIME_SECONDS } from "@/lib/test-taking";
+import { MAP_TIME_SECONDS, OPTION_LETTERS, QUESTION_TIME_SECONDS } from "@/lib/test-taking";
+import MapTest from "@/components/map-test";
 import LoadingBar from "@/components/loading-bar";
 import { formatDuration } from "@/lib/format-time";
 import { loadProgress, saveProgress, clearProgress, uploadResult, type Progress } from "@/lib/test-progress";
@@ -15,12 +16,14 @@ type TestData = {
   instruction: string | null;
   timerEnabled: boolean;
   allowBack: boolean;
+  type?: string; // "type2" = რუკის ანალიზი (components/map-test.tsx)
+  mapImageId?: string | null;
   questions: Question[];
 };
 
 type Answer = { questionId: string; selectedOptionId: string | null };
 
-type Stage = "loading" | "instructions" | "question" | "submitting" | "offline" | "error" | "already-done";
+type Stage = "loading" | "instructions" | "question" | "map" | "submitting" | "offline" | "error" | "already-done";
 
 function getTimeColor(secondsLeft: number, totalSeconds: number) {
   const ratio = Math.max(0, Math.min(1, secondsLeft / totalSeconds));
@@ -76,11 +79,14 @@ export default function TakeTestPage() {
   const submit = useCallback(
     async (finalAnswers: Answer[]) => {
       setStage("submitting");
-      const durationSeconds = startedAtRef.current
+      let durationSeconds = startedAtRef.current
         ? Math.round((Date.now() - startedAtRef.current) / 1000)
         : null;
       // ჯერ ტელეფონში ვინახავთ, რომ ინტერნეტის გარეშეც არ დაიკარგოს
       const t = liveRef.current.test ?? loadProgress(sentTestId)?.test;
+      if (t?.type === "type2" && t.timerEnabled && durationSeconds !== null) {
+        durationSeconds = Math.min(durationSeconds, MAP_TIME_SECONDS);
+      }
       // ყოველ შეკითხვაზე ჩანაწერი (გამოტოვებულზე — უპასუხო): სერვერი მხოლოდ სრულ ტესტს იღებს
       const answers: Answer[] = t
         ? t.questions.map((q, i) => finalAnswers[i] ?? { questionId: q.id, selectedOptionId: null })
@@ -106,6 +112,15 @@ export default function TakeTestPage() {
   // (შეწყვეტილ შეკითხვაზე მონიშნული რჩება), რომ შეწყვეტით დრო არ „მოიგოს".
   function resume(saved: Progress) {
     const t = saved.test;
+    if (t.type === "type2") {
+      // რუკის ანალიზი: მონიშნული პასუხები და დარჩენილი დრო გრძელდება
+      answersRef.current = saved.answers as Answer[];
+      startedAtRef.current = Date.now() - saved.elapsedMs;
+      liveRef.current = { test: t, questionIndex: 0, selected: null };
+      setTest(t);
+      setStage("map");
+      return;
+    }
     const answers: (Answer | null)[] = [...saved.answers];
     let index = saved.questionIndex;
     let sel = saved.selected;
@@ -167,7 +182,7 @@ export default function TakeTestPage() {
         saved.test.questions.length === data.questions.length &&
         saved.test.questions.every((q, i) => q.id === data.questions[i].id);
       if (saved && same) {
-        resume(saved);
+        resume({ ...saved, test: { ...saved.test, mapImageId: data.mapImageId } });
         return;
       }
       if (saved) clearProgress(sentTestId); // ტესტი შეიცვალა — თავიდან
@@ -288,6 +303,12 @@ useEffect(() => {
     };
   }, [stage, sentTestId, finishUpload]);
 
+  // რუკა ინსტრუქციის გვერდზევე იტვირთება, რომ დაწყებისას მაშინვე ჩანდეს
+  const mapImageId = test?.mapImageId;
+  useEffect(() => {
+    if (mapImageId) new Image().src = `/api/maps/${mapImageId}`;
+  }, [mapImageId]);
+
   // ტელეფონის "უკან" ან აპის დახურვა ტესტს აჩერებს და არ ასრულებს: პასუხები ტელეფონშია შენახული
   // (persist) და ტესტი მერე გრძელდება. არქივში მხოლოდ ბოლომდე გაკეთებული ტესტი ხვდება.
 
@@ -309,6 +330,19 @@ useEffect(() => {
 
   if (!test) return null;
 
+  const isMap = test.type === "type2";
+
+  if (stage === "map") {
+    return (
+      <MapTest
+        test={test}
+        startedAt={startedAtRef.current ?? Date.now()}
+        initialAnswers={answersRef.current}
+        onSubmit={submit}
+      />
+    );
+  }
+
   if (stage === "instructions") {
     return (
 <main className="min-h-screen flex justify-center pt-12 pb-28">
@@ -317,11 +351,17 @@ useEffect(() => {
   ინსტრუქცია
 </h1>
           <div className="text-sm text-ink-soft mb-12 text-center flex flex-col gap-4">
-  <p>ტესტში {test.questions.length} შეკითხვაა.</p>
+  {isMap ? (
+    <p>ტესტში მოცემულია რუკა და {test.questions.length} შეკითხვა. თავიდანვე ყველა ჩანს</p>
+  ) : (
+    <p>ტესტში {test.questions.length} შეკითხვაა.</p>
+  )}
   <hr className="mx-auto w-1/4 border-paper-line" />
   <p>თითოეულს პასუხის 4 ვარიანტი აქვს, რომელთაგან 1 არის სწორი.</p>
   <hr className="mx-auto w-1/4 border-paper-line" />
-  {test.timerEnabled ? (
+  {test.timerEnabled && isMap ? (
+    <p>ტესტის გასაკეთებლად გაქვთ {MAP_TIME_SECONDS / 60} წუთი მაქსიმუმ.</p>
+  ) : test.timerEnabled ? (
     <p>
       თითო შეკითხვაზე გაქვთ {QUESTION_TIME_SECONDS} წამი სწორი პასუხის
       მოსანიშნად.
@@ -329,11 +369,17 @@ useEffect(() => {
   ) : (
     <p>შეკითხვებზე პასუხის გაცემისთვის დრო შეზღუდული არ გაქვთ.</p>
   )}
+  {isMap && test.instruction && (
+    <>
+      <hr className="mx-auto w-1/4 border-paper-line" />
+      <p className="whitespace-pre-line">{test.instruction}</p>
+    </>
+  )}
 </div>
           <button
             onClick={() => {
               startedAtRef.current = Date.now();
-              setStage("question");
+              setStage(isMap ? "map" : "question");
             }}
             className="w-full rounded-full bg-gold text-ink font-medium py-3
                        hover:bg-gold-hover transition-colors"
@@ -389,7 +435,7 @@ useEffect(() => {
                   : "border-paper-line bg-white hover:border-ink-soft"
               }`}
             >
-              <span className="text-ink-soft text-sm w-4">{i + 1}</span>
+              <span className="text-ink-soft text-sm w-4">{OPTION_LETTERS[i]}</span>
               <input
                 type="radio"
                 name="answer"

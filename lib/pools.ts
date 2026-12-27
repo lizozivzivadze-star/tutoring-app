@@ -18,7 +18,11 @@ export const drillTitle = (count: number) => `${count} შეკითხვა 
 export async function computePools(studentIds: string[]) {
   const [mcq, drill] = await Promise.all([
     prisma.attemptAnswer.findMany({
-      where: { attempt: { studentId: { in: studentIds }, sentTest: { engine: "mcq" } } },
+      where: {
+        attempt: { studentId: { in: studentIds }, sentTest: { engine: "mcq" } },
+        // რუკის ანალიზის შეკითხვებს რუკის გარეშე ვერ უპასუხებ — pool-ებში არ ხვდება
+        question: { test: { type: { not: "type2" } } },
+      },
       select: {
         questionId: true,
         selectedOptionId: true,

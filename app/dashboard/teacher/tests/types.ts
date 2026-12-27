@@ -39,6 +39,7 @@ export type QuestionDraft = {
 export type PublishedSnapshot = {
   title: string;
   instruction: string | null;
+  mapImageId?: string | null; // რუკის ანალიზი
   questions: {
     prompt: string;
     options: { text: string; isCorrect: boolean }[];
@@ -51,6 +52,7 @@ export type TestDetail = {
   type: TestTemplate;
   title: string;
   instruction: string | null;
+  mapImageId: string | null; // რუკის ანალიზი
   published: boolean;
   activated: boolean;
   updatedAt: string;

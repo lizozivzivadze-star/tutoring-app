@@ -8,6 +8,7 @@ import TestForm from "../test-form";
 import { QuestionDraft, TestDetail, TYPE_LABELS } from "../types";
 import ConfirmDialog from "@/components/confirm-dialog";
 import LoadingBar from "@/components/loading-bar";
+import MapViewer from "@/components/map-viewer";
 import UiIcon from "@/components/ui-icon";
 
 function toDrafts(test: TestDetail): QuestionDraft[] {
@@ -84,6 +85,7 @@ export default function TestDetailPage() {
       themeId: string;
       title: string;
       instruction: string;
+      mapImageId: string | null;
       questions: QuestionDraft[];
       published: boolean;
     },
@@ -96,6 +98,7 @@ export default function TestDetailPage() {
         themeId: values.themeId,
         title: values.title,
         instruction: values.instruction,
+        mapImageId: values.mapImageId,
         published: values.published,
         republish: options?.republish ?? false,
         ...(options?.activate
@@ -155,6 +158,7 @@ export default function TestDetailPage() {
   const display: {
     title: string;
     instruction: string | null;
+    mapImageId?: string | null;
     questions: {
       id?: string;
       prompt: string;
@@ -163,6 +167,7 @@ export default function TestDetailPage() {
   } = snapshot ?? {
     title: test.title,
     instruction: test.instruction,
+    mapImageId: test.mapImageId,
     questions: test.questions,
   };
   const hasUnpublishedEdits =
@@ -209,6 +214,7 @@ return (
           type={test.type}
           initialTitle={test.title}
           initialInstruction={test.instruction ?? ""}
+          initialMapImageId={test.mapImageId}
           initialPublished={test.published}
           initialActivated={test.activated}          
           initialQuestions={toDrafts(test)}
@@ -251,6 +257,12 @@ return (
             </div>
             <p className="text-xs text-ink-soft">{TYPE_LABELS[test.type]}</p>
           </div>
+
+          {display.mapImageId && (
+            <div className="aspect-square w-full max-w-lg mx-auto border border-paper-line">
+              <MapViewer key={display.mapImageId} mapId={display.mapImageId} />
+            </div>
+          )}
 
           <div className="flex flex-col gap-3 border-t border-paper-line pt-4">
             {display.questions.map((q, i) => (

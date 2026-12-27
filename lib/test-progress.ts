@@ -14,6 +14,8 @@ export type SavedTest = {
   instruction: string | null;
   timerEnabled: boolean;
   allowBack: boolean;
+  type?: string; // "type2" = რუკის ანალიზი
+  mapImageId?: string | null;
   questions: { id: string; prompt: string; options: { id: string; text: string }[] }[];
 };
 export type Progress = {

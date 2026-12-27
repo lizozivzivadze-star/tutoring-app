@@ -237,6 +237,8 @@ model Test {
   // გასაგზავნი სია, სტატისტიკა), მაგრამ ბაზაში რჩება — ძველი შედეგების
   // შეკითხვები/პასუხები მასზეა მიბმული.
   replacedById String?
+  // რუკის ანალიზი (type2): MapImage.id
+  mapImageId String?
 
   @@index([themeId])
 }
@@ -374,4 +376,16 @@ model DrillAnswer {
 
   @@unique([drillId, questionId])
   @@index([drillId])
+}
+
+// რუკის ანალიზის (type2) სურათი. ჩანაწერი აღარასდროს იცვლება: ახალი სურათი = ახალი id
+// (Test.mapImageId), ამიტომ ტესტის ძველ ვერსიას და ძველ შედეგებს თავისი რუკა რჩება და
+// ტელეფონს სურათის სამუდამოდ დამახსოვრება შეუძლია. გამოუყენებლებს app/api/maps შლის.
+model MapImage {
+  id        String   @id @default(cuid())
+  testerId  String
+  image     Bytes    // WebP
+  createdAt DateTime @default(now())
+
+  @@index([testerId])
 }

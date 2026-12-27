@@ -4,11 +4,13 @@ import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
 import LoadingBar from "@/components/loading-bar";
+import MapViewer from "@/components/map-viewer";
 import { formatDateTime, formatDuration } from "@/lib/format-time";
 
 type ReviewData = {
   attemptId: string;
   testTitle: string;
+  mapImageId: string | null;
   completedAt: string;
   durationSeconds: number | null;
   studentEmail: string;
@@ -62,6 +64,12 @@ export default function ReviewPage() {
 <li>{data.studentName}</li>
 <li>ხანგრძლივობა: {formatDuration(data.durationSeconds)}</li>
 </ul>
+
+        {data.mapImageId && (
+          <div className="aspect-square w-full max-w-lg mx-auto border border-paper-line mb-6">
+            <MapViewer mapId={data.mapImageId} />
+          </div>
+        )}
 
         <div className="flex flex-col gap-4 border-t border-paper-line pt-4">
           {data.questions.map((q, i) => (

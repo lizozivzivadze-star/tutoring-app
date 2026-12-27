@@ -5,6 +5,7 @@ import { useParams } from "next/navigation";
 import Link from "next/link";
 import { PublishedSnapshot, TestTemplate, TYPE_LABELS } from "../types";
 import LoadingBar from "@/components/loading-bar";
+import MapViewer from "@/components/map-viewer";
 import UiIcon from "@/components/ui-icon";
 
 type TeacherTestView = {
@@ -78,6 +79,12 @@ export default function TeacherTestViewPage() {
           </div>
           <p className="text-xs text-ink-soft">{TYPE_LABELS[test.type]}</p>
         </div>
+
+        {display.mapImageId && (
+          <div className="aspect-square w-full max-w-lg mx-auto border border-paper-line">
+            <MapViewer key={display.mapImageId} mapId={display.mapImageId} />
+          </div>
+        )}
 
         <div className="flex flex-col gap-3 border-t border-paper-line pt-4">
           {display.questions.map((q, i) => (

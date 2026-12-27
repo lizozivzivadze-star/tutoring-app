@@ -25,11 +25,11 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "not found" }, { status: 404 });
   }
 
-  // ტესტი მოსწავლის მასწავლებლის/ტესტერის თემებიდან, გამოქვეყნებული, ღია, mcq
+  // ტესტი მოსწავლის მასწავლებლის/ტესტერის თემებიდან, გამოქვეყნებული, ღია, mcq ან რუკის ანალიზი
   const test = await prisma.test.findFirst({
     where: {
       id: testId,
-      type: "type1",
+      type: { in: ["type1", "type2"] },
       published: true,
       activated: true,
       replacedById: null,

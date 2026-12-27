@@ -3,3 +3,9 @@
 // future template needs a different pace, this becomes a per-test
 // value instead of a constant.
 export const QUESTION_TIME_SECONDS = 30;
+
+// რუკის ანალიზი (type2): ერთი საერთო დრო მთელ ტესტზე.
+export const MAP_TIME_SECONDS = 15 * 60;
+
+// პასუხის ვარიანტების ნიშნები (მაქსიმუმ 4 ვარიანტია)
+export const OPTION_LETTERS = ["ა", "ბ", "გ", "დ"];

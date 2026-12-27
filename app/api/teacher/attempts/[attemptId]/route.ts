@@ -20,7 +20,12 @@ export async function GET(
       // (და არა ტესტის მიმდინარე ვერსიიდან) — რედაქტირების შემდეგ ძველი შედეგი არ იცვლება
       answers: {
         include: {
-          question: { include: { options: { orderBy: { order: "asc" } } } },
+          question: {
+            include: {
+              options: { orderBy: { order: "asc" } },
+              test: { select: { mapImageId: true } },
+            },
+          },
         },
       },
       sentTest: { include: { test: true } },
@@ -40,6 +45,7 @@ export async function GET(
   return NextResponse.json({
     attemptId: attempt.id,
     testTitle: attempt.sentTest.test.title,
+    mapImageId: answered[0]?.question.test.mapImageId ?? null,
     completedAt: attempt.completedAt,
     durationSeconds: attempt.durationSeconds,
     score: attempt.score,

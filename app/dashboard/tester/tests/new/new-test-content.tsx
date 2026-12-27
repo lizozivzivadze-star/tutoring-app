@@ -18,6 +18,7 @@ type FormValues = {
   themeId: string;
   title: string;
   instruction: string;
+  mapImageId: string | null;
   questions: QuestionDraft[];
   published: boolean;
 };
@@ -56,6 +57,7 @@ async function persist(
           themeId: values.themeId,
           title: values.title,
           instruction: values.instruction,
+          mapImageId: values.mapImageId,
           published: values.published,
           questions: toApiQuestions(values.questions),
           republish: options?.republish ?? false,
@@ -71,6 +73,7 @@ async function persist(
             type,
             title: values.title,
             instruction: values.instruction,
+            mapImageId: values.mapImageId,
             published: values.published,
             questions: toApiQuestions(values.questions),
           }),

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getCurrentTesterId } from "@/lib/current-teacher";
+import { MAP_REQUIRED_ERROR, ownsMap } from "@/lib/test-map";
 
 const VALID_TYPES = ["type1", "type2", "type3"] as const;
 
@@ -19,14 +20,13 @@ export async function POST(
     return NextResponse.json({ error: "not found" }, { status: 404 });
   }
 
-  const { type, title, instruction, questions, published } = await req.json();
+  const { type, title, instruction, questions, published, mapImageId: rawMapId } = await req.json();
 
   if (!VALID_TYPES.includes(type)) {
     return NextResponse.json({ error: "invalid type" }, { status: 400 });
   }
-  if (type !== "type1") {
-    // Only the MCQ template (type1) exists so far — type2/type3 are
-    // reserved slots in the UI for templates not designed yet.
+  if (type === "type3") {
+    // type3 is a reserved slot in the UI for a template not designed yet.
     return NextResponse.json(
       { error: "ეს შაბლონი ჯერ არ არის მზად" },
       { status: 400 }
@@ -59,6 +59,14 @@ export async function POST(
     }
   }
 
+  const mapImageId: string | null = type === "type2" && rawMapId ? rawMapId : null;
+  if (mapImageId && !(await ownsMap(mapImageId, testerId))) {
+    return NextResponse.json({ error: MAP_REQUIRED_ERROR }, { status: 400 });
+  }
+  if (type === "type2" && published && !mapImageId) {
+    return NextResponse.json({ error: MAP_REQUIRED_ERROR }, { status: 400 });
+  }
+
   const last = await prisma.test.findFirst({
     where: { themeId, type },
     orderBy: { order: "desc" },
@@ -74,6 +82,7 @@ export async function POST(
     ? {
         title: title.trim(),
         instruction: instruction?.trim() || null,
+        ...(type === "type2" && { mapImageId }),
         questions: questions.map(
           (q: { prompt: string; options: { text: string; isCorrect: boolean }[] }) => ({
             prompt: q.prompt.trim(),
@@ -92,6 +101,7 @@ export async function POST(
       type,
       title: title.trim(),
       instruction: instruction?.trim() || null,
+      mapImageId,
       published: Boolean(published),
       publishedAt: published ? now : null,
       updatedAt: now,

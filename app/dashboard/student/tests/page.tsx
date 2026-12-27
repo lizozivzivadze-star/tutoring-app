@@ -215,7 +215,7 @@ export default function StudentTestsPage() {
                 hideEmptyThemes
                 attemptsLabel={(st) => String(st.attempts)}
                 canStart={(t) =>
-                  t.type === "type1" ? t.activated || !!data.info[t.id]?.pendingSentTestId : !!data.info[t.id]?.pendingSentTestId
+                  t.type === "type1" || t.type === "type2" ? t.activated || !!data.info[t.id]?.pendingSentTestId : !!data.info[t.id]?.pendingSentTestId
                 }
                 onStart={(_theme, t) => startTest(t)}
                 onRedo={redo}

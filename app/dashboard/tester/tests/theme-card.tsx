@@ -258,7 +258,7 @@ export default function ThemeCard({
           const tests = theme.tests
             .filter((t) => t.type === type)
             .sort((a, b) => a.order - b.order);
-          const templateReady = type === "type1";
+          const templateReady = type === "type1" || type === "type2";
 
           return (
             <div key={type} className="text-sm">
