@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useCallback, useRef } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { GRIF_TEXT, MAP_TIME_SECONDS, OPTION_LETTERS, QUESTION_TIME_SECONDS } from "@/lib/test-taking";
+import { MAP_TIME_SECONDS, OPTION_LETTERS, QUESTION_TIME_SECONDS } from "@/lib/test-taking";
 import MapTest from "@/components/map-test";
 import LoadingBar from "@/components/loading-bar";
 import { formatDuration } from "@/lib/format-time";
@@ -369,10 +369,10 @@ useEffect(() => {
   ) : (
     <p>შეკითხვებზე პასუხის გაცემისთვის დრო შეზღუდული არ გაქვთ.</p>
   )}
-  {isMap && (
+  {isMap && test.instruction && (
     <>
       <hr className="mx-auto w-1/4 border-paper-line" />
-      <p>{GRIF_TEXT}</p>
+      <p className="whitespace-pre-line">{test.instruction}</p>
     </>
   )}
 </div>
