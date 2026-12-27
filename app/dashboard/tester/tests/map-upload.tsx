@@ -1,7 +1,6 @@
 "use client";
 
 import { useRef, useState } from "react";
-import MapViewer from "@/components/map-viewer";
 
 const MAX_SIDE = 1600; // px — გადიდებისას წარწერები რომ იკითხებოდეს
 
@@ -50,6 +49,7 @@ export default function MapUpload({
 }) {
   const fileRef = useRef<HTMLInputElement>(null);
   const [error, setError] = useState("");
+  const [fileName, setFileName] = useState("");
 
   async function upload(file: File) {
     setError("");
@@ -70,6 +70,7 @@ export default function MapUpload({
         setError(data?.error ?? "რუკა ვერ აიტვირთა");
         return;
       }
+      setFileName(file.name);
       onChange(data.id);
     } finally {
       onUploading(false);
@@ -100,10 +101,9 @@ export default function MapUpload({
         {uploading ? "იტვირთება..." : "Browse"}
       </button>
       {error && <p className="text-sm text-danger text-center">{error}</p>}
+      {/* თვითონ რუკა ტესტის ნახვის გვერდზე ჩანს; აქ მხოლოდ სახელი, რომ გვერდი არ დაგრძელდეს */}
       {mapImageId && (
-        <div className="aspect-square w-full border border-paper-line">
-          <MapViewer key={mapImageId} mapId={mapImageId} />
-        </div>
+        <p className="text-xs text-ink-soft text-center truncate">{fileName || "რუკა მიბმულია"}</p>
       )}
     </div>
   );
