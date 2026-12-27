@@ -384,7 +384,7 @@ model DrillAnswer {
 model MapImage {
   id        String   @id @default(cuid())
   testerId  String
-  image     Bytes    // WebP
+  image     Bytes    // WebP ან JPEG
   createdAt DateTime @default(now())
 
   @@index([testerId])

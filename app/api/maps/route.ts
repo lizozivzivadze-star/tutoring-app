@@ -5,20 +5,15 @@ import { getCurrentTesterId } from "@/lib/current-teacher";
 export const runtime = "nodejs";
 
 const MAX_BYTES = 4 * 1024 * 1024; // 4MB (Vercel 4.5MB-ზე დიდ მოთხოვნას არ იღებს)
-const MAX_SIDE = 1600; // px — გადიდებისას წარწერები რომ იკითხებოდეს
 const UNUSED_AFTER_MS = 24 * 60 * 60 * 1000;
 
-async function toWebp(source: Buffer): Promise<Buffer | null> {
-  const sharp = (await import("sharp")).default;
-  try {
-    return await sharp(source)
-      .rotate()
-      .resize(MAX_SIDE, MAX_SIDE, { fit: "inside", withoutEnlargement: true })
-      .webp({ quality: 88 })
-      .toBuffer();
-  } catch {
-    return null; // სურათი არ არის ან დაზიანებულია
-  }
+// სურათს ბრაუზერი ამზადებს და კუმშავს (tests/map-upload.tsx). sharp-ს აქ არ ვიყენებთ:
+// Vercel-ზე ვერ იტვირთება (libvips ფაილი აკლია). ვამოწმებთ, რომ ფაილი მართლა სურათია.
+function isImage(b: Uint8Array) {
+  const webp = b[0] === 0x52 && b[1] === 0x49 && b[8] === 0x57 && b[9] === 0x45;
+  const png = b[0] === 0x89 && b[1] === 0x50;
+  const jpeg = b[0] === 0xff && b[1] === 0xd8;
+  return webp || png || jpeg;
 }
 
 // ამ ტესტერის ერთ დღეზე ძველი სურათები, რომლებსაც აღარცერთი ტესტი აღარ იყენებს
@@ -60,8 +55,8 @@ export async function POST(req: NextRequest) {
   }
 
   try {
-    const image = await toWebp(Buffer.from(await file.arrayBuffer()));
-    if (!image) {
+    const image = new Uint8Array(await file.arrayBuffer());
+    if (!isImage(image)) {
       return NextResponse.json(
         { error: "სურათი ვერ წაიკითხა — სცადეთ სხვა ფაილი (jpg ან png)" },
         { status: 400 }
@@ -69,7 +64,7 @@ export async function POST(req: NextRequest) {
     }
     await removeUnused(testerId).catch((e) => console.error("map cleanup failed", e));
     const map = await prisma.mapImage.create({
-      data: { testerId, image: new Uint8Array(image) },
+      data: { testerId, image },
       select: { id: true },
     });
     return NextResponse.json({ id: map.id });

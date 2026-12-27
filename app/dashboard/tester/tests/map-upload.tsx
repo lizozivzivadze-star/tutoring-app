@@ -3,12 +3,11 @@
 import { useRef, useState } from "react";
 import MapViewer from "@/components/map-viewer";
 
-const SEND_AS_IS = 3.5 * 1024 * 1024; // Vercel 4.5MB-ზე დიდ მოთხოვნას არ იღებს
-const MAX_SIDE = 1600;
+const MAX_SIDE = 1600; // px — გადიდებისას წარწერები რომ იკითხებოდეს
 
-// დიდი ან უცნობი ფორმატის (მაგ. iPhone HEIC) სურათს ბრაუზერი ატვირთვამდე ამზადებს
+// სურათს ატვირთვამდე ბრაუზერი კუმშავს: მაქს. 1600px, WebP (სადაც არ შეუძლია, მაგ. Safari — JPEG).
+// ასე დიდი ფაილებიც (Vercel 4.5MB-ზე დიდს არ იღებს) და HEIC-იც უპრობლემოდ აიტვირთება.
 async function prepareMap(file: File): Promise<Blob> {
-  if (file.size <= SEND_AS_IS && /^image\/(png|jpeg|webp)$/.test(file.type)) return file;
   const url = URL.createObjectURL(file);
   try {
     const img = await new Promise<HTMLImageElement>((resolve, reject) => {
@@ -26,7 +25,10 @@ async function prepareMap(file: File): Promise<Blob> {
     ctx.fillStyle = "#fff";
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.92));
+    const encode = (type: string) =>
+      new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, type, 0.9));
+    let blob = await encode("image/webp");
+    if (blob?.type !== "image/webp") blob = await encode("image/jpeg");
     if (!blob) throw new Error("blob");
     return blob;
   } finally {
