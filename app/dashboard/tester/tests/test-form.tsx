@@ -79,8 +79,8 @@ export default function TestForm({
   const [themes, setThemes] = useState<ThemeOption[]>([]);
   const [themeId, setThemeId] = useState(initialThemeId);
   const [title, setTitle] = useState(initialTitle);
-  // გრიფის ტექსტის ველი მხოლოდ რუკის ანალიზს აქვს; MCQ-ზე ბაზაში უკვე ჩაწერილი უცვლელად ბრუნდება
-  const [instruction, setInstruction] = useState(initialInstruction);
+  // გრიფირების ტექსტის ველი აღარ არის; ბაზაში უკვე ჩაწერილი უცვლელად ბრუნდება
+  const instruction = initialInstruction;
   const isMap = type === "type2";
   const [mapImageId, setMapImageId] = useState<string | null>(initialMapImageId);
   const [mapUploading, setMapUploading] = useState(false);
@@ -251,27 +251,12 @@ export default function TestForm({
       </div>
 
       {isMap && (
-        <>
-          <div>
-            <label className="block text-sm text-ink-soft mb-2">გრიფის ტექსტი</label>
-            <textarea
-              rows={3}
-              maxLength={500}
-              value={instruction}
-              onChange={(e) => setInstruction(e.target.value)}
-              onFocus={(e) =>
-                e.currentTarget.scrollIntoView({ behavior: "smooth", block: "center" })
-              }
-              className={inputClass}
-            />
-          </div>
-          <MapUpload
-            mapImageId={mapImageId}
-            onChange={setMapImageId}
-            uploading={mapUploading}
-            onUploading={setMapUploading}
-          />
-        </>
+        <MapUpload
+          mapImageId={mapImageId}
+          onChange={setMapImageId}
+          uploading={mapUploading}
+          onUploading={setMapUploading}
+        />
       )}
 
             {/* ფაილიდან ატვირთვა — გაკეთებულ ტესტზეც (ახალი ვერსია შეიქმნება) */}
