@@ -8,7 +8,7 @@ import DrillReview, { type DrillData } from "@/components/drill-review";
 
 // რენდომ (გამეორება) და ქრეშ (შეცდომების გამოსწორება) ტესტი.
 // mcq-სგან განსხვავება: თითო შეკითხვის თავზე თემა; მონიშვნისთანავე სწორი პასუხი მწვანდება,
-// არასწორები წითლდება, მონიშნულს ოქროსფერი კანტი აქვს; უკან დაბრუნება არ შეიძლება;
+// არასწორები წითლდება, მონიშნულს იისფერი კანტი აქვს (სწორს — გარედან ოქროსფერიც); უკან დაბრუნება არ შეიძლება;
 // ეკრანიდან გასვლისას ტესტი ითიშება, მაგრამ არ სრულდება: პასუხები შენახულია და dashboard-იდან
 // იქიდან გრძელდება, სადაც გაჩერდა. არქივსა და რიცხვებში მხოლოდ ბოლომდე დასრულებული ტესტი ხვდება.
 const SECONDS = 30;
@@ -278,8 +278,11 @@ export default function DrillPage() {
         <div className="flex flex-col gap-2 mb-6">
           {q.options.map((o, i) => {
             const bg = !answered || !correctId ? "bg-white" : o.id === correctId ? "bg-[#cdeccd]" : "bg-[#f9d3cf]";
+            // გაცემული პასუხი — იისფერი კანტი; თუ სწორია, გარედან ოქროსფერიც
             const border =
-              answered && o.id === selected ? "border-[3px] border-gold" : "border border-paper-line";
+              answered && o.id === selected
+                ? `border-[3px] border-marker ${o.id === correctId ? "ring-[3px] ring-gold" : ""}`
+                : "border border-paper-line";
             return (
               <button
                 key={o.id}
