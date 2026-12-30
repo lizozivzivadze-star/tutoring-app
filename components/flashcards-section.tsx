@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import HScrollText from "@/components/h-scroll-text";
+import { LockIcon } from "@/components/ui-icon";
 
 // „ტესტების" ტაბი: FlashCards — MCQ ტესტების ასლი (იგივე სათაურები, ნომრები და
 // ღია/დახურული მდგომარეობა). mcq-ის დამატება/წაშლა/რედაქტირება ავტომატურად აისახება.
@@ -35,19 +36,7 @@ export default function FlashCardsSection({
                         className="inline-block w-2.5 h-2.5 rounded-full align-middle mr-1.5 bg-ledger"
                       />
                     ) : (
-                      <svg
-                        width="12"
-                        height="14"
-                        viewBox="0 0 12 14"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="1.4"
-                        aria-hidden="true"
-                        className="inline-block align-[-1px] mr-1"
-                      >
-                        <rect x="1" y="6" width="10" height="7" rx="1.5" />
-                        <path d="M3.5 6V4a2.5 2.5 0 0 1 5 0v2" />
-                      </svg>
+                      <LockIcon />
                     )}
                     {test.title} [{themeIndex + 1}.1.{testIndex + 1}]
                   </HScrollText>

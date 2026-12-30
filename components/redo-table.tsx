@@ -2,6 +2,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import HScrollText from "@/components/h-scroll-text";
+import UiIcon from "@/components/ui-icon";
 
 // ჯგუფების ტაბი: „გამეორება და გამოსწორება" — დაჭერით ჩამოიშლება ცხრილი: თითო მოსწავლის
 // გასამეორებელი (რენდომ pool) და გამოსასწორებელი (ქრეშ pool) შეკითხვები და გაგზავნის ღილაკი.
@@ -157,8 +158,8 @@ export default function RedoTable({ endpoint }: { endpoint: string }) {
           <p className="text-sm text-ink-soft">მოსწავლე ჯერ არ არის.</p>
         ) : (
           <div className="grid grid-cols-[repeat(4,auto)] justify-around items-center gap-x-4 gap-y-2 text-sm text-ink">
-            <span className="text-ink-soft">👥</span>
-            <span className="text-ink-soft text-center">🎓</span>
+            <span className="flex"><UiIcon name="group" /></span>
+            <span className="flex justify-center"><UiIcon name="pupil" /></span>
             <span className="text-ink-soft text-center">გამეორება</span>
             <span className="text-ink-soft text-right">გამოსწორება</span>
             {rows.map((r) => (

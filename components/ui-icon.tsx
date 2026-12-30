@@ -2,35 +2,34 @@ type IconName =
   | "x"
   | "edit"
   | "plus"
+  | "plus-menu"
   | "send-url"
-  | "results"
+  | "archive"
+  | "delete-pupil"
   | "check"
   | "check-green"
   | "profile"
   | "red-button"
   | "log-out"
-  | "feedback"
-  | "question"
+  | "write"
+  | "idea"
+  | "history"
+  | "how-to"
+  | "about"
   | "refresh"
-  | "tests-done";
+  | "tests-done"
+  | "calendar"
+  | "group"
+  | "pupil"
+  | "topic"
+  | "time"
+  | "score";
 
-// ყველა ხატულა წინასწარაა დამუშავებული scripts/build-icons.py-ით: შიგთავსი ზუსტად
-// 20x20 ველის ცენტრშია (მთელ პიქსელზე) და სასურველ ზომაზეა. ამიტომ აქ არც
-// გადიდებაა, არც გადაწევა: სურათი 1:1 ისახება და არ ბუნდდება.
-// ფაილების შეცვლისას გაზარდეთ V, რომ ბრაუზერმა ძველი ქეში არ აჩვენოს.
-const V = 11;
-
-// ოპტიკური გასწორება მთელ CSS პიქსელზე (უარყოფითი = მარცხნივ)
-const SHIFT_X: Partial<Record<IconName, number>> = {
-  profile: -1.4,
-  "red-button": -1.4,
-  question: -1.4,
-  "log-out": -2.4,
-};
-
-const SHIFT_Y: Partial<Record<IconName, number>> = {
-  results: 0.2,
-};
+// ხატულები ანასტასიას 1000x1000 ფაილებიდანაა დაპატარავებული: შიგთავსი ზუსტად
+// 20x20 ველის ცენტრშია და სასურველ ზომაზეა (1x/2x/3x), ამიტომ აქ არც გადიდებაა,
+// არც გადაწევა: სურათი 1:1 ისახება და არ ბუნდდება.
+// ფაილების შეცვლისას გაზარდეთ ICON_V, რომ ბრაუზერმა ძველი ქეში არ აჩვენოს.
+export const ICON_V = 12;
 
 export default function UiIcon({
   name,
@@ -39,31 +38,58 @@ export default function UiIcon({
   name: IconName;
   className?: string;
 }) {
-  const base = `/icons/ui/${name}`;
   return (
     <span
       aria-hidden="true"
       className={`relative inline-block shrink-0 align-middle ${className}`}
       style={{ width: 20, height: 20, lineHeight: 0 }}
     >
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src={`${base}.png?v=${V}`}
-        srcSet={`${base}.png?v=${V} 1x, ${base}@2x.png?v=${V} 2x, ${base}@3x.png?v=${V} 3x`}
-        alt=""
-        draggable={false}
-        width={20}
-        height={20}
-style={{
-  position: "absolute",
-  left: SHIFT_X[name] ?? 0,
-  top: name === "results" ? 0.6 : 0,
-width: name === "results" ? 20.5 : name === "log-out" ? 21 : 20,
-height: name === "results" ? 20.5 : name === "log-out" ? 21 : 20,
-  maxWidth: "none",
-  display: "block",
-}}
-      />
+      <IconImg name={name} size={20} />
     </span>
   );
+}
+
+// ფერადი ან სხვა ზომის ხატულის სურათი (ვარსკვლავები, მეილის აპები)
+export function IconImg({ name, size }: { name: string; size: number }) {
+  const base = `/icons/ui/${name}`;
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={`${base}.png?v=${ICON_V}`}
+      srcSet={`${base}.png?v=${ICON_V} 1x, ${base}@2x.png?v=${ICON_V} 2x, ${base}@3x.png?v=${ICON_V} 3x`}
+      alt=""
+      aria-hidden="true"
+      draggable={false}
+      width={size}
+      height={size}
+      style={{ width: size, height: size, maxWidth: "none", display: "block" }}
+    />
+  );
+}
+
+// ხატულა, რომელიც ფერს ტექსტისგან იღებს (currentColor)
+export function MaskIcon({
+  name,
+  width,
+  height,
+  className = "",
+}: {
+  name: string;
+  width: number;
+  height: number;
+  className?: string;
+}) {
+  const mask = `url(/icons/ui/${name}@3x.png?v=${ICON_V}) center / 100% 100% no-repeat`;
+  return (
+    <span
+      aria-hidden="true"
+      className={`inline-block shrink-0 bg-current ${className}`}
+      style={{ width, height, WebkitMask: mask, mask }}
+    />
+  );
+}
+
+// დაკეტილი ტესტი (სიებში, სათაურის წინ)
+export function LockIcon() {
+  return <MaskIcon name="lock" width={13} height={13} className="align-[-1px] mr-[3px]" />;
 }

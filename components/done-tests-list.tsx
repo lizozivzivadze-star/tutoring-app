@@ -1,6 +1,6 @@
 "use client";
 
-import UiIcon from "@/components/ui-icon";
+import UiIcon, { IconImg, LockIcon } from "@/components/ui-icon";
 import ThemeIcon from "@/components/theme-icon";
 import HScrollText from "@/components/h-scroll-text";
 import { TYPES, TYPE_LABELS, TestTemplate } from "@/app/dashboard/teacher/tests/types";
@@ -22,21 +22,9 @@ export type DTTest = {
 export type DTTheme = { id: string; name: string; iconUpdatedAt: string | null; tests: DTTest[] };
 export type DTStat = { done: number; retaken: boolean; attempts: number; score: number; total: number };
 
-// ვარსკვლავი: none = ნაცრისფერი კანტი, once = ყვითელი, again = ყვითელი წითელი კანტით
-const STAR_POINTS =
-  "10,1.2 12.53,7.12 18.94,7.7 14.09,11.93 15.53,18.2 10,14.9 4.47,18.2 5.91,11.93 1.06,7.7 7.47,7.12";
+// ვარსკვლავი: none = ნაცრისფერი კანტი, once = ყვითელი, again = ყვითელი იისფერი კანტით
 function Star({ state }: { state: "none" | "once" | "again" }) {
-  return (
-    <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" className="block shrink-0">
-      <polygon
-        points={STAR_POINTS}
-        strokeLinejoin="round"
-        fill={state === "none" ? "none" : "#FFD12A"}
-        stroke={state === "none" ? "#9298A0" : state === "again" ? "#E01F25" : "#FFD12A"}
-        strokeWidth={state === "again" ? 1.5 : 1.2}
-      />
-    </svg>
-  );
+  return <IconImg name={`star-${state}`} size={16} />;
 }
 
 function fmt(n: number) {
@@ -108,7 +96,7 @@ export default function DoneTestsList({
               </span>
             </button>
 
-            <div className="flex gap-0.5 mt-1">
+            <div className="flex items-center gap-[3px] h-5 mt-1">
               {TYPES.map((type) => (
                 <Star key={type} state={starState(theme, type)} />
               ))}
@@ -152,19 +140,7 @@ export default function DoneTestsList({
                                         className="inline-block w-2.5 h-2.5 rounded-full align-middle mr-1.5 bg-ledger"
                                       />
                                     ) : (
-                                      <svg
-                                        width="12"
-                                        height="14"
-                                        viewBox="0 0 12 14"
-                                        fill="none"
-                                        stroke="currentColor"
-                                        strokeWidth="1.4"
-                                        aria-hidden="true"
-                                        className="inline-block align-[-1px] mr-1"
-                                      >
-                                        <rect x="1" y="6" width="10" height="7" rx="1.5" />
-                                        <path d="M3.5 6V4a2.5 2.5 0 0 1 5 0v2" />
-                                      </svg>
+                                      <LockIcon />
                                     )}
                                     {test.title} [{themeIndex + 1}.{typeIndex + 1}.{testIndex + 1}]
                                   </HScrollText>
@@ -173,10 +149,9 @@ export default function DoneTestsList({
                                 {done ? (
                                   <span className="shrink-0 flex items-center text-ink tabular-nums whitespace-nowrap">
                                     <UiIcon name="check-green" />
-                                    {/* აიქონებს თავისი ცარიელი კიდე აქვს, ამიტომ მანძილები რიცხვით
-                                        განსხვავდება, თვალით კი ოთხივეს შორის ერთნაირია (~8px) */}
-                                    <span className="ml-1.5">{attemptsLabel(stat)}</span>
-                                    <span className="ml-[7px]">
+                                    {/* ოთხივეს შორის 8px (🔄 ღილაკს გვერდებზე თავისი 2px აქვს) */}
+                                    <span className="ml-2">{attemptsLabel(stat)}</span>
+                                    <span className="ml-2">
                                       {fmt(stat.score)}/{stat.total}
                                     </span>
                                     <button
@@ -184,7 +159,7 @@ export default function DoneTestsList({
                                       aria-label="ხელახლა"
                                       disabled={redoDisabled?.(test) ?? false}
                                       onClick={() => onRedo(test)}
-                                      className={`icon-btn ml-1 -mr-[3px] ${
+                                      className={`icon-btn ml-1.5 -mr-0.5 ${
                                         redoLocked?.(test) ? "opacity-35" : "disabled:opacity-40"
                                       }`}
                                     >

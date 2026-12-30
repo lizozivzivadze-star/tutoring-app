@@ -59,21 +59,31 @@ const TEACHER_COLS =
 
 function ChronoHeader({ studentMode, retake = studentMode }: { studentMode: boolean; retake?: boolean }) {
   return (
-    <div className="col-span-full grid grid-cols-subgrid items-center md:px-2 font-body text-ink-soft">
-      <span className={studentMode ? "text-left" : "text-center"}>🗓️</span>
-      <span className="min-w-0 text-center">👥</span>
+    <div className="col-span-full grid grid-cols-subgrid items-center min-h-6 md:px-2">
+      <div className={`flex ${studentMode ? "justify-start" : "justify-center"}`}>
+        <UiIcon name="calendar" />
+      </div>
+      <div className="min-w-0 flex justify-center">
+        <UiIcon name="group" />
+      </div>
       {!studentMode && (
-        <span className="min-w-0 text-center">🎓</span>
+        <div className="min-w-0 flex justify-center">
+          <UiIcon name="pupil" />
+        </div>
       )}
-      <span className="min-w-0 text-center">📝</span>
-      <span className="text-center">⏱️</span>
+      <div className="min-w-0 flex justify-center">
+        <UiIcon name="topic" />
+      </div>
+      <div className="flex justify-center">
+        <UiIcon name="time" />
+      </div>
       {!studentMode && (
         <div className="flex justify-center">
           <UiIcon name="refresh" />
         </div>
       )}
       <div className={`flex ${retake || !studentMode ? "justify-center" : "justify-end"}`}>
-        <UiIcon name="results" />
+        <UiIcon name="score" />
       </div>
       {retake && (
         <div className="flex justify-end">

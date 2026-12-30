@@ -10,9 +10,9 @@ export default function DragHandleIcon() {
       aria-hidden="true"
       className="shrink-0"
     >
-      {[6.5, 13.5].map((x) =>
-        [4.5, 10, 15.5].map((y) => (
-          <circle key={`${x}-${y}`} cx={x} cy={y} r="1.35" />
+      {[6.75, 13.25].map((x) =>
+        [4.735, 10, 15.265].map((y) => (
+          <circle key={`${x}-${y}`} cx={x} cy={y} r="1.235" />
         ))
       )}
     </svg>

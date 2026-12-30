@@ -17,8 +17,8 @@ const TABS = [
 const HREFS = TABS.map((t) => t.href);
 
 const ITEM = "relative flex items-center pt-[1.125rem] pb-[0.9375rem] text-[17.5px] whitespace-nowrap transition-colors";
-// აქტიური პუნქტის ხაზი (სენდვიჩის ერთი ხაზის ზომა)
-const LINE = "after:absolute after:bottom-2 after:left-1/2 after:-translate-x-1/2 after:w-[25px] after:h-[3px] after:rounded-full after:bg-marker";
+// აქტიური პუნქტის ხაზი (სენდვიჩის ერთი ხაზის ზომა და ფორმა)
+const LINE = "after:absolute after:bottom-2 after:left-1/2 after:-translate-x-1/2 after:w-5 after:h-[2.6px] after:bg-[url(/icons/ui/line.svg)] after:bg-[length:100%_100%]";
 // ხატულების დასაჭერი არე გვერდებზე უხილავად ფართოვდება — დაშორებებს არ ცვლის
 const HIT = "before:absolute before:inset-y-0 before:-inset-x-3";
 

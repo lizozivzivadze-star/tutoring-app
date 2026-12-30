@@ -94,7 +94,7 @@ export default function UserMenu({
               }}
               className="w-full text-left pl-4 pr-6 py-2.5 text-sm text-ink hover:bg-paper-line/40 border-t border-paper-line whitespace-nowrap flex items-center gap-2"
             >
-              <UiIcon name="question" />
+              <UiIcon name="write" />
               მოგვწერეთ
             </button>
             <button

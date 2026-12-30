@@ -79,7 +79,7 @@ export default function StudentRow({
                     href={`/dashboard/tester/groups/students/${student.id}/history`}
                     className="icon-btn text-ink-soft hover:text-ledger"
                   >
-                    <UiIcon name="results" />
+                    <UiIcon name="archive" />
                   </Link>
 
                   <button
@@ -92,7 +92,7 @@ export default function StudentRow({
                     onClick={onDelete}
                     className="icon-btn text-ink-soft hover:text-marker-hover"
                   >
-                    <UiIcon name="x" />
+                    <UiIcon name="delete-pupil" />
                   </button>
 
           <SendLoginButton

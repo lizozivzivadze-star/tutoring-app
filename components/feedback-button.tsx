@@ -51,7 +51,7 @@ export default function FeedbackButton({ onClose }: { onClose: () => void }) {
           feedbackLayout
           title={
             <span className="inline-flex items-center gap-2 whitespace-nowrap">
-              <UiIcon name="feedback" />
+              <UiIcon name="idea" />
               რის გაუმჯობესებას გვირჩევთ?
             </span>
           }

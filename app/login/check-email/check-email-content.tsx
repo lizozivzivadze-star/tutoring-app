@@ -3,11 +3,12 @@
 import { useEffect, useState, type MouseEvent } from "react";
 import { useSearchParams } from "next/navigation";
 import LoadingBar from "@/components/loading-bar";
+import { IconImg } from "@/components/ui-icon";
 
 const MAIL_APPS = [
-  { name: "Gmail", color: "#d93025", web: "https://mail.google.com/mail/u/0/#inbox", ios: "googlegmail://", androidPkg: "com.google.android.gm" },
-  { name: "Outlook", color: "#0a64c8", web: "https://outlook.live.com/mail/", ios: "ms-outlook://", androidPkg: "com.microsoft.office.outlook" },
-  { name: "Yahoo", color: "#6001d2", web: "https://mail.yahoo.com/", ios: "ymail://", androidPkg: "com.yahoo.mobile.client.android.mail" },
+  { name: "Gmail", icon: "mail-google", web: "https://mail.google.com/mail/u/0/#inbox", ios: "googlegmail://", androidPkg: "com.google.android.gm" },
+  { name: "Outlook", icon: "mail-outlook", web: "https://outlook.live.com/mail/", ios: "ms-outlook://", androidPkg: "com.microsoft.office.outlook" },
+  { name: "Yahoo", icon: "mail-yahoo", web: "https://mail.yahoo.com/", ios: "ymail://", androidPkg: "com.yahoo.mobile.client.android.mail" },
 ];
 
 function openMail(e: MouseEvent<HTMLAnchorElement>, app: (typeof MAIL_APPS)[number]) {
@@ -184,10 +185,7 @@ export default function CheckEmailContent({ template }: { template: string }) {
                 className="flex flex-col items-center gap-1.5 w-16 text-xs text-ink-soft hover:text-ink transition-colors"
               >
                 <span className="w-12 h-12 rounded-full border border-paper-line bg-white shadow-sm flex items-center justify-center">
-                  <svg viewBox="0 0 24 24" className="w-6 h-6" fill="none" stroke={app.color} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                    <rect x="3" y="5" width="18" height="14" rx="2" />
-                    <path d="M3.5 7l8.5 6 8.5-6" />
-                  </svg>
+                  <IconImg name={app.icon} size={24} />
                 </span>
                 {app.name}
               </a>

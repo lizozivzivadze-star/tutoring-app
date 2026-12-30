@@ -22,11 +22,6 @@ import { SandwichIcon } from "@/components/menu-icons";
 const CLOSE_RATIO = 0.25;
 const FLICK_SPEED = 0.5; // px/ms
 
-function Dummy() {
-  // დროებითი 20x20 აიქონი
-  return <span aria-hidden="true" className="inline-block w-5 h-5 shrink-0 rounded bg-paper-line" />;
-}
-
 export default function SideMenu({
   variant = "staff",
   buttonClassName = "",
@@ -236,7 +231,7 @@ export default function SideMenu({
                     </button>
                   )}
                   <button type="button" onClick={() => pick(() => setShowFeedback(true))} className={row}>
-                    <UiIcon name="question" />
+                    <UiIcon name={student ? "write" : "idea"} />
                     {student ? "მოგვწერეთ" : "იდეა გაქვთ? გაგვიზიარეთ"}
                   </button>
                 </section>
@@ -244,14 +239,14 @@ export default function SideMenu({
                 <section>
                   <h3 className={heading}>საგანი</h3>
                   <div className="flex items-center gap-3 py-2.5 text-base text-ink">
-                    <Dummy />
+                    <UiIcon name="history" />
                     <span className="flex-1">ისტორია</span>
                     <UiIcon name="check" />
                   </div>
                   {student && (
                     // ჯერჯერობით მხოლოდ ტექსტი — ფუნქციონალი მერე
                     <div className="flex items-center gap-3 py-2.5 text-base text-ink-soft">
-                      <UiIcon name="plus" />
+                      <UiIcon name="plus-menu" />
                       დაამატე საგანი
                     </div>
                   )}
@@ -261,11 +256,11 @@ export default function SideMenu({
                 <section>
                   <h3 className={heading}>ინფორმაცია</h3>
                   <div className="flex items-center gap-3 py-2.5 text-base text-ink">
-                    <Dummy />
+                    <UiIcon name="how-to" />
                     როგორ გამოვიყენოთ Tvinion
                   </div>
                   <div className="flex items-center gap-3 py-2.5 text-base text-ink">
-                    <Dummy />
+                    <UiIcon name="about" />
                     Tvinion-ის შესახებ
                   </div>
                 </section>

@@ -10,7 +10,7 @@ import LoadingBar from "@/components/loading-bar";
 type Student = { id: string; name: string };
 type DoneTest = { id: string; title: string; score: number; total: number };
 
-// „ტესტები #" ანგარიში: ვინ გააკეთა ტესტი → (results ხატულა) ამ მოსწავლის
+// „ტესტები #" ანგარიში: ვინ გააკეთა ტესტი → (archive ხატულა) ამ მოსწავლის
 // ყველა გაკეთებული ტესტი. ორივე ეკრანი ერთსა და იმავე ფანჯარაშია.
 export default function TestUsageDialog({
   testId,
@@ -85,7 +85,7 @@ export default function TestUsageDialog({
                 aria-label="მოსწავლის გაკეთებული ტესტები"
                 className={rightCell}
               >
-                <UiIcon name="results" />
+                <UiIcon name="archive" />
               </button>
             </div>
           ))}
