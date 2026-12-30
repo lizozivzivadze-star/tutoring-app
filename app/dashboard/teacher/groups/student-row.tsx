@@ -91,7 +91,7 @@ export default function StudentRow({
             onClick={onDelete}
             className="icon-btn text-ink-soft hover:text-marker-hover"
           >
-            <UiIcon name="x-lg" />
+            <UiIcon name="x" />
           </button>
 
           <SendLoginButton

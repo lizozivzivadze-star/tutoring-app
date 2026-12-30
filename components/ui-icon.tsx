@@ -5,7 +5,6 @@ type IconName =
   | "plus-menu"
   | "send-url"
   | "archive"
-  | "x-lg"
   | "check"
   | "check-green"
   | "profile"
