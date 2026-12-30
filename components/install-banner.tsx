@@ -70,7 +70,7 @@ export default function InstallBanner() {
         className="m-2.5 flex items-center gap-3 rounded-2xl border border-[#f8e7a8] bg-[#fffbe9] px-3 py-2.5 shadow-sm"
       >
         <Image
-          src="/icons/mascot-nobg.png"
+          src="/icons/bubble-nobg.png"
           alt=""
           width={44}
           height={44}

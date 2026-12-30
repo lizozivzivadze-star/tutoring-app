@@ -8,7 +8,7 @@ import BottomSpace from "@/components/bottom-space";
 import SpeedMonitor from "@/components/speed-monitor";
 // ერთადერთი thumbnail-ის ფაილი მთელი საიტისთვის: bookmark-ი, ბრაუზერის
 // ტაბი, ბმულის პრევიუ (Messenger, WhatsApp...). შეცვლა მხოლოდ აქ.
-   const THUMBNAIL = "/icons/thumbnail.png";
+   const THUMBNAIL = "/icons/thumbnail.png?v=2";
 
 // Title/description are admin-editable (Settings.siteTitle /
 // siteDescription, set from /dashboard/admin), so metadata has to be
@@ -65,9 +65,9 @@ export default function RootLayout({
           rel="stylesheet"
         />
         <link rel="manifest" href="/manifest.json" />
-        <link rel="icon" href="/favicon.ico" sizes="any" />
-           <link rel="icon" type="image/png" href="/icons/thumbnail.png" />
-        <link rel="apple-touch-icon" sizes="180x180" href="/icons/mascot-180.png" />
+        <link rel="icon" href="/favicon.ico?v=2" sizes="any" />
+           <link rel="icon" type="image/png" href={THUMBNAIL} />
+        <link rel="apple-touch-icon" sizes="180x180" href="/icons/mascot-180.png?v=2" />
         {/* Next 16 მხოლოდ "mobile-web-app-capable"-ს წერს; iPhone-ს splash-ისთვის ეს ძველი თეგი სჭირდება. */}
         <meta name="apple-mobile-web-app-capable" content="yes" />
         {/* iPhone-ის splash ეკრანი (ტვინიონი თეთრ ფონზე, ანდროიდის მსგავსად).

@@ -16,7 +16,7 @@ self.addEventListener("push", (event) => {
   const tasks = [
     self.registration.showNotification(title, {
       body: data.body || "მასწავლებლის ტესტი მოგივიდათ :)",
-      icon: "/icons/icon-192.png",
+      icon: "/icons/icon-192.png?v=2",
       tag: "new-test",
       renotify: true,
       vibrate: [200, 100, 200],

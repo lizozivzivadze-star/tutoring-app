@@ -49,7 +49,7 @@ export default function InstallCard() {
         className="group my-4 flex shrink-0 cursor-pointer flex-col items-center rounded-md border border-[#f8e7a8]/60 bg-[#fffbe9] px-6 py-6 shadow-sm"
       >
         <Image
-          src="/icons/mascot-nobg.png"
+          src="/icons/bubble-nobg.png"
           alt=""
           width={56}
           height={56}
