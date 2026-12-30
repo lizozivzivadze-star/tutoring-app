@@ -407,7 +407,7 @@ className="mb-5 rounded-full bg-gold text-ink font-body font-medium
           {notice.type === "sent"
             ? (
               <>
-                ტესტი წარმატებით გაიგზავნა <UiIcon name="check" />
+                ტესტი წარმატებით გაიგზავნა <UiIcon name="check-green" />
               </>
             )
             : "ტესტი უკვე გაგზავნილია."}
