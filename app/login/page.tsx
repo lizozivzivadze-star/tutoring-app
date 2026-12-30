@@ -203,7 +203,7 @@ className="
         <div className="flex shrink-0 flex-col items-center text-center text-sm text-ink-soft">
           <a href="/" aria-label="Tvinion">
             <Image
-              src="/tvinion-logo.png"
+              src="/tvinion-logo-v2.png"
               alt="Tvinion"
               width={900}
               height={224}
