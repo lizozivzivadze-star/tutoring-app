@@ -13,6 +13,18 @@ function Ready({ onReady }: { onReady: () => void }) {
   return null;
 }
 
+// შემდეგი გახსნისთვის: რომელი დაფა გაიხსნას (launch.html) და ნიშანი, რომ აქ აპი გამოიყენება (sw.js)
+function rememberForLaunch() {
+  try {
+    const home = window.location.pathname.match(/^\/dashboard\/(teacher|student|tester|admin)(?=\/|$)/);
+    if (home) localStorage.setItem("tvinion-home", home[0]);
+    caches
+      .open("tvinion-app")
+      .then((c) => c.put("/__app", new Response("1")))
+      .catch(() => {});
+  } catch {}
+}
+
 // დაფები მხოლოდ აპიდან (ეკრანის ხატულიდან) იხსნება — ტელეფონზეც და
 // კომპიუტერზეც. ბრაუზერში გახსნილ დაფას აპის დაყენების გვერდზე
 // (/login) ვაგდებთ. ეს საჭიროა, რადგან კომპიუტერზე (Chrome/Edge)
@@ -23,8 +35,10 @@ export default function AppOnlyGuard({ children }: { children: React.ReactNode }
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    if (isStandalone()) setAllowed(true);
-    else window.location.replace("/login");
+    if (isStandalone()) {
+      setAllowed(true);
+      rememberForLaunch();
+    } else window.location.replace("/login");
   }, []);
 
   // შემოწმებამდე და დაფის ჩატვირთვამდე ჩანს მხოლოდ ცოცხალი ტვინიონი (app-splash.tsx),
