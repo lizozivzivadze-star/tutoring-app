@@ -29,7 +29,10 @@ type IconName =
 // 20x20 ველის ცენტრშია და სასურველ ზომაზეა (1x/2x/3x), ამიტომ აქ არც გადიდებაა,
 // არც გადაწევა: სურათი 1:1 ისახება და არ ბუნდდება.
 // ფაილების შეცვლისას გაზარდეთ ICON_V, რომ ბრაუზერმა ძველი ქეში არ აჩვენოს.
-export const ICON_V = 12;
+export const ICON_V = 13;
+
+// განიერი ხატულები: 20x20-ში დანარჩენებზე პატარა ჩანდა, ამიტომ ველი უფრო განიერია
+const WIDTH: Partial<Record<IconName, number>> = { group: 30, pupil: 25 };
 
 export default function UiIcon({
   name,
@@ -38,19 +41,20 @@ export default function UiIcon({
   name: IconName;
   className?: string;
 }) {
+  const width = WIDTH[name] ?? 20;
   return (
     <span
       aria-hidden="true"
       className={`relative inline-block shrink-0 align-middle ${className}`}
-      style={{ width: 20, height: 20, lineHeight: 0 }}
+      style={{ width, height: 20, lineHeight: 0 }}
     >
-      <IconImg name={name} size={20} />
+      <IconImg name={name} size={20} width={width} />
     </span>
   );
 }
 
 // ფერადი ან სხვა ზომის ხატულის სურათი (ვარსკვლავები, მეილის აპები)
-export function IconImg({ name, size }: { name: string; size: number }) {
+export function IconImg({ name, size, width = size }: { name: string; size: number; width?: number }) {
   const base = `/icons/ui/${name}`;
   return (
     // eslint-disable-next-line @next/next/no-img-element
@@ -60,9 +64,9 @@ export function IconImg({ name, size }: { name: string; size: number }) {
       alt=""
       aria-hidden="true"
       draggable={false}
-      width={size}
+      width={width}
       height={size}
-      style={{ width: size, height: size, maxWidth: "none", display: "block" }}
+      style={{ width, height: size, maxWidth: "none", display: "block" }}
     />
   );
 }
