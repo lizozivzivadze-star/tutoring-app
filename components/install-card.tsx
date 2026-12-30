@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Image from "next/image";
+import TvinionLive from "@/components/tvinion-live";
 import { useInstall } from "@/components/install-provider";
 import { useInstallGuide } from "@/components/install-guide";
 
@@ -48,13 +48,10 @@ export default function InstallCard() {
         onClick={handleClick}
         className="group my-4 flex shrink-0 cursor-pointer flex-col items-center rounded-md border border-[#f8e7a8]/60 bg-[#fffbe9] px-6 py-6 shadow-sm"
       >
-        <Image
-          src="/icons/bubble-nobg.png"
-          alt=""
-          width={56}
-          height={56}
-          className="h-14 w-14 object-contain"
-        />
+        {/* ცოცხალი ტვინიონი: ზომა და ადგილი იგივეა, რაც უძრავს ჰქონდა */}
+        <span className="flex h-14 w-14 items-center justify-center">
+          <TvinionLive className="w-[59px] shrink-0" />
+        </span>
 
         {alreadyInstalled ? (
           <p className="mt-3 text-center text-base text-marker">

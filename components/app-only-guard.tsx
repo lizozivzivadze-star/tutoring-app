@@ -1,7 +1,17 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useLayoutEffect, useState } from "react";
+import AppSplash from "@/components/app-splash";
 import { isStandalone } from "@/lib/install-env";
+
+// დაფა უკვე ეკრანზეა — გახსნის ეკრანი ქრება
+function Ready({ onReady }: { onReady: () => void }) {
+  useLayoutEffect(() => {
+    onReady();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  return null;
+}
 
 // დაფები მხოლოდ აპიდან (ეკრანის ხატულიდან) იხსნება — ტელეფონზეც და
 // კომპიუტერზეც. ბრაუზერში გახსნილ დაფას აპის დაყენების გვერდზე
@@ -10,13 +20,24 @@ import { isStandalone } from "@/lib/install-env";
 // შესვლის შემდეგ ბრაუზერიც "შესულია" და ლოგინის გვერდს გვერდს უვლის.
 export default function AppOnlyGuard({ children }: { children: React.ReactNode }) {
   const [allowed, setAllowed] = useState(false);
+  const [ready, setReady] = useState(false);
 
   useEffect(() => {
     if (isStandalone()) setAllowed(true);
     else window.location.replace("/login");
   }, []);
 
-  // შემოწმებამდე არაფერს ვაჩვენებთ, რომ ბრაუზერში დაფა წამითაც არ გამოჩნდეს
-  if (!allowed) return null;
-  return <>{children}</>;
+  // შემოწმებამდე და დაფის ჩატვირთვამდე ჩანს მხოლოდ ცოცხალი ტვინიონი (app-splash.tsx),
+  // რომ ბრაუზერში დაფა წამითაც არ გამოჩნდეს
+  return (
+    <>
+      {!ready && <AppSplash />}
+      {allowed && (
+        <Suspense fallback={null}>
+          {children}
+          <Ready onReady={() => setReady(true)} />
+        </Suspense>
+      )}
+    </>
+  );
 }
