@@ -61,9 +61,11 @@ else if(/iPhone/.test(u))e.style.setProperty("--tv-y",(innerHeight-h*0.55)+"px")
 }catch(x){}
 e.className="app";
 try{var p=localStorage.getItem("tvinion-home");if(/^\/dashboard\/(teacher|student|tester|admin)$/.test(p||""))to=p}catch(x){}
+// სად არის მოძრაობა: app-splash.tsx ზუსტად აქედან აგრძელებს (ბოლო ჩანაწერი — გვერდის შეცვლის მომენტში)
+function mark(){try{var a=document.getAnimations()[0];sessionStorage.setItem("tvinion-launch",Date.now()+":"+Math.round((a&&a.currentTime)||0))}catch(x){}}
 function go(){
 if(gone)return;gone=true;
-try{var a=document.getAnimations()[0];sessionStorage.setItem("tvinion-launch",String(Date.now()-((a&&a.currentTime)||0)))}catch(x){}
+mark();addEventListener("pagehide",mark);
 location.replace(to);
 }
 addEventListener("load",function(){requestAnimationFrame(function(){requestAnimationFrame(go)})});

@@ -4,7 +4,7 @@ import { Suspense, useEffect, useLayoutEffect, useState } from "react";
 import AppSplash from "@/components/app-splash";
 import { isStandalone } from "@/lib/install-env";
 
-// დაფა უკვე ეკრანზეა — გახსნის ეკრანი ქრება
+// დაფა უკვე დახატულია — გახსნის ეკრანს შეუძლია გაქრეს
 function Ready({ onReady }: { onReady: () => void }) {
   useLayoutEffect(() => {
     onReady();
@@ -33,6 +33,7 @@ function rememberForLaunch() {
 export default function AppOnlyGuard({ children }: { children: React.ReactNode }) {
   const [allowed, setAllowed] = useState(false);
   const [ready, setReady] = useState(false);
+  const [splash, setSplash] = useState(true);
 
   useEffect(() => {
     if (isStandalone()) {
@@ -45,7 +46,7 @@ export default function AppOnlyGuard({ children }: { children: React.ReactNode }
   // რომ ბრაუზერში დაფა წამითაც არ გამოჩნდეს
   return (
     <>
-      {!ready && <AppSplash />}
+      {splash && <AppSplash ready={ready} onGone={() => setSplash(false)} />}
       {allowed && (
         <Suspense fallback={null}>
           {children}

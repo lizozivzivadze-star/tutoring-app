@@ -1,3 +1,6 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
 import { TVINION_INNER, TVINION_VIEWBOX } from "@/components/tvinion-live";
 
 // აპის გახსნა: ტელეფონის უძრავი splash სურათი → launch.html (sw.js, მეხსიერებიდან) → ეს ეკრანი,
@@ -13,8 +16,10 @@ import { TVINION_INNER, TVINION_VIEWBOX } from "@/components/tvinion-live";
 const SETUP = `(function(){var e=document.currentScript.parentElement;try{
 var n=performance.getEntriesByType("navigation")[0];
 if(n&&n.type==="reload"){e.style.display="none";return}
-var t=+sessionStorage.getItem("tvinion-launch"),x=Date.now()-t;sessionStorage.removeItem("tvinion-launch");
-if(t&&x>0&&x<60000)e.style.setProperty("--tv-d",-(x%10000)+"ms");
+var p=(sessionStorage.getItem("tvinion-launch")||"").split(":"),t=+p[1]||0;sessionStorage.removeItem("tvinion-launch");
+if(!(Date.now()-p[0]<60000))t=0;
+if(t)e.style.setProperty("--tv-d",-(t%10000)+"ms");
+e.tvStart=performance.now()-t;
 var u=navigator.userAgent,h=screen.height;
 if(/Android/.test(u)){e.style.setProperty("--tv-w","171px");e.style.setProperty("--tv-y","calc(50% - 23px)")}
 else if(/iPhone/.test(u))e.style.setProperty("--tv-y",(innerHeight-h*0.55)+"px")
@@ -32,11 +37,45 @@ const HTML =
   `style="position:absolute;left:50%;top:var(--tv-y,45%);width:var(--tv-w,min(51.9vw,225px));height:auto;overflow:visible;transform:translate(-50%,-50%)">` +
   `${TVINION_INNER}</svg><script>${SETUP}</script>`;
 
-export default function AppSplash() {
+// დაფა მზადაა, მაგრამ ტვინიონი შუა მოძრაობაში არ უნდა გაიჭრას: ჯერ იმ მოძრაობას ამთავრებს,
+// რომელშიც არის, და მერე რბილად ქრება. დაფა ამასობაში უკან განაგრძობს ჩატვირთვას.
+//   0 - 1.0 წმ: გადახრა და თვალების დახამხამება     1.0 - 1.9 წმ: გახარებული ახტომა
+// 1.9 წამის მერე მაშინვე ქრება.
+const MOVES_END = [1000, 1900];
+const FADE_MS = 250;
+
+export default function AppSplash({ ready, onGone }: { ready: boolean; onGone: () => void }) {
+  const ref = useRef<HTMLDivElement & { tvStart?: number }>(null);
+  const [leaving, setLeaving] = useState(false);
+
+  useEffect(() => {
+    if (!ready) return;
+    const start = ref.current?.tvStart;
+    // tvStart არ არის: ეკრანი დამალულია (გვერდის განახლება) ან აპის შიგნიდან გაიხსნა — ლოდინის გარეშე
+    if (start === undefined) {
+      onGone();
+      return;
+    }
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const now = performance.now() - start;
+    const wait = still ? 0 : (MOVES_END.find((end) => now < end) ?? now) - now;
+    const fade = setTimeout(() => setLeaving(true), wait);
+    const gone = setTimeout(onGone, wait + FADE_MS);
+    return () => {
+      clearTimeout(fade);
+      clearTimeout(gone);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready]);
+
   return (
     <div
+      ref={ref}
       suppressHydrationWarning
-      className="tv-app fixed inset-0 z-[90] bg-white overflow-hidden"
+      style={{ transitionDuration: `${FADE_MS}ms` }}
+      className={`tv-app fixed inset-0 z-[90] bg-white overflow-hidden transition-opacity ease-out ${
+        leaving ? "opacity-0 pointer-events-none" : ""
+      }`}
       dangerouslySetInnerHTML={{ __html: HTML }}
     />
   );
