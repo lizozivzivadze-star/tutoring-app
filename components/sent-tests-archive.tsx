@@ -44,23 +44,25 @@ function ymd(iso: string) {
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
 }
 
-// ქრონოლოგიური ცხრილი: თარიღი | ჯგუფი | მოსწავლე | ტესტი | დრო | შედეგი
-// ყოველი სვეტი თავისი ტექსტის სიგანისაა და მათ შორის ერთნაირი მანძილია (justify-between).
-// თუ ყველაფერი არ ეტევა, ვიწროვდება მხოლოდ ჯგუფი, მოსწავლე და ტესტი (ტექსტი თითით იწევა).
-// გასწორება: პირველი სვეტი მარცხნივ, შუები ცენტრში, ბოლო მარჯვნივ.
-const NAME_COL = "minmax(0,max-content)";
-const chronoCols = (retake: boolean) =>
-  `max-content ${NAME_COL} ${NAME_COL} max-content max-content${retake ? " max-content" : ""}`;
-// მასწავლებელი/ტესტერი, ტელეფონზე: ჯგუფი, მოსწავლე და ტესტი თავისუფალ ადგილს მუდმივი წილებით
-// იყოფს (არა ტექსტის სიგრძით), რომ ზედა ხატულებს შორის დაშორებები უფრო თანაბარი იყოს.
+// ქრონოლოგიური ცხრილი: თარიღი | ჯგუფი | მოსწავლე | ტესტი | დრო | 🔄 | შედეგი
+// ხატულების ადგილი ყველასთან ერთნაირია (მასწავლებელი, ტესტერი, მოსწავლე). მოსწავლესთან „მოსწავლის"
+// სვეტი არ არის; ერთი მოსწავლის შედეგებში (historyBase) — არც „მოსწავლე", არც 🔄.
+// ტელეფონზე ჯგუფი, მოსწავლე და ტესტი თავისუფალ ადგილს მუდმივი წილებით იყოფს (არა ტექსტის სიგრძით),
+// რომ ხატულებს შორის დაშორებები უფრო თანაბარი იყოს; გრძელი ტექსტი თითით იწევა.
 const TEACHER_COLS =
   "grid-cols-[max-content_minmax(0,0.8fr)_minmax(0,1fr)_minmax(0,1.4fr)_max-content_max-content_max-content] " +
   "sm:grid-cols-[max-content_minmax(0,max-content)_minmax(0,max-content)_minmax(0,max-content)_max-content_max-content_max-content]";
+const STUDENT_COLS =
+  "grid-cols-[max-content_minmax(0,0.8fr)_minmax(0,1.4fr)_max-content_max-content_max-content] " +
+  "sm:grid-cols-[max-content_minmax(0,max-content)_minmax(0,max-content)_max-content_max-content_max-content]";
+const HISTORY_COLS =
+  "grid-cols-[max-content_minmax(0,0.8fr)_minmax(0,1.4fr)_max-content_max-content] " +
+  "sm:grid-cols-[max-content_minmax(0,max-content)_minmax(0,max-content)_max-content_max-content]";
 
 function ChronoHeader({ studentMode, retake = studentMode }: { studentMode: boolean; retake?: boolean }) {
   return (
     <div className="col-span-full grid grid-cols-subgrid items-center min-h-6 md:px-2">
-      <div className={`flex ${studentMode ? "justify-start" : "justify-center"}`}>
+      <div className="flex justify-center">
         <UiIcon name="calendar" />
       </div>
       <div className="min-w-0 flex justify-center">
@@ -77,19 +79,14 @@ function ChronoHeader({ studentMode, retake = studentMode }: { studentMode: bool
       <div className="flex justify-center">
         <UiIcon name="time" />
       </div>
-      {!studentMode && (
+      {(retake || !studentMode) && (
         <div className="flex justify-center">
           <UiIcon name="refresh" />
         </div>
       )}
-      <div className={`flex ${retake || !studentMode ? "justify-center" : "justify-end"}`}>
+      <div className="flex justify-center">
         <UiIcon name="score" />
       </div>
-      {retake && (
-        <div className="flex justify-end">
-          <UiIcon name="refresh" />
-        </div>
-      )}
     </div>
   );
 }
@@ -117,23 +114,23 @@ function ChronoRow({
       <HScrollText className="min-w-0 text-center">{row.testTitle}</HScrollText>
       <span className="whitespace-nowrap text-center">{formatMinSec(row.durationSeconds)}</span>
       {!studentMode && <span className="text-center">{row.attempts ?? 1}</span>}
-      <Link
-        href={row.href}
-        className={`whitespace-nowrap text-marker underline underline-offset-2 ${retake ? "text-center" : "text-right"}`}
-      >
-        {row.score}/{row.total}
-      </Link>
       {retake && row.kind && <span />}
       {retake && !row.kind && (
         <button
           type="button"
           onClick={() => onRetake?.(row)}
           aria-label="ტესტის ხელახლა გაკეთება"
-          className={`flex justify-end ${row.canRetake ? "" : "opacity-35"}`}
+          className={`flex justify-center ${row.canRetake ? "" : "opacity-35"}`}
         >
           <UiIcon name="refresh" />
         </button>
       )}
+      <Link
+        href={row.href}
+        className="whitespace-nowrap text-right text-marker underline underline-offset-2"
+      >
+        {row.score}/{row.total}
+      </Link>
     </div>
   );
 }
@@ -350,8 +347,9 @@ export default function SentTestsArchive({
 
       {list.length > 0 && (
           <div
-            className={`grid w-full justify-between gap-y-[3px] gap-x-2 sm:gap-x-6 ${layoutStudent ? "" : TEACHER_COLS}`}
-            style={layoutStudent ? { gridTemplateColumns: chronoCols(studentMode) } : undefined}
+            className={`grid w-full justify-between gap-y-[3px] gap-x-2 sm:gap-x-6 ${
+              studentMode ? STUDENT_COLS : historyBase ? HISTORY_COLS : TEACHER_COLS
+            }`}
           >
             <ChronoHeader studentMode={layoutStudent} retake={studentMode} />
             {list.slice(0, visible).map((item) => (
