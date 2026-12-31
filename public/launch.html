@@ -9,14 +9,16 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Tvinion</title>
 <!-- აპის გახსნის პირველი ეკრანი: ცოცხალი ტვინიონი. sw.js ამ გვერდს ტელეფონის მეხსიერებიდან
-     აჩვენებს, სერვერს არ ელოდება. დახატვისთანავე დაფის ჩატვირთვა იწყება და ტვინიონი მანამდე
-     მოძრაობს; მერე იგივე მოძრაობას app-splash.tsx აგრძელებს.
+     აჩვენებს, სერვერს არ ელოდება. დაფა ამასობაში ფონზე იტვირთება; როცა მზადაა, გვერდი იცვლება
+     და იგივე მოძრაობას app-splash.tsx აგრძელებს.
      ანიმაცია = components/tvinion-live.tsx. შეცვლისას sw.js-ში LAUNCH_CACHE-ის ნომერი გაზარდეთ. -->
 <style>
 html,body{height:100%;margin:0;background:#fff;overflow:hidden}
 svg{display:none;position:absolute;left:50%;top:var(--tv-y,45%);width:var(--tv-w,min(56vw,260px));height:auto;overflow:visible;transform:translate(-50%,-50%)}
 .app svg{display:block}
 img{position:absolute;left:0;top:0;width:64px;height:64px}
+/* iPhone: საათის ზოლი თავიდანვე იისფერია (globals.css .safe-top), რომ გვერდის შეცვლისას უცებ არ გაჩნდეს */
+.app .bar{position:fixed;left:0;right:0;top:0;height:env(safe-area-inset-top);background:#564cbf}
 </style>
 </head>
 <body>
@@ -48,6 +50,7 @@ img{position:absolute;left:0;top:0;width:64px;height:64px}
 @keyframes tvg{0%{opacity:1}62%{opacity:1}63.2%{opacity:0}78.7%{opacity:0}79.9%{opacity:1}100%{opacity:1}}
 @media (prefers-reduced-motion:reduce){.tv *{animation:none!important}}
 </style><defs><clipPath id="tv-eye"><path d="M955 1232C925 1160 860 1085 780 1020C700 960 625 930 548 932C480 940 425 985 390 1045C350 1130 375 1250 435 1325C490 1385 580 1395 660 1380C770 1362 870 1320 955 1232Z"/></clipPath></defs><g class="t"><g class="b"><g class="c" stroke-linecap="round" stroke-linejoin="round"><g fill="#FFD55A"><path d="M1590 262C1632 215 1702 245 1702 322L1715 672C1690 692 1620 698 1580 672L1552 640L1566 420Z"/><path d="M805 215L1360 120C1510 215 1690 350 1836 470L1608 512L995 350Z"/><path d="M1010 394L1068 283L1318 228L1572 405L1560 530L1284 543Z"/></g><g fill="none" stroke="#564CBE"><path stroke-width="27" d="M993 350L807 216L1360 119C1510 215 1690 350 1834 470L1602 512M1068 283L1318 228M1068 283L1010 394C1110 455 1195 490 1284 543C1380 533 1470 530 1560 530C1570 490 1574 450 1570 405C1500 335 1430 270 1361 234"/><path stroke-width="17" d="M1335 302C1312 380 1300 430 1289 500M1283 382L1262 486M1608 252C1640 218 1700 245 1701 322M1561 570L1551 644M1595 575L1584 669M1630 550L1624 681M1669 548L1668 679M1710 526V672"/></g></g><path d="M992 425C1124 425 1224 480 1317 552C1364 520 1464 520 1564 570C1606 593 1645 625 1678 664" fill="none" stroke="#564CBE" stroke-width="74"/><path d="M992 425C860 425 760 480 667 552C620 520 520 520 420 570C330 620 250 740 238 905C150 940 103 1000 103 1090C103 1190 150 1250 212 1275C190 1380 270 1500 340 1560C420 1605 520 1606 582 1602C615 1690 760 1705 846 1650C885 1692 945 1685 992 1685C1039 1685 1099 1692 1138 1650C1224 1705 1369 1690 1402 1602C1464 1606 1564 1605 1644 1560C1714 1500 1794 1380 1772 1275C1834 1250 1881 1190 1881 1090C1881 1000 1834 940 1746 905C1734 740 1654 620 1564 570C1464 520 1364 520 1317 552C1224 480 1124 425 992 425Z" fill="#564CBE" stroke="#FFD55A" stroke-width="36" stroke-linejoin="round"/><g class="g"><path d="M955 1232C925 1160 860 1085 780 1020C700 960 625 930 548 932C480 940 425 985 390 1045C350 1130 375 1250 435 1325C490 1385 580 1395 660 1380C770 1362 870 1320 955 1232Z" fill="#FFD55A"/><g clip-path="url(#tv-eye)"><g class="k"><g class="pl"><path d="M683 780C790 780 868 890 868 1055C868 1215 800 1320 683 1320C566 1320 498 1215 498 1055C498 890 576 780 683 780Z" fill="#564CBE"/></g></g></g><path d="M955 1232C925 1160 860 1085 780 1020C700 960 625 930 548 932C480 940 425 985 390 1045C350 1130 375 1250 435 1325C490 1385 580 1395 660 1380C770 1362 870 1320 955 1232Z" fill="none" stroke="#FFD55A" stroke-width="20" stroke-linejoin="round"/><path class="h" d="M640 1114L812 1197L650 1278" fill="none" stroke="#564CBE" stroke-width="46" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(1984 0) scale(-1 1)"><path d="M955 1232C925 1160 860 1085 780 1020C700 960 625 930 548 932C480 940 425 985 390 1045C350 1130 375 1250 435 1325C490 1385 580 1395 660 1380C770 1362 870 1320 955 1232Z" fill="#FFD55A"/><g clip-path="url(#tv-eye)"><g class="k"><g class="pr"><path d="M683 780C790 780 868 890 868 1055C868 1215 800 1320 683 1320C566 1320 498 1215 498 1055C498 890 576 780 683 780Z" fill="#564CBE"/></g></g></g><path d="M955 1232C925 1160 860 1085 780 1020C700 960 625 930 548 932C480 940 425 985 390 1045C350 1130 375 1250 435 1325C490 1385 580 1395 660 1380C770 1362 870 1320 955 1232Z" fill="none" stroke="#FFD55A" stroke-width="20" stroke-linejoin="round"/><path class="h" d="M640 1114L812 1197L650 1278" fill="none" stroke="#564CBE" stroke-width="46" stroke-linecap="round" stroke-linejoin="round"/></g><path d="M950 1234Q992 1205 1034 1234" fill="none" stroke="#FFD55A" stroke-width="16"/><path class="m" d="M908 1456C955 1518 1027 1518 1074 1456" fill="none" stroke="#FFD55A" stroke-width="21" stroke-linecap="round"/><path class="u" d="M917 1445Q991 1475 1065 1445C1070 1490 1040 1535 991 1555C942 1535 912 1490 917 1445Z" fill="#FFD55A"/></g><g class="x"><path d="M535 879C640 950 760 1010 868 1106C915 1145 930 1160 928 1178C905 1200 720 1275 617 1367L562 1416C545 1432 530 1424 524 1410C480 1300 474 1200 474 1130C474 1040 490 960 516 892Q522 879 535 879Z" fill="#FFD55A"/><g transform="translate(1997 0) scale(-1 1)"><path d="M535 879C640 950 760 1010 868 1106C915 1145 930 1160 928 1178C905 1200 720 1275 617 1367L562 1416C545 1432 530 1424 524 1410C480 1300 474 1200 474 1130C474 1040 490 960 516 892Q522 879 535 879Z" fill="#FFD55A"/></g><g fill="#564CBE"><path d="M703 996L811 1074L533 1402Q500 1330 491 1246Z"/><path d="M829 1088L843 1099L618 1365L556 1411Z"/><path d="M1470 914L1190 1244L1306 1317L1502 1084Q1495 990 1470 914Z"/><path d="M1504 1112L1505 1137L1335 1338L1322 1328Z"/></g><g fill="none" stroke="#FFD55A" stroke-width="13" stroke-linejoin="round"><path d="M535 879C640 950 760 1010 868 1106C915 1145 930 1160 928 1178C905 1200 720 1275 617 1367L562 1416C545 1432 530 1424 524 1410C480 1300 474 1200 474 1130C474 1040 490 960 516 892Q522 879 535 879Z"/><g transform="translate(1997 0) scale(-1 1)"><path d="M535 879C640 950 760 1010 868 1106C915 1145 930 1160 928 1178C905 1200 720 1275 617 1367L562 1416C545 1432 530 1424 524 1410C480 1300 474 1200 474 1130C474 1040 490 960 516 892Q522 879 535 879Z"/></g></g><path d="M925 1181Q998 1155 1072 1181M831 1388C937 1475 1061 1475 1167 1388" fill="none" stroke="#FFD55A" stroke-width="13" stroke-linecap="round"/></g></g></g></svg>
+<div class="bar" aria-hidden="true"></div>
 <script>
 (function(){
 var e=document.documentElement,app=false,to="/?go",gone=false;
@@ -60,15 +63,51 @@ if(/iPhone/.test(navigator.userAgent)&&innerWidth<innerHeight){e.style.setProper
 }catch(x){}
 e.className="app";
 try{var p=localStorage.getItem("tvinion-home");if(/^\/dashboard\/(teacher|student|tester|admin)$/.test(p||""))to=p}catch(x){}
-// სად არის მოძრაობა, რა ადგილას და ზომაზე: app-splash.tsx ზუსტად აქედან აგრძელებს (ბოლო ჩანაწერი — გვერდის შეცვლის მომენტში)
-function mark(){try{var a=document.getAnimations()[0],r=document.querySelector("svg").getBoundingClientRect();sessionStorage.setItem("tvinion-launch",[Date.now(),Math.round((a&&a.currentTime)||0),r.top+r.height/2,r.width].join(":"))}catch(x){}}
-function go(){
+// დაფა ტვინიონის მოძრაობისას, ფონზე, მთლიანად იტვირთება (sw.js: /__launch) და გვერდი მხოლოდ მერე
+// იცვლება — წყნარ მომენტში. ადრე გვერდის შეცვლისას სურათი იყინებოდა, სანამ ახალი გვერდი დაიხატებოდა.
+var svg=document.querySelector("svg"),still=false;
+try{still=matchMedia("(prefers-reduced-motion: reduce)").matches}catch(x){}
+function anims(){try{return document.getAnimations()}catch(x){return[]}}
+function phase(){var a=anims()[0];return(a&&a.currentTime)||0}
+// app-splash.tsx აქედან აგრძელებს: დრო, სად არის მოძრაობა, ადგილი, ზომა, ერთი სრული მოძრაობა უკვე ნანახია თუ არა
+function mark(p,seen){try{var r=svg.getBoundingClientRect();sessionStorage.setItem("tvinion-launch",[Date.now(),Math.round(p),r.top+r.height/2,r.width,seen?1:0].join(":"))}catch(x){}}
+function leave(url){
 if(gone)return;gone=true;
-mark();addEventListener("pagehide",mark);
-location.replace(to);
+mark(phase(),false);addEventListener("pagehide",function(){mark(phase(),phase()>=1900)});
+location.replace(url);
 }
-addEventListener("load",function(){requestAnimationFrame(function(){requestAnimationFrame(go)})});
-setTimeout(go,400);
+// წყნარი მომენტები (ms): არც ხტომა, არც თვალის დახამხამება. 1000-ზე პოზა ზუსტად ისეთია, როგორც 0-ზე
+var QUIET=[[1000,1040],[1850,1930],[2140,2450],[2790,2950],[3550,4150],[4500,5100],[5400,5750],[6540,7600],[9700,10000]];
+function swap(url){
+if(gone)return;
+var p=phase(),c=p%10000,i=0;
+if(!still&&p){
+while(i<QUIET.length&&c>QUIET[i][1])i++;
+var wait=i<QUIET.length?QUIET[i][0]-c:10000-c;
+if(wait>0){setTimeout(function(){swap(url)},wait);return}
+}
+gone=true;
+var first=c>=1000&&c<=1040,all=anims();
+all.forEach(function(a){try{a.pause();if(first)a.currentTime=p-c+1000}catch(x){}});
+mark(first?0:c,true);
+location.replace(url);
+// გვერდი მაშინვე თუ არ შეიცვალა, ტვინიონი გაყინული არ რჩება
+setTimeout(function(){all.forEach(function(a){try{a.play()}catch(x){}});addEventListener("pagehide",function(){mark(phase(),true)})},250);
+}
+function warm(html){
+var urls=[],m,re=/<link[^>]+rel="stylesheet"[^>]*>|<script[^>]+src="[^"]+"[^>]*>/g;
+while(m=re.exec(html)){var u=/(?:href|src)="([^"]+)"/.exec(m[0]);if(u)urls.push(u[1].replace(/&amp;/g,"&"))}
+return Promise.all(urls.map(function(u){return fetch(u,u.charAt(0)==="/"?{}:{mode:"no-cors"}).then(function(r){return r.type==="opaque"||r.blob()}).catch(function(){})}));
+}
+function pause(ms){return new Promise(function(r){setTimeout(r,ms)})}
+var sw=navigator.serviceWorker&&navigator.serviceWorker.controller;
+if(!sw||!window.fetch){addEventListener("load",function(){requestAnimationFrame(function(){requestAnimationFrame(function(){leave(to)})})});setTimeout(function(){leave(to)},400);return}
+setTimeout(function(){leave(to)},30000);
+fetch("/__launch?to="+encodeURIComponent(to)).then(function(r){
+var url=r.headers.get("x-url");
+if(!r.ok||!url)throw 0;
+return r.text().then(function(html){return Promise.race([warm(html),pause(2000)])}).then(function(){swap(url)});
+}).catch(function(){leave(to)});
 })();
 </script>
 </body>

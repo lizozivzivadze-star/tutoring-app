@@ -16,7 +16,7 @@ var p=(sessionStorage.getItem("tvinion-launch")||"").split(":"),from=Date.now()-
 sessionStorage.removeItem("tvinion-launch");
 if(n&&n.type==="reload"||e.hasAttribute("data-launch-only")&&!from){e.style.display="none";return}
 if(t)e.style.setProperty("--tv-d",-(t%10000)+"ms");
-e.tvStart=performance.now()-t;
+e.tvStart=performance.now()-t;e.tvSeen=from&&p[4]==="1";
 if(from&&+p[3]>0){e.style.setProperty("--tv-y",p[2]+"px");e.style.setProperty("--tv-w",p[3]+"px")}
 else if(/iPhone/.test(navigator.userAgent)&&innerWidth<innerHeight){e.style.setProperty("--tv-w","51.9vw");e.style.setProperty("--tv-y",Math.round(screen.height*0.45)+"px")}
 }catch(x){}})()`;
@@ -36,7 +36,8 @@ const HTML =
 // დაფა მზადაა, მაგრამ ტვინიონი შუა მოძრაობაში არ უნდა გაიჭრას: ჯერ იმ მოძრაობას ამთავრებს,
 // რომელშიც არის, და მერე რბილად ქრება. დაფა ამასობაში უკან განაგრძობს ჩატვირთვას.
 //   0 - 1.0 წმ: გადახრა და თვალების დახამხამება     1.0 - 1.9 წმ: გახარებული ახტომა
-// 1.9 წამის მერე მაშინვე ქრება.
+// 1.9 წამის მერე მაშინვე ქრება. launch.html-ში ერთი სრული მოძრაობა თუ უკვე ნახა (tvSeen), პირველ
+// წამშიც მაშინვე ქრება.
 const MOVES_END = [1000, 1900];
 const FADE_MS = 250;
 
@@ -49,7 +50,7 @@ export default function AppSplash({
   onGone: () => void;
   launchOnly?: boolean;
 }) {
-  const ref = useRef<HTMLDivElement & { tvStart?: number }>(null);
+  const ref = useRef<HTMLDivElement & { tvStart?: number; tvSeen?: boolean }>(null);
   const [leaving, setLeaving] = useState(false);
 
   useEffect(() => {
@@ -62,7 +63,8 @@ export default function AppSplash({
     }
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const now = performance.now() - start;
-    const wait = still ? 0 : (MOVES_END.find((end) => now < end) ?? now) - now;
+    const seen = !!ref.current?.tvSeen && now < MOVES_END[0];
+    const wait = still || seen ? 0 : (MOVES_END.find((end) => now < end) ?? now) - now;
     const fade = setTimeout(() => setLeaving(true), wait);
     const gone = setTimeout(onGone, wait + FADE_MS);
     return () => {

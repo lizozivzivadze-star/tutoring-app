@@ -2,7 +2,7 @@
 // ტვინიონი), რომ გახსნისთანავე გამოჩნდეს და სერვერს არ ელოდოს.
 // ყველა სხვა მოთხოვნა ჩვეულებრივ ქსელში გადის.
 const LAUNCH_URL = "/launch.html";
-const LAUNCH_CACHE = "tvinion-launch-3"; // launch.html-ის შეცვლისას ნომერი გაზარდეთ
+const LAUNCH_CACHE = "tvinion-launch-4"; // launch.html-ის შეცვლისას ნომერი გაზარდეთ
 const APP_CACHE = "tvinion-app"; // ნიშანი, რომ ამ მოწყობილობაზე აპი გამოიყენება (install-provider.tsx)
 
 self.addEventListener("install", (event) => {
@@ -40,11 +40,42 @@ async function launch(request) {
   } catch {}
   return fetch(request);
 }
+
+// გახსნის ეკრანი (launch.html) დაფის გვერდს აქედან ითხოვს, სანამ ტვინიონი მოძრაობს. გვერდი მხოლოდ
+// მეხსიერებაში, ერთი გამოყენებისთვის ინახება: გადასვლისას უკვე მზად არის და ეკრანი არ იყინება.
+const READY_MAX_AGE = 15000;
+let ready = null;
+async function prepare(to) {
+  const target = new URL(to, self.location.origin);
+  if (target.origin !== self.location.origin) throw new Error("origin");
+  const res = await fetch(target.href, { credentials: "same-origin" });
+  const final = new URL(res.url);
+  if (!res.ok || final.origin !== self.location.origin) throw new Error("page");
+  const html = await res.text();
+  const path = final.pathname + final.search;
+  ready = { path, html, at: Date.now() };
+  return new Response(html, { headers: { "content-type": "text/plain; charset=utf-8", "x-url": path } });
+}
+
 self.addEventListener("fetch", (event) => {
   const { request } = event;
-  if (request.mode !== "navigate" || request.method !== "GET") return;
+  if (request.method !== "GET") return;
   const url = new URL(request.url);
-  if (url.origin !== self.location.origin || url.pathname !== "/" || url.search) return;
+  if (url.origin !== self.location.origin) return;
+  if (url.pathname === "/__launch") {
+    event.respondWith(
+      prepare(url.searchParams.get("to") || "/?go").catch(() => new Response("", { status: 503 }))
+    );
+    return;
+  }
+  if (request.mode !== "navigate") return;
+  const page = ready;
+  ready = null;
+  if (page && page.path === url.pathname + url.search && Date.now() - page.at < READY_MAX_AGE) {
+    event.respondWith(new Response(page.html, { headers: { "content-type": "text/html; charset=utf-8" } }));
+    return;
+  }
+  if (url.pathname !== "/" || url.search) return;
   event.respondWith(launch(request));
 });
 
