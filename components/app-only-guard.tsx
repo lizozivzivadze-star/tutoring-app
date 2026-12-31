@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useEffect, useLayoutEffect, useState } from "react";
+import { startTransition, useEffect, useLayoutEffect, useState } from "react";
 import AppSplash from "@/components/app-splash";
 import { isStandalone } from "@/lib/install-env";
 
@@ -33,21 +33,24 @@ export default function AppOnlyGuard({ children }: { children: React.ReactNode }
 
   useEffect(() => {
     if (isStandalone()) {
-      setAllowed(true);
+      // transition: სანამ დაფა მზად არ არის, ტვინიონი რჩება
+      startTransition(() => setAllowed(true));
       rememberForLaunch();
     } else window.location.replace("/login");
   }, []);
 
   // შემოწმებამდე და დაფის ჩატვირთვამდე ჩანს მხოლოდ ცოცხალი ტვინიონი (app-splash.tsx),
-  // რომ ბრაუზერში დაფა წამითაც არ გამოჩნდეს
+  // რომ ბრაუზერში დაფა წამითაც არ გამოჩნდეს.
+  // აქ <Suspense> არ ჩასვათ: next/dynamic-ის ნაწილების პირველ გახსნაზე (არქივი, ფანჯრები)
+  // ის მთელ დაფას წამით მალავს და გვერდის გადატვირთვას ჰგავს.
   return (
     <>
       {splash && <AppSplash ready={ready} onGone={() => setSplash(false)} />}
       {allowed && (
-        <Suspense fallback={null}>
+        <>
           {children}
           <Ready onReady={() => setReady(true)} />
-        </Suspense>
+        </>
       )}
     </>
   );
