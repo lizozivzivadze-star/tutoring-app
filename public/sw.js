@@ -2,8 +2,8 @@
 // ტვინიონი), რომ გახსნისთანავე გამოჩნდეს და სერვერს არ ელოდოს.
 // ყველა სხვა მოთხოვნა ჩვეულებრივ ქსელში გადის.
 const LAUNCH_URL = "/launch.html";
-const LAUNCH_CACHE = "tvinion-launch-2"; // launch.html-ის შეცვლისას ნომერი გაზარდეთ
-const APP_CACHE = "tvinion-app"; // ნიშანი, რომ ამ მოწყობილობაზე აპი გამოიყენება (app-only-guard.tsx)
+const LAUNCH_CACHE = "tvinion-launch-3"; // launch.html-ის შეცვლისას ნომერი გაზარდეთ
+const APP_CACHE = "tvinion-app"; // ნიშანი, რომ ამ მოწყობილობაზე აპი გამოიყენება (install-provider.tsx)
 
 self.addEventListener("install", (event) => {
   self.skipWaiting();

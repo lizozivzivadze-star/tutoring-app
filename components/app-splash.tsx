@@ -3,26 +3,22 @@
 import { useEffect, useRef, useState } from "react";
 import { TVINION_INNER, TVINION_VIEWBOX } from "@/components/tvinion-live";
 
-// აპის გახსნა: ტელეფონის უძრავი splash სურათი → launch.html (sw.js, მეხსიერებიდან) → ეს ეკრანი,
-// სანამ დაფა ჩაიტვირთება. ტვინიონი სამივეგან ერთ ადგილას და ზომაზეა, და აქ მოძრაობა
-// launch.html-დან გრძელდება (არ იწყება თავიდან).
+// აპის გახსნა: launch.html (sw.js, მეხსიერებიდან) → ეს ეკრანი, სანამ დაფა ან login გვერდი
+// ჩაიტვირთება. მოძრაობა, ადგილი და ზომა launch.html-დან გრძელდება (არ იწყება თავიდან, არ ხტება).
+// ტელეფონის საკუთარი უძრავი სურათი ცარიელი თეთრია (public/splash, icons/splash-blank.png).
 // HTML-შივეა ჩაწერილი, ამიტომ JavaScript-ს არ ელოდება.
 
-// ადგილი და ზომა უძრავი სურათის მიხედვით:
-//   iPhone (public/splash): სიგანის 49.4%, ცენტრი მთელი ეკრანის 45%-ზე
-//   Android (public/icons/splash-512.png, 192px): 163px, ცენტრი შუიდან 23px-ით ზემოთ
-// svg მასკოტზე ოდნავ განიერია (1904/1814).
 // გვერდის განახლებისას (reload) ეკრანი არ ჩანს — მხოლოდ გახსნისას/შესვლისას.
+// data-launch-only (login გვერდი): ჩანს მხოლოდ მაშინ, თუ launch.html-დან მოვედით.
 const SETUP = `(function(){var e=document.currentScript.parentElement;try{
 var n=performance.getEntriesByType("navigation")[0];
-if(n&&n.type==="reload"){e.style.display="none";return}
-var p=(sessionStorage.getItem("tvinion-launch")||"").split(":"),t=+p[1]||0;sessionStorage.removeItem("tvinion-launch");
-if(!(Date.now()-p[0]<60000))t=0;
+var p=(sessionStorage.getItem("tvinion-launch")||"").split(":"),from=Date.now()-p[0]<60000,t=from&&+p[1]||0;
+sessionStorage.removeItem("tvinion-launch");
+if(n&&n.type==="reload"||e.hasAttribute("data-launch-only")&&!from){e.style.display="none";return}
 if(t)e.style.setProperty("--tv-d",-(t%10000)+"ms");
 e.tvStart=performance.now()-t;
-var u=navigator.userAgent,h=screen.height;
-if(/Android/.test(u)){e.style.setProperty("--tv-w","171px");e.style.setProperty("--tv-y","calc(50% - 23px)")}
-else if(/iPhone/.test(u))e.style.setProperty("--tv-y",(innerHeight-h*0.55)+"px")
+if(from&&+p[3]>0){e.style.setProperty("--tv-y",p[2]+"px");e.style.setProperty("--tv-w",p[3]+"px")}
+else if(/iPhone/.test(navigator.userAgent)&&innerWidth<innerHeight){e.style.setProperty("--tv-w","51.9vw");e.style.setProperty("--tv-y",Math.round(screen.height*0.45)+"px")}
 }catch(x){}})()`;
 
 // iOS/Android პირველ დახატვას მხოლოდ სურათის ან ბევრი ტექსტის გამოჩენაზე იწყებს და svg შეიძლება
@@ -34,7 +30,7 @@ const HTML =
   `<style>.tv-app *{animation-delay:var(--tv-d,0s)!important}</style>` +
   `<img alt="" src="${PIXELS}" style="position:absolute;left:0;top:0;width:64px;height:64px">` +
   `<svg xmlns="http://www.w3.org/2000/svg" class="tv" viewBox="${TVINION_VIEWBOX}" aria-hidden="true" ` +
-  `style="position:absolute;left:50%;top:var(--tv-y,45%);width:var(--tv-w,min(51.9vw,225px));height:auto;overflow:visible;transform:translate(-50%,-50%)">` +
+  `style="position:absolute;left:50%;top:var(--tv-y,45%);width:var(--tv-w,min(56vw,260px));height:auto;overflow:visible;transform:translate(-50%,-50%)">` +
   `${TVINION_INNER}</svg><script>${SETUP}</script>`;
 
 // დაფა მზადაა, მაგრამ ტვინიონი შუა მოძრაობაში არ უნდა გაიჭრას: ჯერ იმ მოძრაობას ამთავრებს,
@@ -44,7 +40,15 @@ const HTML =
 const MOVES_END = [1000, 1900];
 const FADE_MS = 250;
 
-export default function AppSplash({ ready, onGone }: { ready: boolean; onGone: () => void }) {
+export default function AppSplash({
+  ready,
+  onGone,
+  launchOnly = false,
+}: {
+  ready: boolean;
+  onGone: () => void;
+  launchOnly?: boolean;
+}) {
   const ref = useRef<HTMLDivElement & { tvStart?: number }>(null);
   const [leaving, setLeaving] = useState(false);
 
@@ -72,6 +76,7 @@ export default function AppSplash({ ready, onGone }: { ready: boolean; onGone: (
     <div
       ref={ref}
       suppressHydrationWarning
+      data-launch-only={launchOnly ? "" : undefined}
       style={{ transitionDuration: `${FADE_MS}ms` }}
       className={`tv-app fixed inset-0 z-[90] bg-white overflow-hidden transition-opacity ease-out ${
         leaving ? "opacity-0 pointer-events-none" : ""

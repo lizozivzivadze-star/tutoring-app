@@ -14,7 +14,7 @@
      ანიმაცია = components/tvinion-live.tsx. შეცვლისას sw.js-ში LAUNCH_CACHE-ის ნომერი გაზარდეთ. -->
 <style>
 html,body{height:100%;margin:0;background:#fff;overflow:hidden}
-svg{display:none;position:absolute;left:50%;top:var(--tv-y,45%);width:var(--tv-w,min(51.9vw,225px));height:auto;overflow:visible;transform:translate(-50%,-50%)}
+svg{display:none;position:absolute;left:50%;top:var(--tv-y,45%);width:var(--tv-w,min(56vw,260px));height:auto;overflow:visible;transform:translate(-50%,-50%)}
 .app svg{display:block}
 img{position:absolute;left:0;top:0;width:64px;height:64px}
 </style>
@@ -55,14 +55,13 @@ try{app=matchMedia("(display-mode: standalone)").matches||navigator.standalone==
 // ჩვეულებრივ ბრაუზერში დაფა არ იხსნება — პირდაპირ პირველი გვერდი
 if(!app){location.replace("/login");return}
 try{
-var u=navigator.userAgent,h=screen.height;
-if(/Android/.test(u)){e.style.setProperty("--tv-w","171px");e.style.setProperty("--tv-y","calc(50% - 23px)")}
-else if(/iPhone/.test(u))e.style.setProperty("--tv-y",(innerHeight-h*0.55)+"px")
+// iPhone: ეკრანის ზომით და არა innerHeight-ით (გახსნისას ის ხან არასწორია და ტვინიონი ზემოთ ხტებოდა)
+if(/iPhone/.test(navigator.userAgent)&&innerWidth<innerHeight){e.style.setProperty("--tv-w","51.9vw");e.style.setProperty("--tv-y",Math.round(screen.height*0.45)+"px")}
 }catch(x){}
 e.className="app";
 try{var p=localStorage.getItem("tvinion-home");if(/^\/dashboard\/(teacher|student|tester|admin)$/.test(p||""))to=p}catch(x){}
-// სად არის მოძრაობა: app-splash.tsx ზუსტად აქედან აგრძელებს (ბოლო ჩანაწერი — გვერდის შეცვლის მომენტში)
-function mark(){try{var a=document.getAnimations()[0];sessionStorage.setItem("tvinion-launch",Date.now()+":"+Math.round((a&&a.currentTime)||0))}catch(x){}}
+// სად არის მოძრაობა, რა ადგილას და ზომაზე: app-splash.tsx ზუსტად აქედან აგრძელებს (ბოლო ჩანაწერი — გვერდის შეცვლის მომენტში)
+function mark(){try{var a=document.getAnimations()[0],r=document.querySelector("svg").getBoundingClientRect();sessionStorage.setItem("tvinion-launch",[Date.now(),Math.round((a&&a.currentTime)||0),r.top+r.height/2,r.width].join(":"))}catch(x){}}
 function go(){
 if(gone)return;gone=true;
 mark();addEventListener("pagehide",mark);

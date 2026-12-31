@@ -13,15 +13,11 @@ function Ready({ onReady }: { onReady: () => void }) {
   return null;
 }
 
-// შემდეგი გახსნისთვის: რომელი დაფა გაიხსნას (launch.html) და ნიშანი, რომ აქ აპი გამოიყენება (sw.js)
+// შემდეგი გახსნისთვის: რომელი დაფა გაიხსნას (launch.html)
 function rememberForLaunch() {
   try {
     const home = window.location.pathname.match(/^\/dashboard\/(teacher|student|tester|admin)(?=\/|$)/);
     if (home) localStorage.setItem("tvinion-home", home[0]);
-    caches
-      .open("tvinion-app")
-      .then((c) => c.put("/__app", new Response("1")))
-      .catch(() => {});
   } catch {}
 }
 

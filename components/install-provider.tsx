@@ -23,6 +23,19 @@ declare global {
   }
 }
 
+// ნიშანი sw.js-ისთვის, რომ ამ მოწყობილობაზე აპი გამოიყენება: გახსნისას ეგრევე ცოცხალი ტვინიონი ჩანს
+function markApp() {
+  try {
+    localStorage.setItem("tvinion-installed", "1");
+  } catch {}
+  try {
+    caches
+      .open("tvinion-app")
+      .then((c) => c.put("/__app", new Response("1")))
+      .catch(() => {});
+  } catch {}
+}
+
 type InstallContextValue = {
   canPrompt: boolean;
   installed: boolean;
@@ -45,9 +58,7 @@ export default function InstallProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     setInstalled(isStandalone());
-    if (isStandalone()) {
-      try { localStorage.setItem("tvinion-installed", "1"); } catch {}
-    }
+    if (isStandalone()) markApp();
     setCanPrompt(!!window.__bip);
 
     function onBip(e: Event) {
@@ -56,7 +67,7 @@ export default function InstallProvider({ children }: { children: ReactNode }) {
       setCanPrompt(true);
     }
     function onInstalled() {
-      try { localStorage.setItem("tvinion-installed", "1"); } catch {}
+      markApp();
       window.__bip = null;
       setCanPrompt(false);
       setInstalled(true);

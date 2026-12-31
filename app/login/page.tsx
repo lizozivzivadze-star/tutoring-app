@@ -3,6 +3,7 @@
 
 import { useRouter } from "next/navigation";
 import Image from "next/image";
+import AppSplash from "@/components/app-splash";
 import InstallCard from "@/components/install-card";
 import Modal from "@/components/modal";
 import { isStandalone } from "@/lib/install-env";
@@ -49,6 +50,7 @@ export default function LoginPage() {
   const [errorMessage, setErrorMessage] = useState("");
   const [stats, setStats] = useState<Stats | null>(null);
   const [mode, setMode] = useState<Mode>("checking");
+  const [splash, setSplash] = useState(true);
   // ღია რეგისტრაცია: უცნობ მეილზე სტატუსის არჩევის ფანჯარა
   const [showRolePicker, setShowRolePicker] = useState(false);
   const [pickedRole, setPickedRole] = useState<RegisterRole | null>(null);
@@ -174,6 +176,9 @@ useEffect(() => {
   }
 
   return (
+    <>
+    {/* აპის გახსნისას ცოცხალი ტვინიონი მოძრაობას ამთავრებს და მერე ქრება; ბრაუზერში არ ჩანს */}
+    {splash && <AppSplash launchOnly ready={mode !== "checking"} onGone={() => setSplash(false)} />}
     <main
       data-no-ptr
       style={
@@ -390,5 +395,6 @@ className="
         </p>
       </div>
     </main>
+    </>
   );
 }
