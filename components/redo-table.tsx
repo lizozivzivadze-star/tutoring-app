@@ -131,10 +131,9 @@ export default function RedoTable({ endpoint }: { endpoint: string }) {
         aria-label="გაგზავნა"
         disabled={r[kind] === 0}
         onClick={() => send(r.studentId, kind)}
-        className="shrink-0 disabled:opacity-30"
+        className="flex shrink-0 disabled:opacity-30"
       >
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/icons/ui/redo-send.png" alt="" className="h-5 w-5" />
+        <UiIcon name="redo" />
       </button>
     </span>
   );

@@ -16,6 +16,7 @@ type IconName =
   | "how-to"
   | "about"
   | "refresh"
+  | "redo"
   | "tests-done"
   | "calendar"
   | "group"
