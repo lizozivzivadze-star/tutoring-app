@@ -184,8 +184,9 @@ export default function CheckEmailContent({ template }: { template: string }) {
                 aria-label={`${app.name}-ის გახსნა`}
                 className="flex flex-col items-center gap-1.5 w-16 text-xs text-ink-soft hover:text-ink transition-colors"
               >
-                <span className="w-12 h-12 rounded-full border border-paper-line bg-white shadow-sm flex items-center justify-center">
-                  <IconImg name={app.icon} size={24} />
+                {/* აიქონი თვითონ არის ფერადი წრე და ღილაკს მთლიანად ავსებს */}
+                <span className="w-12 h-12 rounded-full shadow-sm">
+                  <IconImg name={app.icon} size={48} />
                 </span>
                 {app.name}
               </a>
