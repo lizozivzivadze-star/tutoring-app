@@ -2,17 +2,16 @@ import { MaskIcon } from "@/components/ui-icon";
 
 // მენიუს ხატულები: home (მასკოტი), სენდვიჩი და cert.
 
-// home.png ფაილების შეცვლისას გაზარდეთ V, რომ ბრაუზერმა ძველი ქეში არ აჩვენოს.
-const V = 5;
+// home-live.svg-ის შეცვლისას გაზარდეთ V, რომ ბრაუზერმა ძველი ქეში არ აჩვენოს.
+const V = 1;
 
-// მასკოტი 36x36 — 1x/2x/3x ვერსიები, რომ iPhone-ზეც მკვეთრი იყოს.
+// მასკოტი 36x36 — ანასტასიას მოძრავი ვერსია (თვალებს ახამხამებს და აქეთ-იქით იყურება).
+// მოძრაობა თვითონ svg ფაილშია, 10-წამიანი წრით.
 export function HomeIcon() {
-  const base = "/icons/ui/home";
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img
-      src={`${base}.png?v=${V}`}
-      srcSet={`${base}.png?v=${V} 1x, ${base}@2x.png?v=${V} 2x, ${base}@3x.png?v=${V} 3x`}
+      src={`/icons/ui/home-live.svg?v=${V}`}
       alt=""
       aria-hidden="true"
       draggable={false}
